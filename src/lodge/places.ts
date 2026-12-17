@@ -119,6 +119,36 @@ export interface Stop {
   refs: Source[]
 }
 
+// Kept in the same per-resort file as the village. No global POI bundle.
+export type MapPlace = [osm:string,title:string,otherNames:string,type:string,lon:number,lat:number,near:string,terminal:0|1,metres:number]
+const placeTypes:Record<string,Category>={
+  '餐厅':'food','快餐':'food','酒吧':'food','咖啡馆':'cafe','酒店':'hotel','旅舍':'hotel',
+  '巴士站':'service','停车区':'service','票务':'service','游客中心':'service','雪具店':'service',
+  '滑雪学校':'service','雪具租赁':'service','租赁':'service','公共浴场':'service',
+}
+export function mapPlaces(dir:Directory,field:HeightField,rows:MapPlace[]):Place[] {
+  const results:Place[]=[]
+  for(const [osm,title,alias,type,lon,lat,key,at,distance] of rows){
+    if(!/^(node|way|relation)\/[1-9]\d*$/.test(osm)||!title||!Number.isFinite(lon)||!Number.isFinite(lat))continue
+    const position=dir.local(lon,lat)
+    const [x,,z]=position
+    position[1]=field.at(x,z,position[1])
+    const line=dir.lines.get(key)
+    if(line?.level!=='lift'||!Number.isFinite(distance))continue
+    const station=line.label+' '+(at?'上站':'下站')
+    const near=distance<10?'不足 10 米':'约 '+distance+' 米'
+    const id='map-'+osm[0]+osm.split('/')[1]
+    results.push({
+      id,title,side:dir.id,kind:placeTypes[type]??'spot',location:type+' · '+station,
+      note:(alias?alias+'。':'')+'距'+station+'的直线距离'+near+'。这是图上最近的上山线站点。',
+      reference:'图钉来自公开地图。站点和地标之间可能隔着山坡，入口及营业情况请向雪场核实。',
+      refs:['osm',['Protomaps · 地图数据','https://docs.protomaps.com/basemaps/downloads']],
+      route:key,osm,anchor:osm,geo:[lon,lat],position,
+    })
+  }
+  return results
+}
+
 export function featuredPlaces(dir: Directory, field: HeightField, stop: Stop) {
   return stop.items.map(({terminal,object,...visit}) => {
     const place: Place = {...visit,side:dir.id}

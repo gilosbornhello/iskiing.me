@@ -9,8 +9,8 @@ import { Parts } from '../global/facilities'
 import type { Directory } from './domain'
 import { getGlobal } from '../global/site'
 import { versioned } from '../loading'
-import { villageIds } from '../data/series'
-import type { Place } from './places'
+import { villageFile } from '../data/series'
+import type { MapPlace, Place } from './places'
 import { facade } from './facades'
 
 /** Public OSM exterior rings. No height or facade in this layer is a surveyed
@@ -226,13 +226,17 @@ function details(world: Mountain,all: Building[]) {
   parts.attach(world,'檐口与露台')
 }
 
-export async function settlement(world: Mountain,dir: Village,places: Place[]) {
-  if(!villageIds.includes(dir.id))return false
-  const path = versioned(asset('/lodge/'+(dir.sides.length?'chongli':dir.id)+'.json'))
-  if (location.protocol==='file:' && path.startsWith('/')) return false
+export async function readVillage(id:string) {
+  const file=villageFile(id)
+  if(!file)return
+  const path = versioned(asset(file))
+  if (location.protocol==='file:' && path.startsWith('/')) return
   const response = await fetch(path)
-  if (!response.ok) return false
-  const {features} = await response.json() as {features: Base[]}
+  if (!response.ok) throw Error('地点资料未载入')
+  return await response.json() as {features: Base[]; places?:MapPlace[]}
+}
+
+export function settlement(world: Mountain,dir: Village,places: Place[],features:Base[]) {
   const all = buildings(dir,world.field,features,places)
   if(!all.length)return false
   const [caps,stone,glass] = townGeometry(all)
@@ -251,7 +255,8 @@ export async function addVillage(world:Mountain) {
   if(!site)return
   const id=site.area.id
   const sides:Village['sides']=id==='chongli'?['wanlong','genting']:id==='wanlong'||id==='genting'?[id]:[]
-  if(await settlement(world,{id,local:(lon,lat)=>site.xy(lon,lat),sides},[])){
+  const layer=await readVillage(id)
+  if(layer && settlement(world,{id,local:(lon,lat)=>site.xy(lon,lat),sides},[],layer.features)){
     document.dispatchEvent(new CustomEvent('iskiing:invalidate',{detail:{shadows:true}}))
   }
 }

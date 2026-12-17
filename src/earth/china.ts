@@ -2,7 +2,7 @@ import { pageTitle } from '../brand'
 import './china.css'
 import { stories } from '../data/stories'
 import { exhibits, snapshot } from '../data/exhibits.generated'
-import { additions,collections,galleryLink } from '../data/series'
+import { additions,collections,galleryLink,placeLink } from '../data/series'
 import { loading, versioned } from '../loading'
 import { brand, icon } from './symbols'
 
@@ -47,7 +47,10 @@ function card(id:string,index:number){
       <a href="${cruise(id)}" aria-label="${info.name}自动连滑，可接管">${icon('route',16)}连滑</a>
       <a href="${carve}" aria-label="${info.name}女生单板刻滑">${icon('board',16)}刻滑</a>
     </div>
-    <a class="c-atlas" href="?view=plan&amp;resort=${id}" aria-label="${info.name}雪道图 ${ascent}">${icon('map',14)}雪道图 <span>${ascent}</span></a>
+    <div class="c-links">
+      <a class="c-atlas" href="?view=plan&amp;resort=${id}" aria-label="${info.name}雪道图 ${ascent}">${icon('map',15)}雪道图<span>${ascent}</span></a>
+      <a class="c-places" href="${placeLink(id).replaceAll('&','&amp;')}" aria-label="${info.name}地点与站点">${icon('pin',15)}地点</a>
+    </div>
   </article>`
 }
 

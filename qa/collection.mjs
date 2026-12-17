@@ -5,7 +5,7 @@ import {preview,workspace} from './service.mjs'
 import {strict as assert} from 'node:assert'
 import {stories} from '../src/data/stories.ts'
 import {carveLink} from '../src/data/featured.ts'
-import {modelIds,villageIds,collections,galleryLink} from '../src/data/series.ts'
+import {modelIds,villageIds,collections,galleryLink,placeLink} from '../src/data/series.ts'
 import {exhibits} from '../src/data/exhibits.generated.ts'
 
 const live=process.argv.includes('--live')
@@ -61,7 +61,8 @@ try{
      assert(!requests.includes('/featured.pdf'),'the guide is optional')
      assert((await p.locator('.c-tour').getAttribute('href')).includes('relay='+zone))
      for(const [id,paths] of cards){
-       assert.equal(paths.length,6,id)
+       assert.equal(paths.length,7,id)
+       assert.equal(new URL(paths[6]).search,placeLink(id))
        assert(paths.every(url=>new URL(url).searchParams.get('resort')===id))
        assert.equal(new URL(paths[3]).searchParams.get('plan'),exhibits[id].plan)
        assert.equal(new URL(paths[4]).search,carveLink(id))

@@ -1,3 +1,4 @@
+import { mappedStops, villageFile, villageIds } from '../data/series'
 import { type Directory, type ResortSide, sideName, meters } from './domain'
 import { type Place, type Source, type Stop } from './places'
 import { citations, data, esc, external, glyph, meter, pressed, tool, placeGlyph } from './widgets'
@@ -51,11 +52,12 @@ function localGuide(side: ResortSide) {
 }
 
 export function sourcesText(dir: Directory) {
+  const file=villageFile(dir.id)
   return `<p>雪道和上山线按地图分段统计。同名的上段、下段与共享路段可能分别计数。${dir.indoor ? '模拟高差取单条模型雪道的最大高差。' : '总高差取场区最高与最低记录点之差。'}</p>
     ${dir.site ? `<p>2026-12-16 数据快照。线路来自 OpenSkiData / OpenSkiMap，含 © OpenStreetMap 贡献者、Skimap.org、Who's On First 与 © Mapterhorn 数据。</p>
     <p>${dir.site.area.indoor ? '室内场地的部分坡度采用模拟值。' : dir.site.area.dem ? '地形结合高程数据建模。' : '地形由已记录的线路高程插值生成。'} 雪况、光照和滑手为场景模拟。</p>
-      ${dir.sides.length ? '<p>部分建筑按公开轮廓生成，楼层、屋顶与立面为示意。</p>' : ''}
-      ${citations(['data','ski','osm'])}<div class="lod-links">${external('/global/sources.json','数据清单')}${dir.sides.length ? external('/lodge/chongli.json','建筑轮廓 · GeoJSON') : ''}${external('https://opendatacommons.org/licenses/odbl/1-0/','ODbL 1.0')}</div>` :
+      ${villageIds.includes(dir.id) ? '<p>部分建筑按公开轮廓生成，楼层、屋顶与立面为示意。</p>' : ''}
+      ${citations(['data','ski','osm'])}<div class="lod-links">${external('/global/sources.json','数据清单')}${file ? external(file,'地点与建筑数据') : ''}${external('https://opendatacommons.org/licenses/odbl/1-0/','ODbL 1.0')}</div>` :
       `<p>云顶微缩版采用公开雪道参数和模型复原轨迹。个别区域按图估算，路线长度、落差与滑行距离可能不同。</p>${citations(['genting','osm'])}`}
     <p>轨迹、地标及联滑衔接只用于虚拟体验。请按当地雪场的开放公告和现场指示出行。</p>`
 }
@@ -71,7 +73,7 @@ function highlights(stop: Stop) {
   </section>`
 }
 
-export function guide(dir: Directory, side: ResortSide, stop?: Stop) {
+export function guide(dir: Directory, side: ResortSide, stop?: Stop, spotlight='') {
   const local = dir.sides.length > 0
   const choices = dir.sides.length === 2 ? `<div class="lod-choice">
     ${dir.sides.map(s => `<button type="button" ${data('side',s)} ${pressed(s===side)}>${s === 'genting' ? '密苑云顶' : '万龙'}</button>`).join('')}</div>` : ''
@@ -84,9 +86,10 @@ export function guide(dir: Directory, side: ResortSide, stop?: Stop) {
       ${tool('traffic','查看交通站点','train',{text:'交通站点'})}
       ${tool('navigate','在地图中查找雪场','navigate',{text:'查找雪场',value:side})}
     </div>
-    ${local ? localGuide(side) : stop ? highlights(stop) : `<h3>${esc(dir.site?.area.local || dir.name)}</h3><p>${esc(dir.region)}</p>
+    ${spotlight}
+    ${local ? localGuide(side) : stop ? highlights(stop) : spotlight ? '' : `<h3>${esc(dir.site?.area.local || dir.name)}</h3><p>${esc(dir.region)}</p>
       ${topic('在地图上找入口',`<p>从上山线列表选择缆车，可查下站与上站位置。站点依据公开轨迹推算，不代表售票、租赁或停车入口。</p>
-        <p>本场尚无经核实的餐饮和租赁目录。可在交通站点中对照周边车站，再向当地运营方确认。</p>`,['ski'],true)}`}
+        <p>${mappedStops.includes(dir.id)?'打开「地点」按名称或类别查找附近的地图标注。详情页可查看来源和邻近的上山线。营业情况请向当地运营方确认。':'本场尚无经核实的餐饮和租赁目录。可在交通站点中对照周边车站，再向当地运营方确认。'}</p>`,['ski'],true)}`}
     ${local ? topic('双场联滑与雪票',`<p>两个方向使用不同的连接道。单场票、通滑票的使用范围不同，出发前请确认通行权限、开放状态和返程安排。</p>${link}`,['link']) : ''}
     ${topic('地图与资料来源',sourcesText(dir),[])}
   </div>`

@@ -12,6 +12,7 @@ export class Listing {
   readonly saved: (key:string)=>boolean
   readonly types: Difficulty[]
   stop?: Stop
+  spotlight?: typeof import('./spotlight').spotlight
   tab: Tab = 'runs'
   query = ''
   sort: Sort = 'featured'
@@ -46,8 +47,12 @@ export class Listing {
       ${tool('traffic','交通站点与地图','train',{text:'交通',size:16})}</div>
       <nav class="lod-tabs" aria-label="雪场资料">
       ${(Object.keys(names) as Tab[]).map(k => `<button ${data('tab',k)} ${pressed(tab===k)}>${names[k]}${count[k] ? '<small>'+count[k]+'</small>' : ''}</button>`).join('')}</nav>
-      ${tab === 'guide' ? `<div class="lod-scroll" data-guide="${this.side}">${guide(dir,this.side,this.stop)}</div>` : this.search() +
+      ${tab === 'guide' ? `<div class="lod-scroll" data-guide="${this.side}">${guide(dir,this.side,this.stop,this.spotlight?.(dir,this.places))}</div>` : this.search() +
         '<div class="lod-scroll lod-results" aria-label="查询结果"></div>'}`
+  }
+  placeFilters() {
+    return Object.entries({all:'全部',...categories}).filter(([k]) => k === 'all' || this.places.some(p => p.kind===k))
+      .map(([k,v]) => `<button ${data('kind',k)} ${pressed(k===this.placeKind)}>${v}</button>`).join('')
   }
   private search() {
     const poi = this.tab === 'places'
@@ -56,9 +61,7 @@ export class Listing {
       <button ${data('level','all')} ${pressed(this.level==='all')}>全部</button>
       ${this.types.map(level => `<button ${data('level',level)} ${pressed(this.level===level)}>
         ${sign(level)}${difficulties[level]}</button>`).join('')}</div>` :
-      poi ? `<div class="lod-filter" role="group" aria-label="地点类别">
-        ${Object.entries({all:'全部',...categories}).filter(([k]) => k === 'all' || this.places.some(p => p.kind===k))
-          .map(([k,v]) => `<button ${data('kind',k)} ${pressed(k===this.placeKind)}>${v}</button>`).join('')}</div>` : ''
+      poi ? `<div class="lod-filter" role="group" aria-label="地点类别">${this.placeFilters()}</div>` : ''
     const options = poi ? [option('all','两个雪场',this.placeSide==='all'),
       ...this.dir.sides.map(s => option(s,sideName(s),s===this.placeSide))] :
       Object.entries(sorts).filter(([k]) => k !== 'slope' || this.tab === 'runs').map(([k,v]) => option(k,v,k===this.sort))

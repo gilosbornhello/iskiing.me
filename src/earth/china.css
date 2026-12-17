@@ -170,8 +170,13 @@ body[data-app=collection]{--heat:#ff8752;--teal:#84e2e5;--line:#24374d;--weak:#b
 .c-blurb span{display:block;font-size:12px;font-weight:590;color:var(--teal);margin-bottom:5px}
 .c-hub .c-actions{margin:0 9px;border-top:1px solid #29415c;padding:0}
 .c-hub .c-actions a{font-size:13px;gap:4px;white-space:nowrap}
-.c-hub a.c-atlas{padding:0 6px;margin:0 9px;min-height:42px;font-size:13px;border-top:1px solid #29415c;gap:5px;font-weight:520;color:#c3d9e9}
-.c-atlas span{margin-left:auto;font-size:12px;color:var(--weak)}
+.c-links{display:flex;align-items:stretch;margin:0 10px;border-top:1px solid #29415c}
+.c-hub .c-links a{flex:1;min-height:44px;font-size:13px;gap:5px;justify-content:center;white-space:nowrap;font-weight:520;color:#c3d9e9}
+.c-links a+a{position:relative}
+.c-links a+a:before{content:"";position:absolute;left:0;height:15px;border-left:1px solid #38516d}
+.c-hub .c-links svg{color:var(--teal)}
+.c-hub .c-links a.c-atlas{flex:auto}
+.c-atlas span{font-size:11px;color:var(--weak)}
 @media(max-width:1040px){
   .c-hub .c-select{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin:14px 0 16px}
   .c-hub .c-select label{width:auto}
@@ -194,8 +199,10 @@ body[data-app=collection]{--heat:#ff8752;--teal:#84e2e5;--line:#24374d;--weak:#b
   .c-blurb span{font-size:11px}
   .c-hub .c-actions{margin:0 3px}
   .c-hub .c-actions a{min-height:44px;font-size:clamp(12px,3.2vw,14px)}
-  .c-hub a.c-atlas{font-size:12px;padding:0 1px;min-height:42px}
-  .c-atlas span{font-size:11px}
+  .c-hub .c-links{margin:0 3px}
+  .c-hub .c-links a{font-size:12px;gap:4px}
+  .c-hub .c-links a.c-atlas{flex:1}
+  .c-atlas span{display:none}
   .c-frame{aspect-ratio:1.05;min-height:166px}
   .c-frame:after{background:linear-gradient(to top,#03142cfa,#061730b5 40%,#04132619 78%)}
 }
@@ -203,7 +210,7 @@ body[data-app=collection]{--heat:#ff8752;--teal:#84e2e5;--line:#24374d;--weak:#b
   .c-hub .c-hero-actions{gap:9px}
   .c-hub a.c-tour{font-size:12px;padding:0 11px}
   .c-hub .c-hero-actions a+a{font-size:12px}
-  .c-hub a.c-atlas{margin:0 7px;gap:3px}
+  .c-hub .c-links a{gap:3px}
   .c-hub .c-actions a{font-size:12px}
   .c-hub .c-regions a{gap:2px}
 }

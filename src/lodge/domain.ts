@@ -2,6 +2,7 @@ import { isLift, itemKey, itemLevel, liftType, type Atlas, type Item, type Level
 import type { GlobalSite as Site, RunInfo, LiftInfo } from '../global/site'
 import { Way, clamp } from '../scene/field'
 import { createNetwork, type Network } from './network'
+import { regions } from './regions.generated'
 
 export type ResortSide = 'wanlong' | 'genting'
 export type Tab = 'runs' | 'lifts' | 'places' | 'guide'
@@ -132,7 +133,7 @@ export class Directory {
     this.indoor = !!area?.indoor
     this.region = this.id === 'chongli' || this.id === 'genting' || this.id === 'wanlong'
       ? '中国 · 河北 · 张家口 · 崇礼' :
-      area ? [...new Set([area.country,area.region,area.city].filter(Boolean))].join(' · ') : resort.region
+      regions[this.id] || (area ? [...new Set([area.country,area.region,area.city].filter(Boolean))].join(' · ') : resort.region)
     this.sides = this.id === 'chongli' ? ['wanlong','genting'] : this.id === 'wanlong'
       ? ['wanlong'] : ['genting','yunding'].includes(this.id) ? ['genting'] : []
     for (const [key,item] of this.net.items) {

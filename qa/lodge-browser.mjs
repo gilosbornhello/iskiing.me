@@ -346,7 +346,7 @@ async function tour(browser,engine) {
     await open(p,url(id,'&tab=guide'))
     await p.locator('.lod-feature').waitFor()
     const elapsed = Date.now()-start
-    await click(p,'expand')
+    assert.equal(await p.locator('.lod-grip').getAttribute('aria-expanded'),'true')
     const guide = p.locator('.lod-feature')
     const button = guide.locator('button').first()
     const name = await button.locator('b').innerText()

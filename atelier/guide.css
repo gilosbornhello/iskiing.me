@@ -74,6 +74,6 @@ article{height:179px;border-top:1px solid #dce6ec;display:flex;gap:22px;align-it
 .stats small{font-size:16.5px}
 .links{display:flex;gap:7px;align-items:center;justify-content:flex-end}
 .links a{flex:1;font-size:20px;font-weight:650;background:#eaf2f6;color:#123855;text-align:center;line-height:51px;border-radius:13px}
-.links a:nth-child(3){background:#076a67;color:white}
+.links a:nth-child(4){background:#076a67;color:white}
 .links a:last-child{background:#fff1e8;color:#a43b13}
 .fine{height:112px;padding-top:21px;color:#4b667b;font-size:18px;border-top:1px solid #cddfe8;line-height:1.78}

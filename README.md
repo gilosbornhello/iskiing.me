@@ -11,6 +11,7 @@
 | [跟她滑一趟](https://www.iskiing.me/carve/) | 从崇礼云顶「8C 向日葵」开始单板刻滑示范，滑动雪面就能接手。可把这个短链接发给微信好友。 |
 | [五区雪场图鉴](docs/全球精选雪场.md) | [中国 51](https://www.iskiing.me/?view=china) · [日本 30](https://www.iskiing.me/?view=featured&zone=JP) · [欧洲 10](https://www.iskiing.me/?view=featured&zone=EU) · [北美 20](https://www.iskiing.me/?view=featured&zone=NA) · [新西兰 24 + 6](https://www.iskiing.me/?view=featured&zone=NZ) |
 | [日本雪场连播](https://www.iskiing.me/?view=show&resort=niseko&relay=JP&speed=2&paused=0) | 每站看六个镜头，自动切换到下一站。单独打开任一站可以看完整的 18 个镜头 |
+| [二世古雪场指南](https://www.iskiing.me/?view=mountain&resort=niseko&tab=guide) | 先看环游经过的上山线和雪道，再点进 [HANA1 咖啡馆](https://www.iskiing.me/?view=mountain&resort=niseko&tab=places&poi=map-n5442187779)找附近的缆车站 |
 | [中国首批 13 座雪场](docs/中国首批雪场.md) | 选择独立沙盘或平面图，点封面看 18 个镜头自动循环 |
 | [北大湖环游](https://www.iskiing.me/?view=loop&resort=beidahu&paused=0) | 到站自动换乘，下滑时可切换单板、双板和第一视角 |
 | [中国自运行名单](https://www.iskiing.me/?view=running&country=CN) | 查看 174 个场区，筛选空中索道、推荐连滑或专属展播 |
@@ -159,7 +160,7 @@ EYE_NIGHT=1 npm run test:sequence
 
 - `test:stream` 在 Chromium 和 WebKit 分别延迟首屏与高清数据，测试缓存复用、禁用存储、高清加载失败及首包损坏的回退。`test:coldstart` 测量两次访问。可用 `npm run test:coldstart -- --live` 复测线上页面。
 - `test:presets` 连续两轮打开本页的全部本机镜头链接，复核浏览器状态、字体与模型加载。
-- `test:gallery` 临时生成第二个测试条目，检查多雪场切换、按需加载和未知编号回退，正式包内只有云顶。
+- `test:gallery` 在经典云顶的独立演示中临时生成第二个条目，检查多雪场切换、按需加载和未知编号回退。全球版图鉴使用 `test:collection` 检查。
 - `test:idle` 记录 WebGL 绘制调用，检查暂停后镜头稳定时停止绘图、操作后恢复，以及减少动态效果偏好。
 - `test:render` 在相同时间步下检查九个镜头的 WebGL 提交量和动态缓冲区上传量，可以复核视野变化后的负载。
 - `test:endurance` 实时测试展播、挂起恢复与图形上下文重建。设置 `SOAK_SECONDS=1800` 可运行 30 分钟。
@@ -197,4 +198,4 @@ COMPLETE=1 npm run test:demo
 
 完整生成三份成片并重新打包后，`npm run handoff` 写入 `output/爱滑雪么-iskiing.me完整交付.zip` 和外部 SHA-256 文件。整包将可编辑工程、本地演示、高清影片和两份站点包分开存放。设置 `COMPLETE=1` 的演示测试会从这个归档解压复查。
 
-[如何添加下一座雪场](docs/扩展雪场.md)说明了雪场目录、模型约定和上架条件。当前图鉴只有完成建模的云顶。
+[如何添加下一座雪场](docs/扩展雪场.md)说明了经典云顶的 Blender 模型约定和独立沙盘上架条件。新增全球雪场的线路、地点、镜头和图鉴按[五区重建流程](docs/全球精选雪场.md#重建与验证)维护。

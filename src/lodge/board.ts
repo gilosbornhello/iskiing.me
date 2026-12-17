@@ -1,15 +1,15 @@
 import { pageTitle } from '../brand'
 import { itemKey, resort } from '../data/resorts'
 import { getGlobal } from '../global/site'
-import { villageIds } from '../data/series'
+import { hasModel, villageFile } from '../data/series'
 import type { CameraRig } from '../scene/camera'
 import type { Mountain } from '../scene/world'
 import type { Traffic } from '../scene/traffic'
 import { Actions } from './actions'
 import { Directory, type Sort } from './domain'
 import { Panel, type Account } from './panel'
-import { featuredPlaces, places, type Stop } from './places'
-import { Stage } from './stage'
+import { featuredPlaces, mapPlaces, places, type Place, type Stop } from './places'
+import { Stage, type Selection } from './stage'
 
 /** The host owns the single Three renderer and clock. The lodge only
  * manipulates that rig and publishes UI changes inside #interface. */
@@ -25,6 +25,7 @@ export class Board {
   private active = true
   private sized = false
   private held = ''
+  private openingGuide = false
 
   constructor(world: Mountain,rig: CameraRig,traffic: Traffic,account: Account) {
     this.rig = rig
@@ -42,54 +43,84 @@ export class Board {
     this.listen()
     this.refresh(false,false)
     this.readGuide(world)
-    if (dir.site && villageIds.includes(dir.id)) {
-      void import('./settlement').then(m => m.settlement(world,dir,panel.list.places)).then(added => {
-        if (!added) return
-        const {selection,plan,list} = panel
-        if (selection.place?.roof && !plan.active && this.sized) stage.frame(selection,plan)
-        if (list.tab==='places' || selection.place) stage.marks(list,selection,plan)
-        document.dispatchEvent(new CustomEvent('iskiing:invalidate',{detail:{shadows:true}}))
-      }).catch(() => { /* Optional buildings never block the map or search. */ })
+    if (dir.site && villageFile(dir.id)) this.readLayer(world)
+  }
+
+  // An editorial guide and the map can arrive in either order. Do not steal
+  // focus from an active search or follow a deep link after a new selection.
+  private addPlaces(rows:Place[],initial:Selection,editorial=false) {
+    const panel=this.panel, {list}=panel
+    list.places.splice(editorial?0:list.stop?.items.length??0,0,...rows)
+    if(!panel.plan.active && panel.selection===initial && !initial.line && !initial.place && !list.query){
+      const target=rows.find(p=>p.id===panel.links.params.get('poi'))
+      if(target){
+        list.tab='places'
+        panel.place(target)
+        this.refresh()
+        return
+      }
+    }
+    const count=panel.root.querySelector('[data-lod=tab][data-value=places] small')
+    if(count)count.textContent=String(list.places.length)
+    if(panel.plan.active)return
+    if(list.tab==='guide')this.refresh(true,false)
+    if(list.tab==='places'){
+      const filters=panel.body.querySelector('.lod-filter[aria-label="地点类别"]')
+      if(filters)filters.innerHTML=list.placeFilters()
+      panel.results()
+      this.stage.marks(list,panel.selection,panel.plan)
+      document.dispatchEvent(new Event('iskiing:invalidate'))
     }
   }
 
-  /** Defer the local guide to the selected stop. A failed guide request must
-   * not prevent the map, station catalogue, planning or game from loading. */
-  private readGuide(world: Mountain) {
-    const panel = this.panel, {dir,list} = panel
-    const guides = import.meta.glob<{default:Stop}>('./stops/*.ts')
-    const load = guides['./stops/'+dir.id+'.ts']
-    if (!load) return
-    const initial = panel.selection
-    void load().then(({default:stop}) => {
-      list.stop = stop
-      const featured = featuredPlaces(dir,world.field,stop)
-      list.places.unshift(...featured)
-      if (!panel.plan.active && panel.selection === initial && !initial.line) {
-        const place = featured.find(p => p.id === panel.links.params.get('poi'))
-        if (place) {
-          list.tab = 'places'
-          panel.place(place)
-          this.refresh()
-          document.dispatchEvent(new Event('iskiing:invalidate'))
-          return
-        }
-      }
-      const count = panel.root.querySelector('[data-lod=tab][data-value=places] small')
-      if (count) count.textContent = String(list.places.length)
-      if (list.tab === 'guide') this.refresh(true,false)
-      if (list.tab === 'places') {
-        panel.results()
-        this.stage.marks(list,panel.selection,panel.plan)
-        document.dispatchEvent(new Event('iskiing:invalidate'))
-      }
-    }).catch(() => {
-      if (panel.links.params.get('poi')) panel.popups.say('地点资料暂未载入，请稍后再试')
+  /** Optional detail. Do not delay the slope map on a slow connection. */
+  private readLayer(world:Mountain) {
+    const panel=this.panel,{dir,list,selection:initial}=panel
+    void import('./settlement').then(async m=>{
+      const layer=await m.readVillage(dir.id)
+      if(!layer)return
+      const rows=mapPlaces(dir,world.field,layer.places??[])
+      const added=m.settlement(world,dir,[...list.places,...rows],layer.features)
+      if(rows.length)this.addPlaces(rows,initial)
+      if(!added)return
+      const {selection,plan}=panel
+      if(selection.place?.roof && !plan.active && this.sized)this.stage.frame(selection,plan)
+      if(list.tab==='places'||selection.place)this.stage.marks(list,selection,plan)
+      document.dispatchEvent(new CustomEvent('iskiing:invalidate',{detail:{shadows:true}}))
+    }).catch(()=>{
+      if(list.tab==='places'||panel.links.params.get('poi')?.startsWith('map-'))
+        panel.popups.say('部分地点未载入，仍可查看雪道和上山线')
     })
+  }
+
+  private readGuide(world: Mountain) {
+    const panel=this.panel,{dir,selection:initial}=panel
+    const guides=import.meta.glob<{default:Stop}>('./stops/*.ts')
+    const load=guides['./stops/'+dir.id+'.ts']
+    if(!load)return
+    void load().then(({default:stop})=>{
+      panel.list.stop=stop
+      this.addPlaces(featuredPlaces(dir,world.field,stop),initial,true)
+    }).catch(()=>{
+      if(panel.links.params.get('poi'))panel.popups.say('地点资料暂未载入，请稍后再试')
+    })
+  }
+
+  // Keep the regional stories and official links off the initial map load.
+  private guideIfNeeded() {
+    const {list,dir,plan,selection}=this.panel
+    if(list.tab!=='guide'||list.spotlight||this.openingGuide||plan.active||selection.place||!hasModel(dir.id))return
+    this.openingGuide=true
+    void import('./spotlight').then(({spotlight})=>{
+      list.spotlight=spotlight
+      if(list.tab==='guide'&&!plan.active&&!this.panel.selection.place)this.refresh(true,false)
+    }).catch(()=>{/* Basic map guide is available even if the optional chunk fails. */})
+      .finally(()=>{this.openingGuide=false})
   }
 
   private refresh(keep = false, frame = true) {
     const panel = this.panel
+    this.guideIfNeeded()
     const button = document.activeElement as HTMLElement | null
     const id = button?.dataset.lod, value = button?.dataset.value, field = button?.dataset.field
     const focused = button && (id || field) &&

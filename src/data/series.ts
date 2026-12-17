@@ -31,10 +31,20 @@ export const regionOf=(id:string)=>Object.keys(collections).find(key=>collection
 export const galleryLink=(id:string)=>regionOf(id)==='CN'?'?view=china':'?view=featured&zone='+regionOf(id)
 export const modelId=(id:string|null)=>id==='langshan'?'w1101207107':id==='jikepulin'?'hemu':id??''
 export const hasModel=(id:string|null)=>modelIds.includes(modelId(id))
+// A stop can have named landmarks without enough geometry to draw houses.
+// Do not fetch point-only data while watching the miniature or a relay.
+export const mappedStops=[...collections.JP,...collections.EU,...collections.NA,...collections.NZ.slice(0,24)]
+const pointsOnly=['w479915906','r6343180','w409218690','w1304015654','w1020172394','w976135206','nz-tukino','nz-awakino','w339468206']
 export const villageIds=['chongli','genting','wanlong','thaiwoo','songhua','beidahu','changbaishan','jiangjunshan','yabuli','fulong',
   'cuiyunshan','dolomiti-china','nanshan','r13797872','s13803','shixuechuan','silk-road','w1033576624',
   'w1037156692','w1097096892','w1312749200','w1347762380','w1347997784','w1354183490','w1355941502',
-  'w1524517512','w536749985','w549563446','w958363389','w998811773','xiaohaituo','xiling']
+  'w1524517512','w536749985','w549563446','w958363389','w998811773','xiaohaituo','xiling',
+  ...mappedStops.filter(id=>!pointsOnly.includes(id))]
+export function villageFile(id:string) {
+  if(!villageIds.includes(id)&&!pointsOnly.includes(id))return
+  return '/lodge/'+(id==='genting'||id==='wanlong'?'chongli':id)+'.json'
+}
+export const placeLink=(id:string)=>'?view=mountain&resort='+id+'&tab=places'
 export function mapExtent(span:number[]) {
   const width=Math.ceil(Math.max(1200,span[1]*1.18,span[0]*1.27/1.2)/10)*10
   return {width,height:width*1.2,west:-width/2,north:width*.6}

@@ -5,6 +5,7 @@ from zipfile import ZipFile
 from urllib.parse import urlsplit,unquote
 import argparse
 import gzip
+import json
 import posixpath
 import re
 import stat
@@ -135,6 +136,22 @@ def verify(require_movies):
         assert files["featured.pdf"]==local(ROOT/"public/featured.pdf")
         exhibits={k.split("/")[1] for k in files if k.startswith("resorts/") and k.endswith("/thumb.webp")}
         assert len(exhibits)==141 and "chongli" not in exhibits
+        maps={}
+        for key in exhibits:
+            name="lodge/"+key+".json"
+            if name not in files:
+                continue
+            data=json.loads(flat.read(name))
+            if "places" not in data:
+                continue
+            maps[key]=data
+            assert files[name]==local(ROOT/"public"/name)
+            assert data["places"] and data["attribution"] and data["license"]
+            if flat.getinfo(name).file_size>=850:
+                assert name+".gz" in files,name
+        assert len(maps)==84
+        assert sum(len(d["places"]) for d in maps.values())==946
+        assert sum(len(d["features"]) for d in maps.values())==1948
         for key in exhibits|{"chongli"}:
             for part in ["atlas.json","locator.webp","cover.webp","atlas.json.gz"]:
                 assert "resorts/"+key+"/"+part in files,(key,part)

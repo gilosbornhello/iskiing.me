@@ -65,7 +65,10 @@ export class Panel {
       this.sheet.expanded = true
     } else {
       const tab = q.get('tab')
-      if (!line && !place && (tab === 'lifts' || tab === 'places' || tab === 'guide')) this.list.tab = tab
+      if (!line && !place && (tab === 'lifts' || tab === 'places' || tab === 'guide')) {
+        this.list.tab = tab
+        this.sheet.expanded = tab === 'guide' && !q.has('poi')
+      }
     }
   }
   location(inPlan = this.plan.active) {

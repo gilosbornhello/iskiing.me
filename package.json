@@ -1,6 +1,6 @@
 {
   "name": "iskiing-me",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "private": true,
   "type": "module",
   "description": "Explore global ski areas and ride their trails in an interactive browser-based simulator.",
@@ -23,6 +23,7 @@
     "test:release": "python3 qa/release_integrity.py",
     "test:demo": "node qa/demo.mjs",
     "test:collection": "node --import tsx qa/collection.mjs",
+    "test:landmarks": "node --import tsx qa/landmarks.mjs",
     "test:exhibition": "node --import tsx qa/exhibition.mjs",
     "test:linked-china": "node --import tsx qa/linked-china.mjs",
     "test:gallery": "node --import tsx qa/gallery.mjs",

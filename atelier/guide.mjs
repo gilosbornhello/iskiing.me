@@ -7,7 +7,7 @@ import {execFileSync} from 'node:child_process'
 import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {resolve,join} from 'node:path'
 import {pathToFileURL} from 'node:url'
-import {collections} from '../src/data/series.ts'
+import {collections,placeLink} from '../src/data/series.ts'
 import {stories} from '../src/data/stories.ts'
 import {exhibits,snapshot} from '../src/data/exhibits.generated.ts'
 import {sections,ranking,nzKm,scene,cruise,carveLink,relayLink,gallery} from '../src/data/featured.ts'
@@ -84,7 +84,7 @@ function listRow(id,index,zone){
       <div class="resort-name"><b>${s.name}</b><small>${s.english}</small></div>
     </a>
     <a class="stats" href="${link('?view=plan&resort='+id)}"><b>${metric}</b><small>${label}</small></a>
-    <div class="links"><a href="${link(scene('show',id))}">展播</a><a href="${link(scene('loop',id))}">环游</a>
+    <div class="links"><a href="${link(placeLink(id))}">地点</a><a href="${link(scene('show',id))}">展播</a><a href="${link(scene('loop',id))}">环游</a>
       <a href="${link(cruise(id,v.plan))}">连滑</a><a href="${link(carveLink(id))}">刻滑</a>
     </div>
   </div>`
@@ -146,13 +146,14 @@ try{
  await p.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()))})
  console.log(work)
  const data=await p.evaluate(()=>{
-   const boxes=[...document.querySelectorAll('.page,.resort-name b,.resort-name small,.stats,.fine,.country p,.blurb p,.links,.resort,.rows')]
+   const boxes=[...document.querySelectorAll('.page,.resort-name b,.resort-name small,.stats,.fine,.country p,.blurb p,.links,.links a,.resort,.rows')]
    return {targets:document.querySelectorAll('a[href]').length,stations:document.querySelectorAll('.resort').length,
       overflow:boxes.filter(e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1).map(e=>[e.className,e.scrollWidth-e.clientWidth,e.scrollHeight-e.clientHeight,e.innerText.slice(0,24)])}
  })
  console.log(JSON.stringify(data).slice(0,700))
  assert.deepEqual(failed,[])
  assert.equal(data.stations,count)
+ assert.equal(await p.locator('.links a[href*="tab=places"]').count(),count)
  assert(!data.overflow.length)
  await p.pdf({path:'public/featured.pdf',printBackground:true,preferCSSPageSize:true,margin:{top:0,right:0,bottom:0,left:0},tagged:true})
  // The single-page WeChat poster is an image. Direct readers to the five scannable codes.

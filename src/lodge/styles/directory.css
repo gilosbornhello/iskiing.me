@@ -106,6 +106,19 @@
 .lod-guide .lod-choice {margin-bottom:12px}
 .lod-guide-prompt {display:flex;align-items:stretch;gap:8px;margin:10px 0}
 .lod-guide-prompt button {flex:1;color:#184d68;background:#e5eff6;min-height:39px;font-size:13px}
+.lod-spotlight {margin:16px 0}
+.lod-spotlight .lod-links {gap:6px}
+.lod-spotlight .lod-link {min-height:44px;justify-content:center;flex:auto}
+.lod-spotlight .lod-circuit {background:#12645f;color:#fff}
+.lod-picks {margin:9px 0 12px;background:#f1f7fa;border-radius:14px;padding:0 12px}
+.lod-picks>button {
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;line-height:1.5;
+  min-height:56px;padding:9px 0;white-space:normal;color:var(--ink);font-size:14px
+}
+.lod-picks>button+button {border-top:1px solid var(--hair)}
+.lod-picks>button span {flex:1;min-width:0;overflow-wrap:anywhere}
+.lod-picks>button small {display:block;color:var(--muted);font-size:12px;font-weight:500}
+.lod-picks>button svg {flex:none;color:#12645f}
 .lod-topic {border-bottom:1px solid var(--hair);font-size:13px}
 .lod-topic summary {
   list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;
