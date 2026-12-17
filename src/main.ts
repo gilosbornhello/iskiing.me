@@ -1,3 +1,4 @@
+import { inWechat } from './mobile'
 import './styles/base.css'
 import { asset } from './data/assets'
 import { resort } from './data/resorts'
@@ -18,7 +19,10 @@ const progress=loader.querySelector('progress')!
 async function boot() {
   document.title=resort.name+' · '+resort.region.split(' · ').at(-1)+' | iSkiing 微缩雪场'
   document.getElementById('exhibit')?.setAttribute('aria-label',resort.name+'三维微缩沙盘')
-  if(!canvas.getContext('webgl2',{alpha:true,antialias:true}))throw Error('WebGL 2 不可用')
+  if(!canvas.getContext('webgl2',{alpha:true,antialias:true}) || typeof WebAssembly==='undefined'){
+    if(inWechat)return openTrailMap(true)
+    throw Error('WebGL 2 不可用')
+  }
   const renderer=new WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'})
   renderer.setClearColor(0x000000,0)
   renderer.shadowMap.enabled=true
@@ -82,7 +86,7 @@ async function boot() {
   const resize=()=>{
     const w=canvas.clientWidth,h=canvas.clientHeight
     if(!w||!h)return
-    dpr=Math.min(devicePixelRatio,2,Math.sqrt(4200000/(w*h)))
+    dpr=Math.min(devicePixelRatio,inWechat?1.65:2,Math.sqrt((inWechat?1600000:4200000)/(w*h)))
     renderer.setPixelRatio(dpr)
     renderer.setSize(w,h,false)
     rig.resize(w,h)
@@ -90,7 +94,8 @@ async function boot() {
     invalidate()
   }
   resize()
-  new ResizeObserver(resize).observe(canvas)
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(canvas)
+  else window.addEventListener('resize',resize)
   controls(canvas,rig,(x,y)=>ui.pick(x,y),()=>ui.interact(),(x,y)=>ui.hover(x,y))
   let shadowLight=world.day
   let samples=0,cost=0
@@ -148,6 +153,8 @@ async function boot() {
     document.addEventListener(type,invalidate,{capture:true,passive:true})
   }
   document.addEventListener('visibilitychange',activity)
+  window.addEventListener('pagehide',()=>{frozen=true;activity()})
+  window.addEventListener('pageshow',ev=>{if(ev.persisted||frozen){frozen=false;resize();activity()}})
   document.addEventListener('freeze',()=>{frozen=true;activity()})
   document.addEventListener('resume',()=>{frozen=false;activity()})
   canvas.addEventListener('webglcontextlost',e=>{

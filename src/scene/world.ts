@@ -29,7 +29,7 @@ async function request(path: string) {
 async function modelBytes(onProgress: (n:number)=>void) {
   const res=await request('model.glb')
   const expected=Number(res.headers.get('content-length') || 5200000)
-  const reader=res.body?.getReader()
+  const reader=res.body?.getReader?.()
   if (!reader) return res.arrayBuffer()
   let bytes=0
   const chunks: Uint8Array<ArrayBuffer>[]=[]

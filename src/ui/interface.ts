@@ -1,3 +1,4 @@
+import { supportDialog } from '../mobile'
 import '../styles/chrome.css'
 import '../styles/markers.css'
 import '../styles/panels.css'
@@ -65,6 +66,7 @@ export class Interface {
     this.items=publicItems(world.atlas)
     mountChrome(world.atlas)
     this.modal=$<HTMLDialogElement>('#modal')
+    supportDialog(this.modal)
     this.markers=new Markers(rig)
     this.lines=new Routes(world,rig)
     this.numbers=new Numbers(this.items,rig,key=>this.lines.hover=key)

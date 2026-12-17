@@ -176,3 +176,4 @@
   .sheet-license{margin-top:auto}
   .sheet-license a{text-decoration:none}
 }
+.flat-device .sheet-tools a,.flat-device .flat-jumps a{display:none}

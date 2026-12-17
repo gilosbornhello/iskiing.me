@@ -58,7 +58,7 @@ function readout(trace?:Trace){
     </div>`
 }
 
-export async function openTrailMap(){
+export async function openTrailMap(reduced=false){
   const data=await loadMap()
   const {traces}=data
   const query=new URLSearchParams(location.search)
@@ -97,6 +97,17 @@ export async function openTrailMap(){
       </section>
     </div>
   </article>`
+  if(reduced){
+    const note=document.createElement('p')
+    note.className='map-fallback'
+    note.textContent='设备暂时不支持三维显示，已开启可缩放的雪道图。点线路查看落差和长度。'
+    const head=root.querySelector('.sheet-head')!
+    head.after(note)
+    root.classList.add('flat-device')
+    const brand=root.querySelector('.sheet-brand')
+    brand?.removeAttribute('href')
+    brand?.removeAttribute('aria-label')
+  }
   const svg=root.querySelector<SVGSVGElement>('#flat-map')!
   const card=root.querySelector<HTMLElement>('.sheet-active')!
   const dir=root.querySelector<HTMLElement>('.directory')!

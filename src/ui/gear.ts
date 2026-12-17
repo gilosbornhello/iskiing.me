@@ -18,7 +18,7 @@ export class GearSelector {
     this.el.innerHTML=`
       <button type="button" data-action="board" aria-pressed="false">${icon('board',18)}单板</button>
       <button type="button" data-action="skis" aria-pressed="false">${icon('skis',18)}双板</button>
-      <button type="button" data-action="auto-gear" aria-label="恢复线路预设板型" title="恢复各条线路的预设板型（Shift + B）">${icon('reset',14)}还原</button>`
+      <button type="button" data-action="auto-gear" aria-label="还原线路预设板型" title="恢复各条线路的预设板型（Shift + B）">${icon('reset',14)}还原</button>`
     const buttons=this.el.querySelectorAll('button')
     this.board=buttons[0]
     this.skis=buttons[1]

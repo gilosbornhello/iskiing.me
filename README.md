@@ -6,6 +6,8 @@
 
 跟滑时点「单板」或「双板」，也可按 B，切换雪具与站姿，保留线路、位置、镜头及播放状态。按 Shift + B 或点「还原」可恢复每条线路的默认板型。展播中途也能为下一位滑手选板。
 
+把 [www.iskiing.me](https://www.iskiing.me/) 发到微信聊天，对方可直接打开网页。网页无需注册、授权或安装客户端。微信中若无法启用 WebGL 2，会自动进入可缩放的平面图。模型加载中也能选「先看平面雪道图」。遇到复制限制，可按住弹窗中的链接手动复制。
+
 ![云顶总览](docs/plates/home.jpg)
 
 [九页图册](output/pdf/云顶微缩雪场项目说明.pdf)　·　[图册网页版](docs/云顶项目说明.html)　·　[A3 雪道全图](output/pdf/云顶雪道全图.pdf)　·　[总命题与八个子命题](docs/命题与验收.md)　·　[模型依据](docs/数据与来源.md)　·　[验收记录](docs/验收报告.md)
@@ -98,6 +100,7 @@ npm test
 npm run package -- --site-only
 npm run test:browser
 npm run test:presets
+npm run test:wechat
 npm run test:gallery
 npm run test:idle
 npm run test:render

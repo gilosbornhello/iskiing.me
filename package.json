@@ -13,6 +13,7 @@
     "test:blender": "bash qa/blender.sh",
     "test:crowd": "node --import tsx qa/crowd.mjs",
     "test:geometry": "bash qa/geometry.sh",
+    "test:wechat": "node qa/wechat.mjs",
     "test:browser": "node qa/browser.mjs",
     "test:endurance": "node qa/endurance.mjs",
     "test:sequence": "node qa/sequence.mjs",
