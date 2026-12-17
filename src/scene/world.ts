@@ -64,6 +64,7 @@ function bake(mesh: Mesh) {
 export class Mountain {
   readonly scene=new Scene()
   readonly kits: Kits = new Map()
+  prepareCabins?:()=>void
   readonly sun=new DirectionalLight()
   readonly sky=new HemisphereLight()
   readonly night={value:0}
@@ -78,7 +79,8 @@ export class Mountain {
   day: TimeOfDay='day'
   field!: HeightField
   snow!: Mesh
-  forest!: Forest
+  forest!: Pick<Forest,'update'> & {clearSites?:(bounds:Array<[number,number,number,number]>)=>void}
+  globalLight?:(distance:number,close:number)=>void
   atlas!: Atlas
 
   private detail?:()=>Promise<ArrayBuffer>
@@ -207,6 +209,7 @@ export class Mountain {
     const more=this.detail
     this.detail=undefined
     const data=document.body.dataset
+    if(window.snowLaunch?.saving){data.quality='standard';return}
     data.sharpening='true'
     requestAnimationFrame(()=>requestAnimationFrame(async()=>{
       try{
@@ -237,7 +240,8 @@ export class Mountain {
     const close=1-ease((distance-360)/650)
     this.environment.far=this.environment.near+1910+clamp(distance/3800)*7530+close*1020
     this.shadow.opacity=(.44+this.night.value*.26)*(1-close)
-    if(this.ridges){
+    if(this.globalLight)this.globalLight(distance,close)
+    else if(this.ridges){
       this.ridges.visible=close>.002
       this.ridges.material.opacity=close
     }

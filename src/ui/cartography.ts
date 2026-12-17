@@ -1,7 +1,8 @@
 import { asset } from '../data/assets'
+import { fetchLayer, versioned } from '../loading'
 import { isLift, keyOf, resort, type Atlas } from '../data/resorts'
 import { sheet, width, height, type XY, type Trace } from '../scene/sheet'
-import { clamp } from '../scene/field'
+import { clamp } from '../scene/path'
 
 type Drawn=ReturnType<typeof sheet>
 const pair=(p:XY)=>p.map(n=>n.toFixed(1)).join(' ')
@@ -34,7 +35,7 @@ function pin(t:Trace){
 export function mountain({traces,summit,unit}:Drawn){
   return `<svg xmlns="http://www.w3.org/2000/svg" id="flat-map" viewBox="0 0 ${width} ${height}" role="img" aria-label="${resort.name}线路图，正北朝上。编号和名称见线路表。">
     <g id="flat-viewport">
-      <image id="flat-paper" href="${asset(resort.base+'/locator.webp')}" width="${width}" height="${height}"/>
+      <image id="flat-paper" href="${versioned(asset(resort.base+'/locator.webp'))}" width="${width}" height="${height}"/>
       <g stroke-linecap="round" stroke-linejoin="round" fill="none">${traces.map(lines).join('')}</g>
       <g transform="translate(${pair(summit)})" class="on-snow" fill="#0e3357">
         <path d="M-10 5 0 -12 10 5Z" fill="#113454" stroke="white" stroke-width="2.6"/>
@@ -62,7 +63,7 @@ export function mountain({traces,summit,unit}:Drawn){
 }
 
 export async function loadMap(){
-  const res=await fetch(asset(resort.base+'/atlas.json'))
+  const res=await fetchLayer(asset(resort.base+'/atlas.json'))
   if(!res.ok)throw Error('线路资料暂时无法加载')
   const dataset=await res.json() as Atlas
   if(!dataset.locator||dataset.version!==1)throw Error('暂未提供平面底图')

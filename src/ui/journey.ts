@@ -6,8 +6,6 @@ import { icon } from './icons'
 import type { Lineup } from '../data/lineup'
 import { Locator } from './locator'
 
-export const tour=resort.tour
-
 export class Journey {
   readonly el=$('#follow')
   private progress?:HTMLInputElement
@@ -61,7 +59,7 @@ export class Journey {
     const lift=item&&isLift(item)
     const mixed=!automatic&&lift&&item.type==='mixed'
     const heading=lineup?'连播 '+(lineup.index+1)+' / '+lineup.order.length:automatic?'自动巡游':circuit?(lift?'环游上山':'环游下滑'):lift?'搭乘索道':'跟随滑手'
-    const label=automatic?tour[shot].title:item?keyOf(item):resort.summit.name
+    const label=automatic?resort.tour[shot].title:item?keyOf(item):resort.summit.name
     this.el.innerHTML=`
       <div class="journey-head">
         <span>${icon(automatic?'video':lift?'cable':'skier',17)}${heading}</span>
@@ -80,7 +78,7 @@ export class Journey {
       ${mixed?`<button class="vehicle" data-action="vehicle">${icon('swap',14)}<span>换吊椅</span></button>`:''}
       </div>
       ${item&&!lift?'<div id="gear-slot"></div>':''}
-      ${automatic?`<div class="tour-line">${tour.map((t,i)=>`<button data-shot="${i}" aria-label="${t.title}" class="${i===shot?'now':i<shot?'past':''}"><b></b></button>`).join('')}</div>`:
+      ${automatic?`<div class="tour-line">${resort.tour.map((t,i)=>`<button data-shot="${i}" aria-label="${t.title}" class="${i===shot?'now':i<shot?'past':''}"><b></b></button>`).join('')}</div>`:
         `<div class="readout">
           <span>海拔 <strong id="altitude"></strong> m</span><i></i>
           <span>速度 <strong id="velocity"></strong> km/h</span>

@@ -16,7 +16,7 @@ import { Markers } from './markers'
 import { Numbers } from './numbers'
 import { Panel } from './panel'
 import { lineupFrom, stepThrough, storeOrder, type Lineup } from '../data/lineup'
-import { Journey, tour } from './journey'
+import { Journey } from './journey'
 import { openDialog, Popover, times } from './options'
 
 type View='home'|'detail'|'follow'|'tour'|'focus'|'show'
@@ -110,7 +110,7 @@ export class Interface {
     const progress=q.has('at')&&Number.isFinite(at)?Math.max(0,Math.min(1,at)):undefined
     const shot=Number(q.get('shot'))
     if(q.get('view')==='show')this.showcase(Number.isInteger(shot)&&shot>0&&shot<=resort.show.length?shot-1:0)
-    else if(q.get('view')==='tour')this.startTour(Number.isInteger(shot)&&shot>0&&shot<=tour.length?shot-1:0)
+    else if(q.get('view')==='tour')this.startTour(Number.isInteger(shot)&&shot>0&&shot<=resort.tour.length?shot-1:0)
     else if(q.get('view')==='sequence'){
       const chosen=lineupFrom(this.items,q)
       if(chosen)this.playSequence(chosen,progress)
@@ -261,6 +261,9 @@ export class Interface {
     this.mode('follow')
     this.rig.follow(guest)
     this.journey.show(item,null,t=>this.seek(t),circuit,lineup)
+    // A newly chosen line should never show the previous (or empty) readout
+    // while waiting for the next frame or a delayed texture.
+    this.journey.update(guest,this.world.atlas.datum,null,true)
     this.syncGear()
     this.switchEye(this.rig.eyeView)
     this.playing=true
@@ -343,10 +346,10 @@ export class Interface {
 
   private startTour(n:number) {
     this.panel.close()
-    this.shot=(n+tour.length)%tour.length
+    this.shot=(n+resort.tour.length)%resort.tour.length
     this.tourTime=0
     this.mode('tour')
-    const scene=tour[this.shot]
+    const scene=resort.tour[this.shot]
     this.traffic.hero=null
     this.current=scene.path?this.item(scene.path)!:null
     if(this.current) {
@@ -516,7 +519,14 @@ export class Interface {
         if(this.rig.spinning){this.playing=true;this.transport()}
         break
       case 'sound':void this.toggleSound();break
-      case 'play':this.playing=!this.playing;this.transport();break
+      case 'play':
+        this.playing=!this.playing
+        this.transport()
+        // The normal HUD updates are throttled. Flush the final frame before
+        // a paused visitor switches gear, copies a position or takes a photo.
+        if(!this.playing)this.journey.update(this.traffic.hero,this.world.atlas.datum,
+          this.view==='tour'?this.tourTime/resort.tour[this.shot].duration:null,true)
+        break
       case 'speed':this.speed=speedSteps[(speedSteps.indexOf(this.speed)+1)%speedSteps.length];this.transport();break
       case 'weather':case 'layers':
         this.popup.show(id,this.world.day,this.air.snow,this.markers.enabled,this.lines.colored,this.traffic.exact)
@@ -670,7 +680,7 @@ export class Interface {
       if(this.tourTime>=chapter.duration)this.showcase(this.shot+1)
       else if(chapter.point)this.rig.goal.yaw+=sim*.129
     }else if(this.view==='tour'){
-      const shot=tour[this.shot]
+      const shot=resort.tour[this.shot]
       this.tourTime+=sim
       if(this.tourTime>=shot.duration)this.startTour(this.shot+1)
       else if(!shot.path)this.rig.goal.yaw+=sim*.107
@@ -690,7 +700,7 @@ export class Interface {
     this.markers.update(labels||this.cinema||!this.panel.el.hidden&&this.view==='home'||this.lines.hidden)
     this.numbers.update(labels&&(!this.cinema||this.keepNumbers),this.lines.category,this.lines.hover,this.cinema)
     this.lines.refresh()
-    this.journey.update(this.traffic.hero,this.world.atlas.datum,this.view==='tour'?this.tourTime/tour[this.shot].duration:null)
+    this.journey.update(this.traffic.hero,this.world.atlas.datum,this.view==='tour'?this.tourTime/resort.tour[this.shot].duration:null)
     this.air.update(sim,this.rig.camera,this.rig.current.radius,this.world.night.value)
     const exploring=String(this.rig.exploring&&this.view==='home'&&this.panel.el.hidden)
     if(document.body.dataset.exploring!==exploring)document.body.dataset.exploring=exploring

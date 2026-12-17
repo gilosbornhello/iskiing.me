@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102c43">
+<title>雪场资料与下载 · iSkiing.me</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f9fb;color:#183950;font:16px/1.77 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}a{color:#006777;text-underline-offset:3px}a:hover{text-decoration-thickness:2px}a:focus-visible{outline:3px solid #f2894e;outline-offset:4px}header{background:linear-gradient(116deg,#102c43,#155b69);color:#f4fbff;overflow:hidden}header>div,main{max-width:800px;margin:auto;padding:clamp(22px,5vw,42px)}header>div{position:relative}header svg{position:absolute;opacity:.15;right:0;bottom:-40px;width:min(72%,410px);height:auto;pointer-events:none}header a{color:#a8f5eb;text-decoration:none;letter-spacing:.035em}h1{margin:26px 0 7px;font-size:clamp(28px,5vw,40px);line-height:1.35}header p{margin:0 0 12px;color:#c2e0ec}dl{display:flex;gap:20px;justify-content:space-between;margin:24px 0 0;max-width:440px}dt{font-size:13px;color:#b9dae5}dd{margin:0;font-weight:700;font-size:clamp(21px,4vw,29px)}main{padding-top:10px}section{border-bottom:1px solid #d6e3ea;padding:23px 0;scroll-margin-top:15px}h2{margin:0 0 10px;font-size:21px}p{margin:9px 0 14px}small,li{font-size:14px;color:#4e697b}ul{padding-left:20px}li{margin:6px 0}.download{display:inline-flex;align-items:center;gap:12px;margin:3px 0 12px;background:#006b75;border-radius:12px;color:white;font-weight:650;text-decoration:none;padding:12px 17px}.download span{font-weight:500;font-size:14px;opacity:.93}.files{display:flex;flex-wrap:wrap;gap:10px 25px;font-size:14px}footer{padding:18px 0;font-size:14px}code{overflow-wrap:anywhere;font-size:.88em}
+</style>
+</head>
+<body>
+<header><div>
+  <a href="/">‹ iSkiing.me</a>
+  <h1>雪场资料与下载</h1>
+  <p>{{date}} 地图快照</p>
+  <dl>
+    <div><dt>有下坡线的场区</dt><dd>{{areas}}</dd></div>
+    <div><dt>下坡线段</dt><dd>{{runs}}</dd></div>
+    <div><dt>上山线段</dt><dd>{{lifts}}</dd></div>
+  </dl>
+  <svg viewBox="0 0 440 230" fill="none" stroke="#b7f4ef" stroke-width="2" aria-hidden="true">
+    <path d="M0 201 174 36l58 55 53-65 155 162M10 211 174 55l61 58 51-66 146 154M24 219 174 75l63 60 50-67 134 145M43 221 174 97l66 59 49-66 116 132M66 224l108-108 69 63 48-68 103 114M86 225l88-90 70 65 49-67 85 93"/>
+  </svg>
+</div></header>
+<main>
+<section>
+  <h2>开放线路库</h2>
+  <p>在地图上选一条雪道，看到的是公开轨迹按地形生成的模拟场景。线段按来源去重，同一条线可能出现在多个场区。万龙与密苑云顶的合图不重复计数。</p>
+  <a class="download" download href="{{archive}}">下载线路与索道 <span>ZIP · {{size}} MiB</span></a>
+  <div class="files">
+    <a href="catalog.json" download>场区目录</a>
+    <a href="sources.json" download>来源与统计</a>
+    <a href="manifest.json" download>文件校验清单</a>
+  </div>
+  <p>压缩包包含逐场数据、线路简图和坐标转换脚本。解压后可用 Python 3 将任一场区转换为 WGS84 GeoJSON，具体用法见包内的 README.txt。地形、模型与程序另行提供，适用各自的许可。</p>
+</section>
+<section>
+  <h2>线路来源与许可</h2>
+  <p><a href="https://openskidata.org/">OpenSkiData</a> 汇集
+    <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>、
+    <a href="https://skimap.org/">Skimap.org</a>、
+    <a href="https://whosonfirst.org/">Who's On First</a> 与
+    <a href="https://mapterhorn.com/">Mapterhorn</a> 的资料，可在
+    <a href="https://openskimap.org/">OpenSkiMap</a> 查看原图。</p>
+  <p>本站筛选、投影、量化和重排了可用的下坡线与提升设施，补充部分中文名称，并生成线路预览。由此形成的衍生线路数据库采用
+    <a href="{{license}}">Open Database License 1.0</a>。再发布时请保留来源及许可声明，公开分发修改后的数据库时须以相同许可共享。</p>
+  <small>{{credit}}</small>
+</section>
+<section id="transport">
+  <h2>车站、机场与行车路线</h2>
+  <p>机场取自 <a href="https://ourairports.com/data/">OurAirports</a> 的公共领域数据，保留标注定期航班且有 IATA 代码的机场。部分机场别名和海外铁路站点取自 <a href="https://www.geonames.org/export/">GeoNames</a>，经筛选并补充中文检索名，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 署名。</p>
+  <p>中国大陆铁路站点与京张周边道路使用 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a> 的资料，取自 Geofabrik 的 <a href="https://download.geofabrik.de/asia/china.html">中国</a> 和 <a href="https://download.geofabrik.de/asia/china/hebei.html">河北</a> 数据。站点所在省份参考 <a href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/">Natural Earth</a> 的公共领域数据。</p>
+  <p>中国大陆铁路层收录 {{cnrail}} 个车站及乘降点，其中 {{cnfast}} 个标作高铁站。标记依据地图上的高速铁路、部分 G 字头列车和车站标签，以及<a href="https://app.www.gov.cn/govdata/gov/201912/28/452486/article.html">京张高铁</a>与<a href="https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202601/t20260115_4432593.html">崇礼铁路</a>等公开资料。线路经过不保证列车停靠。部分车站可能不办理客运，航班和车次请向承运方查询。</p>
+  <p>行车路线覆盖 {{pairs}} 组场站组合。去程和返程按 {{roaddate}} 道路快照分别计算，考虑单行道和已收录的转向限制。端点取车站、航站楼或停车区附近的可达道路。时间按道路等级和标示限速估算，未计入实时路况、临时封路或步行接驳。</p>
+  <p>铁路节点筛选和路线衍生数据以 <a href="{{license}}">ODbL 1.0</a> 共享。以下下载中，.bin 为 gzip 压缩的 UTF-8 JSON。中国站点文件的 rows 数组中，末列以 n 开头的行为铁路节点，其余为独立的机场记录。路线文件中 points 使用经度、纬度顺序。</p>
+  <div class="files">
+    <a href="transport/cn.bin" download>中国站点</a>
+    <a href="transport/routes.bin" download>往返路线</a>
+    <a href="transport/index.json" download>交通数据说明与校验清单</a>
+  </div>
+</section>
+<section id="terrain">
+  <h2>高程与地形</h2>
+  <p>万龙、密苑云顶和双场合图的近景来自 <a href="{{cop}}">Copernicus DEM GLO-30</a>。其他近景和各场区远景来自
+    <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a>。本站将高程投影至场区局部网格，修补异常像素并按视距重采样。雪道附近结合线路高程细化和调整横坡。</p>
+  <small>produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</small>
+  <p><a href="{{terrain}}">Terrain Tiles 原始署名与各地许可</a></p>
+  <ul>
+    <li>ArcticDEM 使用 DigitalGlobe, Inc. 影像，获美国国家科学基金会 1043681、1559691 和 1542736 号资助。</li>
+    <li>澳大利亚 © Commonwealth of Australia (Geoscience Australia) 2017。</li>
+    <li>奥地利 © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich。</li>
+    <li>加拿大包含依据 Open Government Licence – Canada 授权的资料。</li>
+    <li>欧洲 EU-DEM 图层使用欧盟资助的 Copernicus 数据及信息制作。</li>
+    <li>全球 ETOPO1 由美国国家海洋和大气管理局 NOAA 提供。</li>
+    <li>墨西哥 INEGI，Continental relief，2016。</li>
+    <li>新西兰地形 © 2011 Crown copyright，Land Information New Zealand 及新西兰政府保留所有权利。</li>
+    <li>挪威 © Kartverket。</li>
+    <li>英国 © Environment Agency 2015，保留全部版权与数据库权利。</li>
+    <li>美国 3DEP（原 NED）以及全球 GMTED2010、SRTM 由美国地质调查局 USGS 提供。</li>
+  </ul>
+</section>
+<section>
+  <h2>模拟范围</h2>
+  <p>室内坡面、道宽、远景细节、植被、建筑、站台、灯光及滑手动作均有模拟成分。部分源记录只有很短的线段，缺少名称、难度或设施资料。图上相邻的雪道未必相通。</p>
+  <p>本地图仅供模拟体验。请勿用于现场导航，也请勿据此判断开放情况。</p>
+</section>
+<footer><a href="/credits.txt">云顶微缩模型的其他来源</a></footer>
+</main>
+</body>
+</html>

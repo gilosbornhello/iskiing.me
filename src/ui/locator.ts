@@ -1,3 +1,4 @@
+import { versioned } from '../loading'
 import { asset } from '../data/assets'
 import { itemLevel, levels, resort, keyOf, isLift, type Item, type Atlas } from '../data/resorts'
 import { RoutePlan, pathOf } from '../scene/plan'
@@ -79,7 +80,7 @@ export class Locator {
     }
     if(atlas.locator&&!relief){
       relief=new Image()
-      relief.src=asset(resort.base+'/locator.webp')
+      relief.src=versioned(asset(resort.base+'/locator.webp'))
     }
     if(relief&&!relief.complete)relief.addEventListener('load',draw,{once:true})
     draw()

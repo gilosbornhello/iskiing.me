@@ -1,6 +1,7 @@
 """Black-box packaging test. Every write, port and certificate is temporary and local."""
 from pathlib import Path
 import gzip
+import base64
 import hashlib
 import http.client
 import os
@@ -21,7 +22,7 @@ NGINX=os.environ.get("NGINX_BIN")
 
 
 def run(*cmd,allow_fail=False):
-    p=subprocess.run(cmd,capture_output=True,text=True,timeout=20)
+    p=subprocess.run(cmd,capture_output=True,text=True,timeout=120)
     assert (p.returncode!=0)==allow_fail,(cmd,p.returncode,p.stdout,p.stderr)
     return p.stdout
 
@@ -48,7 +49,24 @@ def get(port,path,context=None,headers=None,host=NAME):
 def validate_http(port,context=None):
     status,h,content=get(port,"/?view=ski&route=HP",context)
     assert status==200 and "云顶".encode() in content and h["x-content-type-options"]=="nosniff"
+    assert "环球雪境".encode() in content
+    script=re.search(rb'<script data-loader\b[^>]*>(.*?)</script>',content,re.DOTALL)[1]
+    digest=base64.b64encode(hashlib.sha256(script).digest()).decode()
+    assert "'sha256-"+digest+"'" in h["content-security-policy"]
     assert "wasm-unsafe-eval" in h["content-security-policy"]
+    assert "no-cache" in h["cache-control"] or "max-age=0" in h["cache-control"]
+    status,h,b=get(port,"/globe.jpg",context)
+    assert status==200 and h["content-type"]=="image/jpeg" and b.startswith(b"\xff\xd8")
+    for film in ("descent","miniature"):
+        path="/films/"+film+".mp4"
+        raw=ROOT/"dist"/path[1:]
+        for interval,offset in [("4-7",4),("-4",raw.stat().st_size-4)]:
+            status,h,b=get(port,path,context,{"Range":"bytes="+interval})
+            assert status==206 and h["content-type"]=="video/mp4" and h["content-range"].startswith("bytes %d-"%offset)
+            with raw.open("rb") as f:
+                f.seek(offset)
+                assert b==f.read(4)
+        assert get(port,path,context,{"Range":"bytes=999999999-"})[0]==416
     status,h,b=get(port,"/resorts/yunding/model.glb",context)
     assert b[:4]==b"glTF" and status==200 and h["content-type"]=="model/gltf-binary"
     assert hashlib.sha256(b).digest()==hashlib.sha256((ROOT/"dist/resorts/yunding/model.glb").read_bytes()).digest()
@@ -110,6 +128,21 @@ def nginx_test(base,package,site):
                 print("Two HTTPS virtual hosts, separate SNI certificates and roots passed")
             p,c=(secure,context) if tls else (port,None)
             validate_http(p,c)
+            for asset in ["index.html","global/kits.glb","global/cabins.glb","resorts/yunding/atlas.json"]:
+                status,h,b=get(p,"/"+asset,c,{"Accept-Encoding":"gzip"})
+                assert status==200 and h["content-encoding"]=="gzip"
+                assert b==(ROOT/"dist"/(asset+".gz")).read_bytes(),asset
+                assert gzip.decompress(b)==(ROOT/"dist"/asset).read_bytes()
+            for path in ["/global/catalog.bin","/global/sites/chongli.bin","/global/kits.glb",
+                         "/planet/places.bin","/films/descent.jpg","/resorts/yunding/atlas.json"]:
+                for suffix,long in [("",False),("?v=bad",False),("?v=1234a56789bcdef0",True)]:
+                    status,h,b=get(p,path+suffix,c,{"Accept-Encoding":"gzip"})
+                    assert status==200
+                    assert ("max-age=31536000" in h["cache-control"])==long,(path,suffix,h["cache-control"])
+                    if path.endswith(".bin"):
+                        assert "content-encoding" not in h and b==(ROOT/"dist"/path[1:]).read_bytes()
+            assert get(p,"/assets/missing-d431cb.js",c)[0]==404
+            print("CSP, precompressed responses, versioned caching, poster and movie ranges passed")
             status,h,_=get(p,"/resorts/yunding/atlas.json",c,{"Accept-Encoding":"gzip"})
             assert status==200 and h["content-encoding"]=="gzip"
             glb="/resorts/yunding/model.glb"
@@ -122,7 +155,7 @@ def nginx_test(base,package,site):
             assert s==206 and b==b"glTF"
             if tls and os.environ.get("TEST_NGINX_BROWSER")=="1":
                 subprocess.run(["node",str(ROOT/"qa/nginx-browser.mjs"),str(secure),str(cert)],
-                               cwd=ROOT,check=True,timeout=60)
+                               cwd=ROOT,check=True,timeout=150)
         finally:
             proc.terminate()
             proc.wait(timeout=10)
@@ -169,6 +202,7 @@ def test(tmp):
     # Deliberately damage a disposable copy. Validate rejection, then create a
     # second consistent release and demonstrate recovery of the first version.
     (payload/"site/index.html").write_text("<p>disposable</p>")
+    (payload/"site/index.html.gz").write_bytes(gzip.compress(b"<p>disposable</p>"))
     run(*script,"stage","--root",str(site),allow_fail=True)
     for folder in [payload,package]:
         manifest=folder/"SHA256SUMS"

@@ -5,12 +5,15 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="format-detection" content="telephone=no,email=no,address=no">
     <meta name="theme-color" content="#e0eff9">
-    <title>云顶滑雪公园 · 崇礼 | iSkiing 微缩雪场</title>
-    <meta name="description" content="转动一座 1∶1000 的崇礼云顶滑雪公园，跟着滑手穿过林间雪道，坐上吊箱，俯瞰竞技场地。">
+    <title>iSkiing · 环球雪境 3D</title>
+    <meta name="description" content="从崇礼到阿尔卑斯，探索全球雪场，选一条雪道亲手滑行。支持单板、双板、全山连滑和旗门冲刺，打开就能玩。">
     <link rel="icon" href="/mountain.svg" type="image/svg+xml">
-    <meta property="og:title" content="iSkiing · 崇礼云顶滑雪公园">
-    <meta property="og:description" content="一座会自己运转的微缩雪场。">
-    <meta property="og:image" content="https://www.iskiing.me/preview.jpg">
+    <meta property="og:title" content="iSkiing · 环球雪境 3D">
+    <meta property="og:description" content="转动地球，选一座雪场，用单板或双板从山顶出发。">
+    <meta property="og:image" content="https://www.iskiing.me/globe.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="从地球飞到万龙和密苑云顶，探索环球雪境">
     <meta property="og:type" content="website">
     <style id="critical">
       html,body{margin:0;background:#e1effa}
@@ -34,16 +37,37 @@
       .load-track i:before{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid #0766f0;animation:ping 1.8s infinite}
       @keyframes ping{0%{transform:scale(.8);opacity:.65}85%,100%{transform:scale(2.2);opacity:0}}
       .load-note{min-height:19px;color:#395b7a;font-size:12px;font-variant-numeric:tabular-nums}
+      .load-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:25px}
+      .load-speed{display:inline-flex;align-items:center;gap:4px;color:#005aaa;border-radius:20px;background:#116be611;padding:3px 8px;font-size:11px;font-weight:650;white-space:nowrap}
+      .load-speed svg{width:13px;height:13px;fill:currentColor}
+      .world-loading .load-speed{color:#9aedff;background:#4ccef21c}
+      #loader a.load-again{display:block;width:max-content;color:inherit;margin:7px auto;font-size:13px}
+      #loader .load-again[hidden],#loader .load-speed[hidden]{display:none}
+      @media(max-width:354px){.load-head,.load-body{width:89vw}.load-note{font-size:11px}.load-speed{font-size:10px;padding:3px 6px}}
+      @media(max-height:339px){#loader .load-logo{font-size:19px}#loader .load-line{height:25px}#loader .load-tip{margin-top:4px!important}#loader a.load-again{margin:0 auto}}
       .load-tip{margin-top:clamp(18px,5vh,46px);min-height:21px;font-size:13px;color:#335975;text-align:center}
       #loader .light-map{display:block;width:max-content;margin:8px auto 0;text-align:center;color:#0750a1;padding:11px 8px;font-size:13px;font-weight:650;text-decoration:none}
       #loader .light-map span{margin-left:4px}
+      #loader .light-map[hidden]{display:none}
+      #loader.world-loading{color:#f3f9ff;background:radial-gradient(ellipse at 50% 40%,#102c59 0,#071832 48%,#040c1c 87%)}
+      .world-loading .load-logo svg{fill:#fc8650}
+      .world-loading .load-area,.world-loading .load-note,.world-loading .load-tip{color:#bccfe7}
+      .world-loading .load-number,#loader.world-loading .light-map{color:#8ddde9}
+      .world-loading .load-track{background:#284160}
+      #loader.world-loading progress::-webkit-progress-value{background:linear-gradient(90deg,#2d78ee,#6fe0f5)}
+      .world-loading .load-track i{background:#6dd4fb;box-shadow:0 0 14px #6dd4fb99}
+      .world-loading .load-track i:before{border-color:#6dd4fb}
+      .world-loading .load-peak{position:relative;mix-blend-mode:normal;background:none;mask-image:none;-webkit-mask-image:none}
+      .world-loading .load-peak:before,.world-loading .load-peak:after{content:"";position:absolute;top:50%;left:50%;height:75%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%}
+      .world-loading .load-peak:before{background:radial-gradient(circle at 69% 77%,#04122c 12%,#061730cc 31%,#05225220 70%),linear-gradient(150deg,#ff9f6dbb 9%,#267fff38 36%,#09214799 80%),var(--globe-preview,linear-gradient(150deg,#fbad83 2%,#297eee 33%,#06182d 76%)) 92% 23%/210% auto;box-shadow:inset 1px 2px 4px #abedff,0 -5px 28px #1d6dff6e,inset 3px 4px 14px #82a9f6}
+      .world-loading .load-peak:after{width:auto;height:84%;transform:translate(-50%,-50%) rotate(-19deg) scale(1.24,.29);border:1px solid #64bfee99;border-top-color:transparent}
       @media(max-height:510px){#loader{display:grid;grid-template-columns:min(40vw,370px) min(47vw,370px);column-gap:3vw;align-content:center;row-gap:16px}.load-peak{grid-column:1;grid-row:1/3;width:115%;height:60vh;justify-self:center}.load-head,.load-body{grid-column:2;width:100%}.load-tip{margin-top:14px}#loader .light-map{margin-top:0}}
       @media(prefers-reduced-motion:reduce){.load-track i:before{animation:none}}
     </style>
     <link rel="canonical" href="https://www.iskiing.me/">
   </head>
   <body data-time="day">
-    <main id="exhibit" aria-label="云顶滑雪公园三维微缩沙盘">
+    <main id="exhibit" aria-label="iSkiing 三维雪场">
       <canvas id="stage" tabindex="0" aria-label="旋转查看雪场。方向键旋转，加减键缩放，Home 键复位。"></canvas>
       <div id="markers"></div>
       <div id="interface"></div>
@@ -52,7 +76,7 @@
           <span class="load-logo"><svg width="35" height="29" viewBox="0 0 64 52" fill="#0964e7" aria-hidden="true">
             <path d="M2 46 25.6 5.2c1.35-2.3 4.7-2.3 6.05 0L37.54 15.4 19.85 46H2ZM25.4 46 43 15.6c1.35-2.3 4.7-2.3 6.05 0L64 41.5c1.16 2.01-.28 4.5-2.6 4.5H48.4l-5.16-9-5.24 9H25.4Z"/>
           </svg>iSkiing</span>
-          <span class="load-area">中国 · 崇礼</span>
+          <span class="load-area">全球雪场</span>
         </div>
         <div class="load-peak" aria-hidden="true"></div>
         <div class="load-body">
@@ -61,14 +85,18 @@
             <progress max="1" value="0" aria-label="加载进度"></progress>
             <i aria-hidden="true"></i>
           </div>
-          <div class="load-note">优先加载可滑行的地形，高清细节随后补齐</div>
+          <div class="load-meta">
+            <div class="load-note">优先加载可滑行的地形，高清细节随后补齐</div>
+            <span class="load-speed" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 1 3 12h6l-1 7 9-12h-6z"/></svg><span>按需加载</span></span>
+          </div>
           <div class="load-tip">双指放大雪场，看看林间的滑手</div>
+          <a class="load-again" hidden href="">重新加载</a>
           <a class="light-map" href="?view=plan&amp;resort=yunding">先看平面雪道图 <span aria-hidden="true">→</span></a>
         </div>
       </div>
       <div id="announce" class="sr" role="status" aria-live="polite"></div>
       <noscript>请启用 JavaScript 体验三维雪场。<img src="/preview.jpg" alt="云顶滑雪公园概览"></noscript>
     </main>
-    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="/src/entry.ts"></script>
   </body>
 </html>

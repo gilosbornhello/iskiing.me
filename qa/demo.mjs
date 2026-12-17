@@ -12,8 +12,8 @@ import {promisify} from 'node:util'
 const run=promisify(execFile)
 const root=workspace('local-demo')
 const complete=process.env.COMPLETE==='1'
-const archive=complete?'output/iSkiing-云顶完整交付.zip':'release/云顶本地演示.zip'
-const dir=join(root,complete?'iSkiing-云顶':'云顶本地演示')
+const archive=complete?'output/iSkiing-环球雪境完整交付.zip':'release/云顶本地演示.zip'
+const dir=join(root,complete?'iSkiing-环球雪境':'云顶本地演示')
 const address=pathToFileURL(join(dir,'开始演示.html')).href
 console.log('Extracted to',root)
 await run('python3',['-m','zipfile','-e',resolve(archive),root])

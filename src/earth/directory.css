@@ -1,0 +1,33 @@
+.a-query{position:sticky;top:0;background:var(--panel);padding:16px var(--edge) 10px;z-index:2}
+.a-field{display:flex;align-items:center;gap:10px;border-radius:14px;border:1px solid #c5dce9;background:#fff;color:#55758c;padding:0 13px;min-width:0;min-height:44px;flex:1}
+.a-field:focus-within{border-color:#16827f;box-shadow:0 0 0 2px #128b7d25}
+.a-field input[type=search]{appearance:none;-webkit-appearance:none;background:none;flex:1;width:0;outline:0;border:none;font-size:16px;padding:10px 0;color:var(--ink)}
+.a-filters{gap:6px;margin-top:12px}
+.a-filters button,.a-recent .p-tabs button{font-size:13px;min-height:35px;padding:8px 13px;border-radius:12px}
+.a-find{padding:3px var(--edge) 24px}
+.a-find>.p-note{margin-top:18px}
+.a-amount{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:36px}
+.a-amount button{color:var(--accent);font-size:13px;font-weight:700}
+.a-recent h3{font-size:15px;margin:8px 0}
+.a-recent .p-tabs{margin-bottom:12px}
+.a-results{display:grid}
+.a-result{display:flex;gap:10px;align-items:center;padding:7px 0}
+.a-result+.a-result{border-top:1px solid #dae7ef}
+.a-result-link{flex:1;min-width:0;justify-content:flex-start;text-align:left;gap:14px;line-height:1.5;padding:7px 0}
+.a-result-link>span:last-child{flex:1;min-width:0}
+.a-result-link :is(b,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a-result-link b{font-size:16px;font-weight:750}
+.a-result-link small{font-size:12px;color:var(--calm);margin-top:2px}
+.a-run-symbol{width:42px;height:42px;display:grid;place-items:center;background:#e6f2f4;color:#086a71;border-radius:14px}
+.a-run-symbol .a-traces{width:42px;height:40px}
+.a-result .p-icon{background:#e0edf5}
+.a-amount strong{font-size:14px}
+.p-search .p-body{height:min(710px,78vh)}
+@media(max-width:430px){
+ .a-amount strong{font-size:13px}
+ .a-result-link{gap:10px}
+ .a-result-link b{font-size:15px}
+ .p-search .p-body{height:min(81dvh,780px)}
+ .a-result-link small{font-size:11.5px}
+}
+@media(hover:hover){.a-result-link:hover b,.a-result-link:hover small{color:var(--accent)}}

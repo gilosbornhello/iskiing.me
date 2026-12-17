@@ -1,0 +1,28 @@
+iSkiing · 地球影像
+
+地表与海底地形
+NASA Earth Observatory · Blue Marble Next Generation, December 2004
+Reto Stöckli, NASA Earth Observatory
+https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/
+
+城市夜光
+NASA Earth Observatory · Black Marble 2016
+NASA Earth Observatory images by Joshua Stevens, using Suomi NPP VIIRS data from Miguel Román, NASA GSFC.
+https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/
+
+云层
+NASA Earth Observatory · The Blue Marble
+https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/
+
+这些历史资料按浏览器分辨率转为 WebP。地球朝向、光照、云层运动与夜景切换均为艺术模拟，不提供实时天气或雪况。
+iSkiing 是独立项目。NASA 未参与开发或代言。
+雪场与路线资料另见 /global/credits.html。
+
+地图参考线与地名
+Made with Natural Earth. Public domain.
+Natural Earth · 1:50m Coastline, Admin 0 Boundary Lines – Land
+Natural Earth · 1:10m Admin 1 States Provinces Lines, Populated Places
+https://www.naturalearthdata.com/
+https://www.naturalearthdata.com/about/terms-of-use/
+https://github.com/nvkelso/natural-earth-vector
+地名按数据源中文或原名显示。参考线经简化，仅供浏览，不作为行政区边界或路线依据。

@@ -89,7 +89,9 @@ export class Traffic {
   }
 
   private create(name:string,geometry:BufferGeometry,material:Material) {
-    const batch=new InstancedMesh(geometry,material,this.guests.length+1)
+    // The active neighbourhood changes at each fork. Reserve room for all
+    // guests even if the first ride starts with a much smaller visible subset.
+    const batch=new InstancedMesh(geometry,material,this.riders.length+this.carriers.length+1)
     batch.name=name
     batch.frustumCulled=false
     batch.count=0
@@ -197,8 +199,9 @@ export class Traffic {
     if(!this.hero&&distance<1300)this.targets.skier(r,size,matrix,upper)
     const inside=isHero&&this.eyeView
     if(!inside){
-      this.stamp(r.lowerAsset,matrix)
-      this.stamp(r.upperAsset,upper)
+      const prefix=!isHero&&distance>510&&this.world.kits.has('FarLegs0')?'Far':''
+      this.stamp(prefix+r.lowerAsset,matrix)
+      this.stamp(prefix+r.upperAsset,upper)
     }else if(r.name!=='AE')this.tips(r.lowerAsset)
     const shadow=size*(1-.65*clamp(r.air*.13))
     pos.copy(r.pos)
@@ -209,7 +212,7 @@ export class Traffic {
 
   private drawCarrier(c:Carrier,distance:number) {
     const spanLimit=c.lift.seats===6?2.54:3.4
-    let size=this.exact?1:1+(spanLimit-1)*ease((distance-80)/578)
+    let size=this.exact||c.lift.surface?1:1+(spanLimit-1)*ease((distance-80)/578)
     if(size>1){
       const clearance=c.pos.y-this.world.field.at(c.pos.x,c.pos.z)
       const endDistance=Math.min(c.progress,Math.abs(c.progress-c.lift.upEnd),1-c.progress)*c.path.length
@@ -221,9 +224,14 @@ export class Traffic {
     q.multiply(temp.setFromAxisAngle(Z,breeze))
     matrix.compose(c.pos,q,scale.setScalar(size))
     if(!this.hero&&distance<1300)this.targets.seat(c,size,matrix)
+    if(this.hero===c&&!c.lift.surface)this.world.prepareCabins?.()
     if(this.eyeView&&this.hero===c){
-      this.stamp(c.cabin?'CabinInside':c.asset+'Inside',matrix)
-    }else this.stamp(c.asset,matrix)
+      const interior=c.cabin?'CabinInside':c.asset+'Inside'
+      if(this.world.kits.has(interior))this.stamp(interior,matrix)
+    }else {
+      const prefix=this.hero!==c&&distance>590&&this.world.kits.has('FarGondola')?'Far':''
+      this.stamp(prefix+c.asset,matrix)
+    }
     if(distance>950) return
     pos.copy(c.pos)
     pos.x+=7

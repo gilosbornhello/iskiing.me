@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url'
 import {preview,workspace} from './service.mjs'
 
 const night=process.env.EYE_NIGHT==='1'
-const local=night?{url:pathToFileURL(resolve('release/云顶滑雪公园.html')).href,close:async()=>{}}:await preview()
+const local=night?{url:pathToFileURL(resolve('release/云顶滑雪公园.html')).href,close:async()=>{}}:await preview(process.env.SEQUENCE_ROOT)
 const dir=workspace(night?'sequence-portrait':'full-sequence')
 const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',headless:true})
 const p=await browser.newPage({viewport:night?{width:390,height:844}:{width:990,height:612},

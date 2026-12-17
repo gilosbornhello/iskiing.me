@@ -19,6 +19,7 @@ export function gearFrom(value:string|null):Gear {
   return value==='board'||value==='skis'?value:'auto'
 }
 export function riderCount(run:Run,path:Way) {
+  if(run.guestCount!=null)return run.guestCount
   if(run.level==='park')return run.id==='HP'||run.id==='PGS'?2:run.id==='AE'?1:isCross(run)?4:3
   return Math.max(1,Math.round(path.length/156))
 }
@@ -142,19 +143,19 @@ export class Rider implements Position {
     this.run=run
     this.name=run.id
     this.height=field
-    this.seed=loop((run.id.charCodeAt(0)*.51+run.id.charCodeAt(1)*.126+n*.382))
+    this.seed=loop((run.id.charCodeAt(0)*.51+(run.id.charCodeAt(1)||0)*.126+n*.382))
     this.line=n-(count-1)*.5
     this.distance=path.length-(run.stopBefore||0)
     this.cross=isCross(run)
     this.defaultBoard=run.id==='SBX'||run.id==='HP'||run.id==='PGS'||(run.id==='SS'&&n%2===0)
     this.suit=run.id==='SBX'?[4,1,2,3][n]:this.defaultBoard?(this.name!=='HP'&&this.line>0?2:4):
-      run.id==='AE'?0:(n+run.id.charCodeAt(1))%6
+      run.id==='AE'?0:(n+(run.id.charCodeAt(1)||0))%6
     this.jumpList=atlas.jumps.filter(j=>j.route===run.id)
     this.plan=atlas.pipePlan
     this.turn=run.id==='MO'||run.id==='ZP'?9.82:this.cross?39:(run.level==='easy'?49:82)+this.seed*24
     const safeWidth=run.id==='5A'||run.id==='22E'?4.6:run.id==='6E'?2.4:run.id==='MO'||run.id==='ZP'?1.05:this.cross?1.24:run.id==='AE'?0:run.level==='park'?3.8:11
     this.width=Math.min(safeWidth,run.corridor*(.127+.10*this.seed))
-    this.maxSpeed=run.id==='AE'?aerialSpeed(this.jumpList[0],this.jumpList[0].d-this.jumpList[0].run,this.distance):run.id==='HP'?pipeSpeed(this.plan):run.id==='MO'?9.2:run.id==='SS'?this.distance/40:run.id==='PGS'?this.distance*26/1200:this.cross?this.distance/80:velocity[run.level]*(.95+.10*loop(run.id.charCodeAt(0)*.427+run.id.charCodeAt(1)*.319))
+    this.maxSpeed=run.id==='AE'?aerialSpeed(this.jumpList[0],this.jumpList[0].d-this.jumpList[0].run,this.distance):run.id==='HP'?pipeSpeed(this.plan):run.id==='MO'?9.2:run.id==='SS'?this.distance/40:run.id==='PGS'?this.distance*26/1200:this.cross?this.distance/80:velocity[run.level]*(.95+.10*loop(run.id.charCodeAt(0)*.427+(run.id.charCodeAt(1)||0)*.319))
     if(run.level!=='park'||run.id==='AE'){
       this.clock=clocks.get(path)??new RunClock(path,this.distance,this.maxSpeed,run.id==='AE'?this.jumpList[0]:undefined)
       clocks.set(path,this.clock)
@@ -319,13 +320,14 @@ export class Carrier implements Position {
     this.path=path
     this.progress=i/lift.count
     this.speed=lift.cabinSpeed
-    this.cabin=lift.type==='mixed' && i%2===0
+    this.cabin=lift.gondola===true || (lift.type==='mixed' && i%2===0)
     this.advance(0)
   }
 
   get fraction() {return clamp(this.progress/this.lift.upEnd)}
   get seatX(){return this.cabin?-.335:(1-(this.lift.seats-1)*.5)*.5}
   get asset() {
+    if (this.lift.surface) return this.progress<this.lift.upEnd+.003?'Surface':'SurfaceEmpty'
     if (this.cabin) return 'Gondola'
     const loaded=this.progress<this.lift.upEnd+.003
     if (this.lift.seats===2) return 'Training'

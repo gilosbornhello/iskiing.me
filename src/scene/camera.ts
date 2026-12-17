@@ -44,6 +44,9 @@ export class CameraRig {
   private width=0
   private height=0
   private homeRadius=7000
+  private panX=1900
+  private panZ=1600
+  private readonly regional=resort.id!=='yunding'
   private guest:Guest|null=null
   private item:Item|null=null
   private lap=0
@@ -63,6 +66,12 @@ export class CameraRig {
   constructor(snow:Mesh, field:HeightField) {
     this.snow=snow
     this.field=field
+    if(this.regional){
+      snow.geometry.computeBoundingBox()
+      const box=snow.geometry.boundingBox!
+      this.panX=Math.max(Math.abs(box.min.x),Math.abs(box.max.x))*1.05
+      this.panZ=Math.max(Math.abs(box.min.z),Math.abs(box.max.z))*1.05
+    }
     const xyz=snow.geometry.getAttribute('position')
     for(let i=0;i<xyz.count;i+=24){
       const v=new Vector3().fromBufferAttribute(xyz,i)
@@ -118,7 +127,7 @@ export class CameraRig {
     if(stop)this.spinning=false
     const mobile=this.sheet, short=this.short
     this.goal.target.set(...resort.center)
-    this.goal.yaw=mobile?-.62:resort.heading
+    this.goal.yaw=mobile&&!this.regional?-.62:resort.heading
     this.goal.tilt=mobile?.95:resort.tilt
     this.goal.fov=mobile?48:30
     this.goal.cx=mobile?.524:short?.535:.53
@@ -143,7 +152,7 @@ export class CameraRig {
     this.home()
     this.frame='index'
     const [wide,tall]=this.unobstructed(false)
-    this.goal.yaw=this.sheet?-.16:resort.heading
+    this.goal.yaw=this.sheet&&!this.regional?-.16:resort.heading
     this.goal.tilt=this.sheet?.64:.70
     this.goal.radius=this.fit(this.bounds,wide*.97,tall*.96)
   }
@@ -349,8 +358,8 @@ export class CameraRig {
     const k=this.metersPerPixel, a=this.current.yaw
     const u=-dx*k, v=dy*k/Math.max(.32,Math.sin(this.current.tilt))
     const p=this.goal.target
-    p.x=clamp(p.x+u*Math.cos(a)-v*Math.sin(a),-1900,1900)
-    p.z=clamp(p.z-u*Math.sin(a)-v*Math.cos(a),-1600,1600)
+    p.x=clamp(p.x+u*Math.cos(a)-v*Math.sin(a),-this.panX,this.panX)
+    p.z=clamp(p.z-u*Math.sin(a)-v*Math.cos(a),-this.panZ,this.panZ)
     p.y=this.field.at(p.x,p.z,p.y)
   }
 
@@ -386,7 +395,8 @@ export class CameraRig {
     const p=this.current
     const cam=this.camera
     cam.fov=p.fov
-    cam.near=clamp(p.radius*.002,.14,4.)
+    cam.near=clamp(p.radius*.002,.14,this.regional?150:4)
+    if(this.regional)cam.far=Math.max(36000,p.radius+3*Math.max(this.panX,this.panZ))
     cam.setViewOffset(this.width,this.height,(.5-p.cx)*this.width,(.5-p.cy)*this.height,this.width,this.height)
     const rider=this.guest
     if(this.eyeView&&rider){

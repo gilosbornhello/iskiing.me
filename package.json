@@ -1,9 +1,9 @@
 {
   "name": "iskiing-me",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Miniature ski resorts in the browser, starting with Yunding Snow Park.",
+  "description": "Explore global ski areas and ride their trails in an interactive browser-based simulator.",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "check": "tsc --noEmit",
@@ -35,7 +35,17 @@
     "package": "bash deploy/package.sh",
     "handoff": "python3 deploy/complete.py",
     "test:coldstart": "node qa/coldstart.mjs --both",
-    "test:stream": "node qa/stream.mjs"
+    "test:stream": "node qa/stream.mjs",
+    "build:miniature": "vite build --mode miniature && node deploy/offline.mjs build/miniature",
+    "test:earth-panels": "node qa/earth-panels.mjs",
+    "test:earth-flow": "node qa/earth-flow.mjs",
+    "test:earth-stream": "node qa/earth-stream.mjs",
+    "test:earth-a11y": "node qa/earth-a11y.mjs",
+    "test:ride-cabin": "node qa/ride-cabin.mjs",
+    "test:ride-sharpen": "node qa/ride-sharpen.mjs",
+    "test:lodge": "node qa/lodge-browser.mjs",
+    "test:deploy": "python3 qa/deploy_test.py",
+    "poster": "node atelier/poster.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "5.3.2",
@@ -50,6 +60,7 @@
     "axe-core": "4.14.1",
     "meshoptimizer": "1.3.0",
     "playwright": "1.66.0",
+    "rolldown": "1.5.1",
     "tsx": "4.23.16",
     "typescript": "6.0.3",
     "vite": "8.4.4",

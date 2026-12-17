@@ -1,0 +1,265 @@
+@media(max-width:1160px) {
+  .lod {--pane:338px;--pad:15px;--edge:15px;--head:78px;--bar:42px}
+  .lod-mast {padding-inline:9px;gap:1px}
+  .lod-identity h1 {font-size:17px}
+  .lod-identity p {font-size:10px}
+  .lod-top {gap:6px}
+  .lod .lod-top>.lod-tool {padding-inline:12px;font-size:13px}
+  .lod-switch button {padding-inline:9px;font-size:12px}
+  .lod-filter button {padding-inline:6px}
+  .lod-controls {padding-inline:11px}
+  .lod .lod-profile:not(.lod-profile-wide) {width:53px}
+  .lod-row,.lod-place {gap:8px;padding-inline:7px}
+  .lod-row-body small {gap:2px}
+  .lod-row-body small i {margin-inline:2px}
+  .lod-message {left:calc((100% + var(--pane))/2)}
+}
+@media(min-width:731px) and (max-width:1000px),(orientation:landscape) and (max-height:570px) {
+  .lod {--pane:303px;--pad:12px;--head:68px;--bar:39px;--row:64px;--edge:12px;--action:36px;--radius:15px}
+  .lod-top {left:calc(var(--left) + var(--pane) + 9px)}
+  .lod .lod-top>.lod-tool {font-size:12px;padding-inline:10px;border-radius:11px}
+  .lod .lod-top>.lod-map-tab {display:none}
+  .lod .lod-top>.lod-sky span {display:none}
+  .lod-switch {padding:3px;border-radius:11px}
+  .lod-switch button {font-size:12px;padding-inline:8px;border-radius:7px}
+  .lod-mast {padding-inline:7px;gap:0}
+  .lod-mast>.lod-tool {--action:32px}
+  .lod-identity h1 {font-size:16px}
+  .lod-meters b {font-size:19px}
+  .lod-stats {padding:9px 11px;gap:8px}
+  .lod-tabs button {min-height:37px;font-size:13px}
+  .lod-controls {gap:5px;padding-top:7px;padding-bottom:7px}
+  .lod-filter button {font-size:11px;padding:0 5px;gap:3px}
+  .lod-search {height:35px}
+  .lod .lod-profile:not(.lod-profile-wide) {width:45px;height:23px}
+  .lod-row-body small {font-size:10.5px;gap:1px}
+  .lod-row .lod-play {height:34px;width:34px;min-height:34px;min-width:34px}
+  .lod-selection {padding:8px 10px 9px;width:min(432px,calc(100% - var(--pane) - 2*var(--left) - 64px))}
+  .lod-brief-name b {font-size:14px}
+  .lod-brief-action {gap:5px}
+  .lod .lod-brief-action .lod-tool {padding-inline:9px;min-height:35px;font-size:12px}
+  .lod .lod-brief-action .lod-tool:not(.lod-go) svg {display:none}
+  .lod-brief-action small {font-size:11px}
+  .lod-launch>div {gap:4px;font-size:12px}
+  .lod .lod-launch .lod-tool {padding-inline:9px}
+  .lod-launch .lod-go {font-size:13px}
+}
+@media(max-height:570px) and (orientation:landscape) {
+  .lod {
+    --pane:clamp(264px,36vw,320px);--row:57px;--head:52px;--bar:35px;--edge:7px;--action:34px;--radius:12px;
+    --foot:max(7px,calc(env(safe-area-inset-bottom)*.55));--pad:11px;
+  }
+  .lod-identity h1 {font-size:14px}
+  .lod-identity h1 button {min-height:22px}
+  .lod-identity p {font-size:9px}
+  .lod-stats {padding:5px 9px}
+  .lod-meters b {font-size:16px}
+  .lod-meters span {font-size:10px;margin-top:0}
+  .lod-stats .lod-tool {min-height:30px}
+  .lod-tabs button {min-height:33px}
+  .lod-controls {padding:5px 8px;gap:4px}
+  .lod-filter button {min-height:27px}
+  .lod-search {height:30px;gap:6px}
+  .lod-row-body {gap:4px}
+  .lod-row-body b {font-size:13px}
+  .lod-row-body small {font-size:10px}
+  .lod .lod-pin {--stem:8px;font-size:10px;max-width:108px;padding:3px 6px;min-height:23px}
+  .lod-stack {gap:6px}
+  .lod-stack-section,.lod-more-info {border-radius:11px}
+  .lod .lod-more-info {display:none}
+  .lod-foot {padding:2px 8px;gap:6px;border-radius:10px}
+  .lod .lod-credit {font-size:9px}
+  .lod-north svg {height:25px;width:25px}
+  .lod-selection {bottom:var(--foot)}
+  .lod[data-brief=true] .lod-foot {display:none}
+  .lod-panel-head {padding:5px 8px}
+  .lod-panel-head h2 {font-size:15px}
+  .lod-launch {padding:6px var(--pad)}
+  .lod-launch .lod-check {margin-bottom:5px;font-size:11px}
+  .lod-launch .lod-tool {min-height:33px}
+  .lod .lod-brief-action small span {display:none}
+  .lod-message {bottom:calc(var(--foot) + 47px)}
+  .lod-coords b {font-size:12px}
+}
+@media(max-width:705px) and (orientation:landscape) and (max-height:570px) {
+  .lod {--pane:246px;--pad:9px;--edge:5px;--bar:33px}
+  .lod .lod-mast>.lod-tool {--action:29px}
+  .lod .lod-mast>.lod-tool svg {width:16px}
+  .lod-identity h1 button svg {width:12px}
+  .lod .lod-mast>.lod-tool[data-lod=share] {display:none}
+  .lod .lod-top {gap:4px;left:calc(var(--left) + var(--pane) + 5px)}
+  .lod .lod-top>.lod-tool {padding-inline:7px;font-size:11px;gap:4px}
+  .lod .lod-switch button {padding-inline:5px;font-size:11px}
+  .lod .lod-profile:not(.lod-profile-wide) {display:none}
+  .lod-brief-action small span,.lod .lod-brief-action .lod-go svg {display:none}
+  .lod-selection {width:calc(100% - var(--pane) - var(--left) - var(--right) - 48px);padding:5px}
+  .lod .lod-brief-action .lod-tool {min-width:0;padding-inline:6px}
+  .lod .lod-panel-head [data-lod=areas] {padding-inline:3px;font-size:12px}
+  .lod .lod-panel-head [data-lod=areas] svg {display:none}
+  .lod .lod-launch .lod-tool {padding-inline:6px;gap:3px;font-size:12px}
+  .lod .lod-launch [data-gear] svg,.lod .lod-launch [data-lod=race] svg {display:none}
+}
+@media(max-width:730px) and (min-height:571px),(max-width:730px) and (orientation:portrait) {
+  .lod {
+    --edge:10px;--top:max(10px,calc(env(safe-area-inset-top) + 5px));--foot:0px;
+    --head:56px;--bar:37px;--radius:16px;--action:35px;--pane:calc(100% - var(--left) - var(--right));--pad:16px;
+    --height:clamp(267px,43%,425px);--safe:max(5px,env(safe-area-inset-bottom));--row:62px;
+  }
+  .lod-mast {height:var(--head);box-shadow:var(--glass);border:1px solid #f4ffff49;border-radius:16px;padding-inline:8px;gap:1px}
+  .lod[data-size=hidden] .lod-mast {height:var(--head)}
+  .lod-identity {padding-left:6px}
+  .lod-identity h1 {font-size:17px}
+  .lod-identity h1 button {min-height:24px}
+  .lod-identity p {font-size:10px}
+  .lod-top {left:var(--left);right:var(--right);top:calc(var(--top) + var(--head) + 7px);gap:6px;justify-content:flex-start;pointer-events:none}
+  .lod .lod-top>.lod-tool {padding-inline:10px;gap:5px;border-radius:11px;font-size:12px;flex-shrink:0}
+  .lod .lod-top>.lod-map-tab {display:none}
+  .lod .lod-top>.lod-sky {padding:0;min-width:var(--bar)}
+  .lod .lod-top>.lod-sky span {display:none}
+  .lod-switch {padding:3px;gap:1px;border-radius:11px;flex:1;max-width:265px}
+  .lod-switch button {padding-inline:5px;flex:1;min-width:0;border-radius:8px;font-size:12px;letter-spacing:0}
+  .lod-switch button:last-child {flex:1.36}
+  .lod-switch button:last-child::before {left:-7px}
+  .lod-panel {top:auto;bottom:0;left:0;width:100%;height:var(--height);border:0;border-radius:22px 22px 0 0;box-shadow:0 -6px 20px #102f5220}
+  .lod .lod-grip {display:flex;width:100%;height:24px;flex:none;align-items:center;cursor:ns-resize;touch-action:none;border-radius:inherit}
+  .lod-grip i {width:46px;height:5px;background:#9fb8c9;border-radius:5px}
+  .lod-grip::after {content:"";position:absolute;top:8px;right:21px;width:8px;height:8px;border-top:2px solid #557084;border-right:2px solid #557084;transform:rotate(-45deg)}
+  .lod-grip[aria-expanded=true]::after {top:6px;transform:rotate(135deg)}
+  .lod[data-size=expanded] {--height:calc(100% - var(--head) - var(--top) - var(--bar) - 19px)}
+  .lod[data-size=hidden] {--height:0px}
+  .lod[data-size=expanded] .lod-stack,.lod[data-size=expanded] .lod-foot,.lod[data-size=expanded] .lod-selection {display:none}
+  .lod[data-mode=detail][data-size=normal],.lod[data-mode=place][data-size=normal] {--height:clamp(285px,48%,475px)}
+  .lod[data-mode=plan][data-size=normal] {--height:clamp(265px,44%,465px)}
+  .lod-stack {transform:none;top:calc(var(--top) + var(--head) + var(--bar) + 18px);gap:7px}
+  .lod-stack-section,.lod-more-info {border-radius:12px}
+  .lod .lod-stack .lod-more-info {display:none}
+  .lod-brief {gap:4px}
+  .lod .lod-pin {--stem:10px;padding:4px 7px;min-height:24px;font-size:11px;border-radius:8px;gap:5px;max-width:123px}
+  .lod-pin .lod-sign i {width:7px;height:7px}
+  .lod-pin .lod-sign svg {width:13px;height:13px}
+  .lod-foot {right:auto;left:var(--left);bottom:calc(var(--height) + 8px);padding:2px 8px 2px 4px;gap:7px;border-radius:9px}
+  .lod[data-size=hidden] .lod-foot {bottom:max(10px,env(safe-area-inset-bottom))}
+  .lod-north svg {width:24px;height:24px}
+  .lod-north span {top:7px;font-size:8px}
+  .lod .lod-credit {min-height:24px;font-size:9px}
+  .lod-scale {font-size:9px;padding-bottom:3px}
+  .lod-selection {
+    left:var(--left);transform:none;width:var(--pane);bottom:calc(var(--height) + 8px);
+    border-radius:16px;box-shadow:0 8px 16px #17375533;padding:5px 9px 9px;--action:34px;font-size:12px;
+  }
+  .lod .lod-brief-name {min-height:31px;gap:6px}
+  .lod-brief .lod-brief-name b {font-size:14px}
+  .lod-brief-action {margin-top:4px;gap:5px;justify-content:space-between}
+  .lod-brief-action .lod-tool,.lod .lod-brief-action .lod-go {font-size:12px;min-height:34px;padding-inline:10px;border-radius:10px;gap:4px}
+  .lod .lod-brief-action .lod-tool:not(.lod-go) svg {display:none}
+  .lod-brief-action small {font-size:10.5px}
+  .lod[data-brief=true] .lod-foot {display:none}
+  .lod[data-brief=true] .lod-stack {--bar:34px}
+  .lod-stats {padding:0 var(--pad) 5px}
+  .lod-stats .lod-tool {min-height:32px;gap:4px}
+  .lod-meters b {font-size:18px;line-height:1.24}
+  .lod-meters span {margin-top:1px;font-size:10px}
+  .lod-tabs button {min-height:38px;font-size:13px}
+  .lod-controls {gap:6px;padding:6px 13px}
+  .lod-filter button {min-height:29px;font-size:12px}
+  .lod-search {height:35px}
+  .lod-search input {font-size:16px;font-weight:500}
+  .lod-search input::placeholder {font-size:12px}
+  .lod-search .lod-pick select {font-size:12px}
+  .lod-results {padding-inline:10px}
+  .lod-row,.lod-place {gap:12px;padding-inline:8px}
+  .lod .lod-profile:not(.lod-profile-wide) {width:54px;height:22px}
+  .lod-row-body {gap:5px}
+  .lod-row-body b {font-size:13.5px}
+  .lod-row-body small {font-size:11px;gap:2px}
+  .lod-row .lod-play {min-width:36px;min-height:36px;width:36px;height:36px}
+  .lod-panel-head {padding:0 12px 8px}
+  .lod-panel-head h2 {font-size:16px}
+  .lod .lod-inset {padding-top:10px}
+  .lod .lod-title {font-size:16px}
+  .lod-title .lod-sign {font-size:12px}
+  .lod .lod-profile-wide {height:49px}
+  .lod .lod-elevation {padding:9px 11px;margin-top:9px}
+  .lod .lod-address {margin:4px 0 7px;font-size:12px}
+  .lod-launch {padding-top:7px;padding-bottom:calc(var(--safe) + 7px)}
+  .lod .lod-launch .lod-go {min-height:38px}
+  .lod .lod-panel-head .lod-tool {min-height:30px}
+  .lod .lod-check {margin-bottom:7px}
+  .lod-message {left:50%;bottom:calc(var(--height) + 48px);width:max-content}
+  .lod[data-size=expanded] .lod-message {bottom:calc(var(--safe) + 52px)}
+  .lod-coords b {font-size:13px}
+  .lod-guide {padding-top:10px}
+  .lod-modal {max-height:calc(100% - var(--top) - var(--safe) - 16px)}
+}
+@media(min-width:356px) and (max-width:730px) and (orientation:portrait) {
+  .lod .lod-top>.lod-map-tab {display:flex;min-width:var(--bar);padding-inline:0}
+  .lod .lod-top>.lod-map-tab span {display:none}
+}
+@media(max-width:360px) and (orientation:portrait) {
+  .lod {--edge:7px;--head:51px;--bar:34px;--pad:12px;--row:58px}
+  .lod .lod-mast>.lod-tool {--action:31px}
+  .lod-mast {padding-inline:5px;gap:0}
+  .lod-identity h1 {font-size:15px}
+  .lod-identity p {font-size:9px}
+  .lod-identity {padding-left:4px}
+  .lod .lod-top {gap:4px}
+  .lod .lod-top>.lod-tool {padding-inline:7px;font-size:11px}
+  .lod-switch button {font-size:11px}
+  .lod-switch button:last-child::before {display:none}
+  .lod-controls {padding-inline:9px}
+  .lod-filter button {font-size:11px;gap:4px}
+  .lod-tabs button {padding-inline:1px}
+  .lod-brief-action small span {display:none}
+  .lod-brief-action .lod-tool,.lod .lod-brief-action .lod-go {padding-inline:9px}
+  .lod .lod-profile:not(.lod-profile-wide) {width:45px}
+  .lod-row-body small {font-size:10.5px;gap:1px}
+  .lod-row,.lod-place {gap:7px;padding-inline:6px}
+  .lod-launch>div {gap:5px}
+  .lod .lod-launch .lod-tool {padding-inline:10px;font-size:12px}
+}
+@media(max-width:730px) and (max-height:750px) and (orientation:portrait) {
+  .lod-stack {--bar:33px}
+  .lod[data-mode=detail] .lod-stack .lod-tool[data-lod=labels],
+  .lod .lod-stack .lod-tool[data-lod=labels] {display:none}
+  .lod-meters b {font-size:16px}
+  .lod-tabs button {min-height:34px}
+  .lod .lod-grip {height:20px}
+  .lod .lod-panel-head {font-size:12px}
+}
+@media(max-width:730px) and (max-height:657px) and (orientation:portrait) {
+  .lod {--top:max(6px,env(safe-area-inset-top));--height:46%;--head:49px}
+  .lod[data-mode=detail][data-size=normal],.lod[data-mode=place][data-size=normal] {--height:53%}
+  .lod-stack {--bar:31px;gap:4px}
+  .lod-stack .lod-tool[data-lod=north],.lod-stack .lod-tool[data-lod=out] {display:none}
+  .lod .lod-grip {height:18px}
+  .lod .lod-controls {gap:4px;padding-block:4px}
+  .lod .lod-filter button {min-height:26px}
+  .lod .lod-search {height:31px}
+  .lod .lod-tabs button {min-height:30px}
+  .lod .lod-meters b {font-size:15px}
+  .lod-brief .lod-brief-name {min-height:22px}
+  .lod-brief-action {margin-top:2px}
+}
+.lod .lod-done {display:none}
+@media(pointer:coarse) {
+  .lod-search input {font-size:16px}
+  .lod-search input::placeholder {font-size:12px}
+}
+.lod[data-keyboard] .lod-panel {
+  top:calc(var(--vv-start) + 5px);bottom:auto;height:calc(var(--vv-height) - 9px);
+  border-radius:15px;z-index:6;--safe:0px;background:#f7fbfe;
+}
+.lod[data-keyboard] .lod-grip,.lod[data-keyboard] .lod-stats,
+.lod[data-keyboard=compact] .lod-tabs,.lod[data-keyboard=compact] .lod-filter {display:none}
+.lod[data-keyboard] .lod-done {display:flex;font-size:13px;flex:none;padding-inline:6px;color:var(--teal)}
+.lod[data-keyboard] .lod-search input {font-size:16px}
+.lod[data-keyboard] .lod-search {gap:5px}
+.lod[data-keyboard] .lod-search .lod-pick {display:none}
+.lod[data-keyboard=compact] .lod-panel {top:var(--vv-start);height:var(--vv-height)}
+.lod[data-keyboard=compact] .lod-row,.lod[data-keyboard=compact] .lod-place {min-height:50px}
+/* The global reduced-motion rule changes transition duration for every element.
+   Suppress layout transitions entirely so orientation changes and the camera
+   both use the new geometry in the same frame. */
+@media(prefers-reduced-motion:reduce) {
+  .lod,.lod *,.lod *::after,.lod *::before {transition:none!important}
+}

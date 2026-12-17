@@ -4,6 +4,7 @@ from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
 from urllib.parse import urlsplit,unquote
 import argparse
+import gzip
 import posixpath
 import re
 import stat
@@ -13,7 +14,7 @@ OUT=ROOT/"release"
 PRESENT="云顶本地演示"
 SITE="www.iskiing.me"
 DEMO=PRESENT+".zip"
-SOURCE="iSkiing-Yunding-source.zip"
+SOURCE="iSkiing-Global-source.zip"
 PORTABLE="云顶滑雪公园.html"
 FILMS={"云顶一分钟.mp4","云顶Blender展播.mp4"}
 
@@ -92,8 +93,12 @@ def verify(require_movies):
         assert {"Yunding-1000.blend","打开云顶模型.command","index.html","public/resorts/yunding/model.glb",
                 "output/pdf/云顶雪道全图.pdf","output/pdf/云顶微缩雪场项目说明.pdf","atelier/data/yunding/runs.csv"}<=set(data)
         assert z.getinfo("iskiing.me/打开云顶模型.command").external_attr>>(16)&0o111
+        assert {n for n in data if n.endswith(".zip")}=={"public/global/open-slopes.zip"}
+        assert {"public/global/sites/chongli.bin","public/global/catalog.bin","public/globe.jpg",
+                "src/earth/index.ts","src/ride/index.ts","src/lodge/index.ts"}<=set(data)
         for name,code in data.items():
-            assert not name.startswith(("build/","release/","dist/")) and not name.endswith(".mp4"),name
+            assert not name.startswith(("build/","release/","dist/")),name
+            assert not name.endswith(".mp4") or name in {"public/films/descent.mp4","public/films/miniature.mp4"},name
             assert code==local(ROOT/name),"Updated since packaging: "+name
         print("Source files",len(data))
     with ZipFile(OUT/DEMO) as z:
@@ -114,7 +119,16 @@ def verify(require_movies):
         assert files=={n[13:]:digest for n,digest in payload.items() if n.startswith("payload/site/")}
         assert files=={f.relative_to(ROOT/"dist").as_posix():local(f) for f in (ROOT/"dist").rglob("*")
                        if f.is_file() and f.name!=".DS_Store"}
-        assert not any(n.endswith((".blend",".mp4",".py",".md",".zip")) for n in files)
+        assert not any(n.endswith((".blend",".py",".md")) for n in files)
+        assert {n for n in files if n.endswith((".mp4",".zip"))}=={"films/descent.mp4","films/miniature.mp4","global/open-slopes.zip"}
+        assert {"global/sites/chongli.bin","global/catalog.bin","global/credits.html","global/kits.glb","planet/credits.txt","global/transport/routes.bin","index.html.gz"}<=set(files)
+        for name in files:
+            if name.endswith(".gz"):
+                assert sha256(gzip.decompress(flat.read(name))).hexdigest()==files[name[:-3]],name
+        assert "global/transport/xp.bin" not in files
+        assert "global/cabins.glb.gz" in files and "globe.jpg" in files
+        assert sum(k.startswith("global/sites/") for k in files)==4834
+        assert sum(k.endswith(".webp") and k.startswith("trials/") for k in files)>=18
         print("Equivalent site payloads",len(files))
     print("Verified all",len(hashes),"checksums and four archives")
 

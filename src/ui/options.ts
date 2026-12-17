@@ -47,6 +47,10 @@ export function openDialog(kind:string,atlas:Atlas) {
         </button>`
       }).join('')+`<button class="primary show-button" data-action="showcase">${icon('video',19)} 开始自动展播</button>
       <button class="loop-button" data-action="loop">${icon('route',18)} 上山再滑一圈 <span>${resort.lift} 号索道 ${icon('arrow',14)} ${resort.hero}</span></button>
+      ${import.meta.env.MODE==='miniature'?'':`<div class="catalog-global">
+        <a href="?view=earth&amp;resort=chongli">环球雪境 ${icon('arrow',15)}</a>
+        <a href="?view=mountain&amp;resort=chongli&amp;planner=1">全山连滑 ${icon('route',16)}</a>
+      </div>`}
       <p class="catalog-note">展播从日间到夜场，循环播放 ${resort.show.length} 个镜头。环游按完整线路上下山，到站自动切换。按 Esc 退出。</p>`:
       kind==='info'?guide+`<button class="source-link" data-action="data">数据与比例 ${icon('right',16)}</button>`:about}
     </div>`

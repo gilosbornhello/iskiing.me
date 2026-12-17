@@ -1,5 +1,5 @@
 import { isLift, itemKey, itemLevel, publicItems, resort, type Atlas, type Item } from '../data/resorts'
-import { Way } from './field'
+import { Polyline } from './path'
 
 /** Orthographic companion to the 3D exhibit. Metres, east right and north up.
  * The scale bar and the centres of the station symbols use this same transform.
@@ -8,7 +8,7 @@ export const ink={easy:'#00704b',intermediate:'#0659c9',advanced:'#10283d',park:
 export type XY=[number,number]
 type Box={x:number,y:number,w:number,h:number,point?:XY}
 export type Pin=Box&{point:XY}
-export type Trace={item:Item;key:string;line:Way;length:number;path:XY[];color:string;pin:Pin}
+export type Trace={item:Item;key:string;line:Polyline;length:number;path:XY[];color:string;pin:Pin}
 export const width=800
 export const height=960
 const centers=[0,.06,-.06,.12,-.12,.18,-.18,.24,-.24,.30,-.30,.36,-.36,.42,-.42,.48,-.48,.54,-.54,.6,-.6,.66,-.66,.72,-.72]
@@ -27,7 +27,7 @@ export function sheet(atlas:Atlas){
   const traces=publicItems(atlas).map((item):Trace=>{
     const points=isLift(item)?item.loop.slice(0,item.upSamples):item.points
     const path=points.map(([n,,e])=>pixel(n,e))
-    const line=new Way(points,true)
+    const line=new Polyline(points,true)
     if(isLift(item))for(const [x,y] of [path[0],path[path.length-1]])features.push({x,y,w:14,h:14})
     const w=item.id.length>=3?48:38
     return {item,key:itemKey(item),line,length:line.length,path,color:ink[itemLevel(item)],
@@ -50,8 +50,7 @@ export function sheet(atlas:Atlas){
     for(const step of centers){
       const t=priority+step
       if(t<.09||t>.91)continue
-      const v=line.get(line.length*t)
-      const point=pixel(v.x,v.z)
+      const point=line.sample(line.length*t,{set:(x,_y,z)=>pixel(x,z)})
       const [x,y]=point
       for(const [dx,dy] of [[0,0],[0,35],[0,-35],[-43,0],[43,0],[-39,29],[39,-29],[-39,-29],[39,29],[0,61],[0,-61],[69,0],[-69,0]]){
         const cx=x+dx,cy=y+dy

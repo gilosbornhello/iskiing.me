@@ -17,12 +17,15 @@
         image/jpeg jpg;
         image/webp webp;
         image/png png;
+        video/mp4 mp4;
+        application/zip zip;
     }
     default_type application/octet-stream;
     charset utf-8;
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-    add_header Content-Security-Policy "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'none'" always;
+    add_header Content-Security-Policy "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval' 'sha256-{{LAUNCH_SHA}}'; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'none'" always;
+    gzip_static on;
     gzip on;
     gzip_vary on;
     gzip_min_length 1024;
@@ -38,8 +41,26 @@
         try_files $uri =404;
     }
     location ~ /\. { return 404; }
+    # Previously open tabs may request a lazy chunk during a release.
+    # Only fingerprinted assets can fall through to the previous build.
     location /assets/ {
         expires 365d;
+        try_files $uri @old_iskiing_assets;
+    }
+    location @old_iskiing_assets {
+        root /srv/www.iskiing.me/previous/site;
+        expires 365d;
+        try_files $uri =404;
+    }
+    # Only URLs versioned from this build's data retain a long lifetime.
+    # These .bin files already carry their own gzip wrapper.
+    location ~ ^/(global|planet)/.*\.bin$ {
+        gzip off;
+        if ($arg_v ~ "^[0-9a-f]{16}$") { expires 365d; }
+        try_files $uri =404;
+    }
+    location ~ ^/(global|planet|trials|films|resorts)/ {
+        if ($arg_v ~ "^[0-9a-f]{16}$") { expires 365d; }
         try_files $uri =404;
     }
     location / { try_files $uri $uri/ =404; }

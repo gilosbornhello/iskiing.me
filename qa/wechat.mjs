@@ -42,8 +42,12 @@ try{
       page.on('request',r=>{if(!r.url().startsWith(service.url)&&! /^(data:|blob:)/.test(r.url()))errors.push('Non-site request '+r.url())})
       page.on('console',m=>{if(m.type()==='error'||m.text().includes('Shader Error'))errors.push(label+' '+m.text().slice(0,180))})
       try{
-        if(!process.argv.includes('--legacy')) await visit('?from=singlemessage&isappinstalled=0')
-        else await visit('?view=resort&resort=yunding&from=singlemessage&isappinstalled=0')
+        if(!process.argv.includes('--legacy')){
+          await visit('?from=singlemessage&isappinstalled=0')
+          await page.locator('.o-earth[data-earth=ready]').waitFor()
+          await capture('globe')
+          await page.locator('.e-footer a[href*="view=resort"]').tap()
+        }else await visit('?view=resort&resort=yunding&from=singlemessage&isappinstalled=0')
         await button('screening').waitFor()
         await capture('home')
         await button('screening').tap()

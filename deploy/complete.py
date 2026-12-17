@@ -10,13 +10,20 @@ import stat
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/"output"
 RELEASE=ROOT/"release"
-FOLDER="iSkiing-云顶"
-BUNDLE=OUT/"iSkiing-云顶完整交付.zip"
-GUIDE="""iSkiing.me　崇礼 · 云顶滑雪公园
-微缩雪场图鉴　001
+FOLDER="iSkiing-环球雪境"
+BUNDLE=OUT/"iSkiing-环球雪境完整交付.zip"
+GUIDE="""iSkiing.me　环球雪境 3D
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-看演示
+打开全球版
+    在微信中点开 https://www.iskiing.me/ 或使用浏览器。
+    地球上选一座雪场。「即刻开滑」从山顶出发，「全山连滑」先选线路。
+    想要换板，点滑行中的雪板图标或按 B。滑行记录保存在当前浏览器。
+    使用 Python 3 在本地预览时，先解压「部署包/www.iskiing.me-tencent.zip」，
+    在解压出的 www.iskiing.me 文件夹运行 python3 preview.py --open。
+    地图与滑行均为模拟。雪场快照不含实时开放状态，不可用于现场导航。
+
+看独立云顶演示
     解压整个文件夹，双击同级的「开始演示.html」。
     在首页选「自动展播」，18 段镜头从白天走到夜场。
     轻点画面或按 Esc 退出。打开「雪道索引」可按难度连播。
@@ -42,9 +49,9 @@ GUIDE="""iSkiing.me　崇礼 · 云顶滑雪公园
     「部署包/www.iskiing.me-tencent.zip」内含站点、Nginx 模板和部署说明。
     「部署包/www.iskiing.me-static.zip」仅含可上传到独立站点目录的静态文件。
     两份站点包选一份即可。服务器无需运行 Blender。
-    本次仅交付本机演示和部署材料，尚未发布到公网，未修改域名解析。
+    部署时要一并更新首页脚本的安全策略，具体步骤见部署说明。
 
-比例和资料
+云顶微缩模型的比例和资料
     山体三个方向均按 1∶1000 制作，网页远景默认放大滑手与吊具。
     在「图层」中切换原比例。1G、6O 为推定，6K、6L 只展示连接段。
     场地和人流为模型模拟。实际开放情况以雪场公告为准，不用于现场导航。
@@ -72,7 +79,7 @@ def build():
         add("交付说明.txt",GUIDE.encode("utf-8-sig"))
         for archive,prefix,dest in [
             ("云顶本地演示.zip","云顶本地演示/",""),
-            ("iSkiing-Yunding-source.zip","iskiing.me/","网站与模型/"),
+            ("iSkiing-Global-source.zip","iskiing.me/","网站与模型/"),
         ]:
             with ZipFile(RELEASE/archive) as src:
                 for info in src.infolist():

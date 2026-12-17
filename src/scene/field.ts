@@ -1,5 +1,6 @@
 import { Vector3, type BufferGeometry } from 'three'
-import type { Vector } from '../data/resorts'
+import { clamp, Polyline } from './path'
+export { clamp, mix } from './path'
 
 /** 2D spatial index of the real triangles exported by Blender. Use barycentric heights to
  *  keep the skis on the mesh even at the lip of the pipe or between survey samples. */
@@ -47,38 +48,12 @@ export class HeightField {
   }
 }
 
-export const clamp = (x: number, lo=0, hi=1) => Math.max(lo,Math.min(x,hi))
-export const mix = (a: number,b: number,t: number) => a+(b-a)*t
 export const ease = (x: number) => {const t=clamp(x); return t*t*(3-2*t)}
 export const loop = (n: number) => n - Math.floor(n)
 export const tau = Math.PI*2
 
-/** Distance along plan or rope. Uses the actual arclength, independent of control point density. */
-export class Way {
-  readonly distances: Float64Array
-  readonly length: number
-  readonly points: Vector[]
-  constructor(points: Vector[], spatial=false) {
-    this.points = points
-    this.distances = new Float64Array(points.length)
-    let sum=0
-    for (let i=1; i<points.length; i++) {
-      const a=points[i-1],b=points[i]
-      sum+=Math.hypot(b[0]-a[0],spatial ? b[1]-a[1] : 0,b[2]-a[2])
-      this.distances[i]=sum
-    }
-    this.length=sum
-  }
-  get(d: number, out=new Vector3()) {
-    const ds=this.distances
-    let lo=0, hi=ds.length-1
-    while (lo<hi-1) {
-      const m=(lo+hi)>>1
-      if (ds[m]>d) hi=m
-      else lo=m
-    }
-    const t=clamp((d-ds[lo])/Math.max(ds[hi]-ds[lo],.0001))
-    const a=this.points[lo],b=this.points[hi]
-    return out.set(mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t))
+export class Way extends Polyline {
+  get(d:number,out=new Vector3()){
+    return this.sample<Vector3>(d,out)
   }
 }

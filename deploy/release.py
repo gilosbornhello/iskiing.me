@@ -45,7 +45,13 @@ def verify(folder, full=False):
             fail("文件校验失败 "+name)
         seen.add(name)
     required={"site/index.html","site/resorts/yunding/model.glb","site/resorts/yunding/atlas.json"}
-    if full: required={"payload/"+entry for entry in required}
+    # Previous releases must remain selectable for an atomic rollback.
+    # Enforce the global files on a new incoming bundle only.
+    if full:
+        required.update({"site/index.html.gz","site/globe.jpg","site/global/catalog.bin",
+                         "site/global/sites/chongli.bin","site/global/kits.glb","site/global/cabins.glb",
+                         "site/global/credits.html","site/global/open-slopes.zip","site/planet/credits.txt"})
+        required={"payload/"+entry for entry in required}
     if not required<=seen:
         fail("缺少首页或雪场资源")
     base=folder if full else folder/"site"

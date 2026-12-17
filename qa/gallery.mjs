@@ -41,7 +41,7 @@ const key='qa-mountain'
 const title='仅验收用的第二展位'
 const marker='export const findResort='
 await build({
-  logLevel:'error',build:{outDir:out,emptyOutDir:true},
+  mode:'miniature',logLevel:'error',build:{outDir:out,emptyOutDir:true},
   plugins:[{name:'gallery-fixture',enforce:'pre',
     transform(text,filename){
       if(filename!==resolve('src/data/resorts.ts'))return
@@ -59,7 +59,7 @@ const atlas=JSON.parse(await readFile(join(second,'atlas.json'),'utf8'))
 atlas.routes.find(p=>p.id==='5A').name='样本雪道'
 await writeFile(join(second,'atlas.json'),JSON.stringify(atlas))
 await mkdir(join(directory,'release'),{recursive:true})
-await run(process.execPath,[resolve('deploy/offline.mjs')],{cwd:directory})
+await run(process.execPath,[resolve('deploy/offline.mjs'),out],{cwd:directory})
 const portable=pathToFileURL(join(directory,'release','云顶滑雪公园.html')).href
 const local=await preview(out)
 const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',headless:true})
@@ -113,7 +113,7 @@ try{
     await page.locator('body[data-sequence=true] .journey-title',{hasText:'样本雪道'}).waitFor()
     await page.reload()
     await page.locator('body[data-sequence=true] .journey-title',{hasText:'样本雪道'}).waitFor()
-    await page.goto(base+'?resort=unknown-test-value')
+    await page.goto(base+'?view=resort&resort=unknown-test-value')
     await check(resorts[0].name)
     assert.deepEqual(errors,[])
     console.log(offline?'file':'HTTP','registry switch, independent files, direct URL, reload, map and fallback verified')

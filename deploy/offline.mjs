@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from 'n
 import { extname, join } from 'node:path'
 import { strict as assert } from 'node:assert'
 
-const dir='dist'
+const dir=process.argv[2]||'build/miniature'
 const outfile='release/云顶滑雪公园.html'
 const read=p=>readFileSync(join(dir,p))
 const base64=p=>read(p).toString('base64')
@@ -29,6 +29,7 @@ html=html.replace(/<script type="module"[^>]+src="([^"]+)"[^>]*><\/script>/,(_,s
   const js=read(src).toString().replace(/<\/script/gi,'<\\/script')
   return '<script type="module">'+js+'</script>'
 })
+html=html.replaceAll('url(/preview.jpg)','url("'+encoded('/preview.jpg')+'")')
 html=html.replaceAll('href="/mountain.svg"','href="'+encoded('/mountain.svg')+'"').replace('src="/mountain.svg"','src="'+encoded('/mountain.svg')+'"')
   .replace('<noscript>请启用 JavaScript 体验三维雪场。<img src="/preview.jpg"',()=>'<noscript>请启用 JavaScript 体验三维雪场。<img src="'+encoded('/preview.jpg')+'"')
 // Runtime assets are read from non-executable, MIME-typed blocks at the end of <body>.

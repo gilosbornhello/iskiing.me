@@ -92,7 +92,9 @@ export const resorts:Resort[] = [
 ]
 
 export const findResort=(id:string|null)=>resorts.find(entry=>entry.id===id)??resorts[0]
-export const resort=findResort(typeof location==='undefined'?null:new URLSearchParams(location.search).get('resort'))
+export let resort=findResort(typeof location==='undefined'?null:new URLSearchParams(location.search).get('resort'))
+
+export function useResort(entry:Resort){resort=entry}
 
 export const levels = {
   easy: { title: '初级', color: '#00a86b', symbol: 'circle' },
@@ -121,6 +123,7 @@ export interface Run {
   gates?: {first:number,last:number,count:number,lane:number,offset:number}
   passages?: [number,number,number,number,number][]
   timing?: { rate:number, start:number[] }
+  guestCount?: number
   stopBefore?: number
   note: string
   osm: number[]
@@ -128,6 +131,9 @@ export interface Run {
 export interface Lift {
   id: string
   type: 'mixed' | 'bubble' | 'chair'
+  gondola?: boolean
+  surface?: boolean
+  label?: string
   name: string
   count: number
   seats: number
@@ -168,5 +174,5 @@ export const itemLevel = (item: Item): Level => isLift(item) ? 'lift' : item.lev
 export const publicItems = (a: Atlas): Item[] => [...a.routes, ...a.lifts.filter(l => l.id !== 'T')]
 export const isPublic = (run: Run) => run.level !== 'park' && run.source !== 'practice'
 export const keyOf = (item: Item) => isLift(item) ? item.name : item.level === 'park'||item.source==='practice' ? item.name : item.id + ' ' + item.name
-export const liftType = (item: Lift) => item.type === 'mixed' ? '6 人吊箱与吊椅混合' : item.seats + ' 人' + (item.type === 'bubble' ? '防风罩吊椅' : '开放式吊椅')
+export const liftType = (item: Lift) => item.label || (item.type === 'mixed' ? '6 人吊箱与吊椅混合' : item.seats + ' 人' + (item.type === 'bubble' ? '防风罩吊椅' : '开放式吊椅'))
 export const quality = { survey: '公开线形', estimated: '推定走向', partial: '仅连接段', shared: '含共用段', event: '赛道复原', practice: '无编号练习坡' }

@@ -28,3 +28,7 @@ AGENTS.md
 .idea/
 .cache/
 
+
+# Small, distributable web films and the ODbL database offered to users
+!public/films/*.mp4
+!public/global/open-slopes.zip

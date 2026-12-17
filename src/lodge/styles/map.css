@@ -1,0 +1,69 @@
+.lod-overlay,.lod-canvas,.lod-pins {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.lod-overlay {z-index:1}
+.lod-pins {isolation:isolate}
+.lod .lod-pin {
+  --pin-bg:rgba(12,39,65,.94);
+  --pin-ink:#fff;
+  --stem:12px;
+  position:absolute;top:0;left:0;display:flex;align-items:center;justify-content:center;
+  min-height:28px;max-width:159px;padding:4px 9px;font-size:12px;line-height:1.2;
+  border:1px solid #fbffffb3;box-shadow:0 3px 6px #091a3e30;
+  border-radius:9px;color:var(--pin-ink);background:var(--pin-bg);
+  transition:box-shadow .16s;touch-action:manipulation
+}
+.lod-pin::before,.lod-pin::after {
+  content:"";position:absolute;top:100%;left:calc(50% - var(--nudge,0px));transform:translateX(-50%);
+  height:var(--stem);width:2px;background:var(--pin-bg);box-shadow:0 0 2px #07244260
+}
+.lod-pin::after {
+  top:calc(100% + var(--stem) - 3px);width:7px;height:7px;border:1.5px solid #fff;border-radius:50%
+}
+.lod-pin.lod-below::before {top:calc(-1 * var(--stem))}
+.lod-pin.lod-below::after {top:calc(-1 * var(--stem) - 3px)}
+.lod-pin b {overflow:hidden;min-width:0;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.lod-pin em {display:flex;align-items:center;justify-content:center;width:17px;height:17px;flex:none;border-radius:50%;font-size:10px;color:#fff;background:var(--pin-ink)}
+.lod-pin [data-grade=easy],.lod-selection [data-grade=easy] {--grade:#56efad}
+.lod-pin [data-grade=intermediate],.lod-selection [data-grade=intermediate] {--grade:#83c6ff}
+.lod-pin [data-grade=advanced],.lod-selection [data-grade=advanced] {--grade:#e9f4ff}
+.lod-pin [data-grade=expert],.lod-selection [data-grade=expert] {--grade:#ff97b2}
+.lod-pin [data-grade=unknown],.lod-selection [data-grade=unknown] {--grade:#cadce7}
+.lod-pin [data-grade=park],.lod-selection [data-grade=park] {--grade:#ffb083}
+.lod-pin [data-grade=lift],.lod-selection [data-grade=lift] {--grade:#efd2ff}
+.lod .lod-pin.lift {--pin-bg:rgba(53,40,82,.94)}
+.lod .lod-pin.cross {--pin-bg:#ac3151}
+.lod .lod-pin.start {--pin-bg:#006566}
+.lod .lod-pin.finish {--pin-bg:#b53e16}
+.lod .lod-pin.place {--pin-bg:#f3ffff;--pin-ink:#075a60;border-color:var(--pin-ink)}
+.lod .lod-pin.place.food,.lod .lod-pin.place.cafe {--pin-bg:#fff5e9;--pin-ink:#973f1a}
+.lod .lod-pin.place.hotel {--pin-bg:#edf6ff;--pin-ink:#22578c}
+.lod .lod-pin.place::before,.lod .lod-pin.place::after {background:var(--pin-ink)}
+.lod .lod-pin.waypoint em {background:var(--aqua);color:var(--sea);font-weight:800}
+.lod-selection {
+  --mid:calc((100% + var(--left) + var(--pane) - 56px)/2);
+  position:absolute;z-index:4;bottom:calc(var(--foot) + 51px);left:var(--mid);transform:translateX(-50%);
+  width:min(505px,calc(100% - var(--pane) - 2*var(--left) - 90px));
+  padding:10px 14px 13px;background:var(--deep);color:white;overflow:hidden;
+  border:1px solid #f4fbff55;border-radius:18px;font-size:13px;
+}
+.lod-brief,.lod-brief-action {display:flex;align-items:center;gap:6px}
+.lod-brief .lod-tool {min-height:30px;min-width:30px}
+.lod-brief .lod-brief-name {flex:1;min-width:0;justify-content:flex-start;gap:9px;text-align:left;min-height:32px}
+.lod-brief-name b {display:block;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%;font-size:16px;line-height:1.5}
+.lod-brief-name>svg {color:#a4c2d3}
+.lod-brief-name .lod-sign {font-size:12px}
+.lod-brief-action {margin-top:6px;gap:8px}
+.lod-brief-action small {font-size:12px;color:#d0e3ee;flex:1;white-space:nowrap}
+.lod-brief-action .lod-tool:not(.lod-go) {background:#e1f7ff16}
+.lod [data-gear] {display:flex;align-items:center;flex:none}
+.lod .lod-go {min-height:41px;border-radius:12px;background:#ff7648;color:#0b1d32;font-size:14px;font-weight:800}
+.lod .lod-go.lod-labeled {padding-inline:18px}
+.lod-elevation {padding:13px;background:#eaf3f8;border-radius:13px;margin-top:13px}
+.lod .lod-profile-wide {width:100%;height:72px;margin:11px 0 2px}
+.lod [data-elevation] {touch-action:pan-y;cursor:ew-resize}
+.lod-between {display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:600}
+.lod-between b {font-size:14px;color:var(--ink)}
+.lod input[type=range] {appearance:auto;display:block;width:100%;height:27px;padding:0;margin:0;accent-color:#0b7a7b;cursor:ew-resize;touch-action:pan-y}
+@media(hover:hover) {
+  .lod .lod-pin:hover {box-shadow:0 3px 10px #091a3e61,0 0 0 2px #67ebe5;z-index:1}
+  .lod .lod-go:hover {background:#ff9569}
+}

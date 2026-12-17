@@ -1,0 +1,5 @@
+-r requirements.txt
+osmium==4.4.0
+pypinyin==0.55.0
+pyshp==2.3.1
+opencc-python-reimplemented==0.1.7

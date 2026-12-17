@@ -102,5 +102,46 @@ try{
     assert(stats[1].bytes<stats[0].bytes/10)
     assert.deepEqual(errors,[])
     await q.close()
+    for (const [name,query,budget] of [
+      ['earth','?from=singlemessage&isappinstalled=0',230000],
+      ['map','?view=map&resort=chongli',570000],
+      ['play','?view=play&resort=chongli&gear=board&paused=1',575000],
+      ['mountain','?view=mountain&resort=chongli',570000],
+    ]){
+      // Give each case its own profile so shared kits cannot hide a regression.
+      const phone=await browser.newPage({viewport:{width:390,height:744},isMobile:true,hasTouch:true,
+        deviceScaleFactor:2,locale:'zh-CN',serviceWorkers:'block'})
+      const issues=[]
+      phone.on('pageerror',e=>issues.push(e.message))
+      phone.on('response',r=>{if(r.status()>=400)issues.push(r.url())})
+      const session=await phone.context().newCDPSession(phone)
+      await session.send('Network.enable')
+      await session.send('Network.emulateNetworkConditions',{offline:false,latency:100,
+        downloadThroughput:1250000,uploadThroughput:625000,connectionType:'cellular4g'})
+      for(const cold of [true,false]){
+        await phone.goto(origin+'/'+query,{waitUntil:'domcontentloaded'})
+        const selector=name==='mountain'?'body[data-ready=true] .lod':'body[data-ready=true][data-view="'+name+'"]'
+        await phone.locator(selector).waitFor({state:'attached',timeout:25000})
+        const ms=await phone.evaluate(()=>Math.round(performance.now()))
+        await phone.evaluate(()=>document.fonts.ready)
+        await phone.waitForLoadState('load')
+        const report=await phone.evaluate(()=>{
+          const all=[...performance.getEntriesByType('navigation'),...performance.getEntriesByType('resource')]
+            .filter(e=>e.name.startsWith(location.origin+'/')&&!e.name.includes('-hd-'))
+          return {bytes:all.reduce((total,e)=>total+e.transferSize,0),files:all.map(e=>new URL(e.name).pathname)}
+        })
+        console.log(name,cold?'cold':'warm',report.bytes,'bytes to first viewport',ms+' ms to ready')
+        if(cold)assert(report.bytes>30000&&report.bytes<budget,name+' cold transfer exceeded budget')
+        else assert(report.bytes<45000,name+' did not reuse data')
+        if(name==='earth'){
+          assert(!report.files.some(f=>/^\/(?:global|resorts|trials|films)\//.test(f)))
+          assert(!report.files.some(f=>/\/(?:ride|lodge|main|geometry)-.*\.js/.test(f)))
+        }
+        if(name==='map')assert(!report.files.some(f=>/\.glb|\/sites\//.test(f)))
+        assert.deepEqual(issues,[])
+        await phone.goto('about:blank')
+      }
+      await phone.close()
+    }
   }
 }finally{await browser.close()}

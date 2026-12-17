@@ -1,39 +1,93 @@
-/** Build-only optimization. All URLs are immutable by content. Run after Vite,
- * before offline.mjs. The portable model remains independent of this path. */
-import { readFileSync as read, writeFileSync as write } from 'node:fs'
+/** Build the request graph from Vite's actual chunks. The same document can
+ * open a globe, a map, the original exhibit, or any one playable mountain. */
+import { readFileSync as read, writeFileSync as write, readdirSync, rmSync } from 'node:fs'
 import { createHash } from 'node:crypto'
+import { minifySync } from 'rolldown/experimental'
 import { gzipSync } from 'node:zlib'
 import { strict as assert } from 'node:assert'
 import sharp from 'sharp'
 import { split } from './split.mjs'
 
 const root='dist'
-const file=(prefix,data,ext='bin')=>{
-  const digest=createHash('sha256').update(data).digest('hex').slice(0,16)
-  const path=`/assets/${prefix}-${digest}.${ext}`
+const bytes=data=>gzipSync(data,{level:2}).length
+const revision=data=>createHash('sha256').update(data).digest('hex').slice(0,16)
+const file=(prefix,data)=>{
+  const path=`/assets/${prefix}-${revision(data)}.bin`
   write(root+path,data)
   return path
 }
-const bytes=data=>gzipSync(data,{level:2}).length
+const graph=JSON.parse(read(root+'/.vite/manifest.json'))
+function requests(name){
+  const files=new Set()
+  function add(key){
+    const {file,css,imports}=graph[key]
+    if(key==='index.html'||files.has(file))return
+    files.add(file)
+    css?.forEach(path=>files.add(path))
+    imports?.forEach(add)
+  }
+  add('src/'+name+'.ts')
+  return [...files].map(n=>'/'+n)
+}
+const preloads={
+  plan:requests('plan'),main:requests('main'),exhibit:requests('ui/interface'),model:requests('global/model'),lodge:requests('lodge/index'),ride:requests('ride/index'),
+  earth:requests('earth/index'),panel:requests('earth/panel'),directory:requests('earth/directory'),map:requests('earth/map'),
+  globe:['day','night','cloud'].map(n=>'/'+graph['src/earth/media/'+n+'.webp'].file)
+}
+assert(!preloads.earth.some(name=>/\/(?:main|ride|model|lodge)-/.test(name)),'Globe must not load the 3D engine')
+const layers={}
+for(const name of ['resorts/yunding/locator.webp','resorts/yunding/atlas.json','global/catalog.bin','global/kits.glb','global/cabins.glb','planet/outline.bin','planet/places.bin','planet/states.bin']){
+  const body=read(root+'/'+name)
+  layers['/'+name]=[revision(body),body.length]
+}
+// Bound the HTML table independently of the number of resorts. A change
+// to a data group invalidates only that group, never the expensive kit.
+for(const path of ['/global/sites/','/global/traces/','/global/transport/','/trials/','/films/']){
+  const hash=createHash('sha256')
+  for(const file of readdirSync(root+path,{recursive:true,withFileTypes:true}).filter(d=>d.isFile()&&!d.name.startsWith('.')).map(d=>d.parentPath+'/'+d.name).sort()){
+    hash.update(file).update(read(file))
+  }
+  layers[path]=[hash.digest('hex').slice(0,16)]
+}
 const {starter,detail}=await split()
-const baseURL=file('mountain',starter)
-const hdURL=file('detail',detail)
-const launch=file('launch',read('deploy/launch.js','utf8')+'\n','js')
-const artwork=await sharp(read('public/preview.jpg')).resize(480).webp({quality:47}).toBuffer()
+const baseURL=file('mountain',starter),hdURL=file('detail',detail)
+const rawLaunch=read('deploy/launch.js','utf8')
+const built=minifySync('launch.js',rawLaunch,{compress:true,mangle:true})
+assert.equal(built.errors.length,0,JSON.stringify(built.errors))
+const launch=built.code
+assert(launch&&!launch.includes('</script'))
+const artwork=await sharp(read('public/preview.jpg')).resize(232).webp({quality:42}).toBuffer()
 const image='data:image/webp;base64,'+artwork.toString('base64')
 const icon='data:image/svg+xml;base64,'+read('public/mountain.svg').toString('base64')
-const script=`<script defer data-loader src="${launch}" data-starter="${baseURL}" data-starter-size="${starter.length}" data-detail="${hdURL}" data-detail-size="${detail.length}"></script>`
+const attr=v=>JSON.stringify(v).replaceAll('&','&amp;').replaceAll("'","&#39;").replaceAll('<','&lt;')
+const script=`<script data-loader data-rev="${revision(rawLaunch)}" data-starter="${baseURL}" data-starter-size="${starter.length}" data-detail="${hdURL}" data-detail-size="${detail.length}" data-files='${attr(preloads)}' data-layers='${attr(layers)}'>${launch}</script>`
 let html=read(root+'/index.html','utf8')
 assert(!html.includes('data-loader'),'Run a fresh Vite build first')
-const css=html.match(/<link rel="stylesheet"[^>]+>/g)||[]
-assert(css.length>0)
-for(const style of css)html=html.replace(style,'')
+// Listen for entry-script failures before the module tag can report them.
+// Keep its high-priority request in the head for browsers with modulepreload.
+const entry=html.match(/<script type="module" crossorigin src="(\/assets\/index-[^"]+\.js)"><\/script>/)
+assert(entry,'Expected a single web entry')
+html=html.replace(entry[0],'<link rel="modulepreload" crossorigin href="'+entry[1]+'">')
 html=html.replace(/url\(["']?\/preview\.jpg["']?\)/g,'url("'+image+'")')
   .replace('href="/mountain.svg"','href="'+icon+'"')
-  .replace('<style id="critical">',script+'\n    <style id="critical">')
-  .replace('</body>',css.join('\n')+'\n  </body>')
-assert(html.includes('data:image/webp'))
+  .replace('</body>',()=>script+entry[0]+'\n  </body>')
+assert(html.includes('data:image/webp')&&html.includes(launch))
 write(root+'/index.html',html)
+rmSync(root+'/.vite',{recursive:true})
 console.log('gzip bytes (level 2) · HTML',bytes(html),'base',bytes(starter),'HD additions',bytes(detail))
-assert(bytes(html)<29000,'Critical HTML budget exceeded')
+assert(bytes(html)<15360,'Critical HTML budget exceeded')
 assert(bytes(starter)<1700000,'First mountain budget exceeded')
+// gzip_static serves the same files without spending CPU on each request.
+// Never compress the already zipped, per-resort binary payloads a second time.
+const packed=['index.html','global/kits.glb','global/cabins.glb','resorts/yunding/atlas.json','resorts/yunding/model.glb',
+  ...readdirSync(root+'/assets').filter(n=>/\.(?:js|css|bin)$/.test(n)).map(n=>'assets/'+n)]
+let saved=0
+for(const path of packed){
+  const raw=read(root+'/'+path)
+  if(raw.length<850)continue
+  const gz=gzipSync(raw,{level:9})
+  if(gz.length>=raw.length*.94)continue
+  write(root+'/'+path+'.gz',gz)
+  saved+=bytes(raw)-gz.length
+}
+console.log('Precompressed · HTML',read(root+'/index.html.gz').length,'saved',saved,'bytes across packages')

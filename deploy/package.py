@@ -4,7 +4,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile,ZipInfo,ZIP_DEFLATED
 from hashlib import sha256
+from base64 import b64encode
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -96,9 +98,15 @@ def package():
         shutil.copytree(OUT,site,ignore=shutil.ignore_patterns(".DS_Store"))
         for f in ["release.py","preview.py","部署说明.md"]:
             shutil.copyfile(DEPLOY/f,folder/f)
+        document=(site/"index.html").read_bytes()
+        script=re.search(rb'<script data-loader data-rev="([a-f0-9]{16})"[^>]*>(.*?)</script>',document,re.DOTALL)
+        assert script and script.group(1).decode()==digest(DEPLOY/"launch.js")[:16], "Rebuild after editing launch.js"
+        launcher=script.group(2)
+        csp_hash=b64encode(sha256(launcher).digest()).decode("ascii")
         for proto in ["http","https"]:
             config=(DEPLOY/(proto+".conf.in")).read_text(encoding="utf8")
             content=config.replace("{{SITE}}",(DEPLOY/"site.inc").read_text(encoding="utf8").rstrip())
+            content=content.replace("{{LAUNCH_SHA}}",csp_hash)
             (folder/("nginx-"+proto+".conf")).write_text(content,encoding="utf8")
         checksums(files(site),payload,payload/"SHA256SUMS")
         checksums(files(folder),folder,folder/"SHA256SUMS")
@@ -108,8 +116,8 @@ def package():
     if "--site-only" not in sys.argv:
         source=[ROOT/item for item in SOURCE_FILES]
         for directory in SOURCE_ROOTS:
-            source.extend(p for p in files(ROOT/directory) if p.suffix.lower() not in [".mov",".mp4"])
-        export.append(archive("iSkiing-Yunding-source.zip",source,ROOT,"iskiing.me/"))
+            source.extend(p for p in files(ROOT/directory) if p.suffix.lower() not in [".mov",".mp4"] or p.parent==ROOT/"public"/"films")
+        export.append(archive("iSkiing-Global-source.zip",source,ROOT,"iskiing.me/"))
     media=[RELEASE/f for f in ["云顶一分钟.mp4","云顶Blender展播.mp4"] if (RELEASE/f).is_file()]
     export.extend(media)
     if "--site-only" not in sys.argv:
