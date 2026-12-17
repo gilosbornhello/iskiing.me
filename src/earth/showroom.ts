@@ -49,7 +49,7 @@ export function cinema(panel:Surface){
         preload="none" poster="${versioned('/films/'+file+'.jpg')}" src="${versioned('/films/'+file+'.mp4')}"></video>
       <div class="p-run"><span><b>${title}</b><small>${caption}</small></span><a class="p-line" href="${link}">进入场景 ${icon('external',16)}</a></div>
     </section>`).join('')}
-    <p class="p-note">两部短片都由 iSkiing 的三维场景渲染。按播放键后才载入影片，也可以直接进入互动场景。</p></div>`
+    <p class="p-note">两部短片均取景于「爱滑雪么」的三维雪场。按播放键后才载入影片，也可以直接进入互动场景。</p></div>`
   const videos=[...el.querySelectorAll('video')]
   function sound(){if(!panel.closed)cinemaSound(videos.some(v=>!v.paused))}
   for(const player of videos){

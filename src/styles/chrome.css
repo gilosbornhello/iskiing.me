@@ -16,9 +16,7 @@
 .identity,.utilities,.location,.facts,.legend,.dock,.transport,.credits {display:flex;align-items:center}
 .identity{gap:23px}
 .identity b,.dock>b{width:1px;background:#385a7740;height:20px}
-.wordmark{font:800 italic 26px/1 Manrope,sans-serif;letter-spacing:-1.7px;gap:10px;transform:skew(-5deg)}
-.wordmark img{width:44px;height:38px;margin-top:-2px}
-.me{color:#1469e7;font-size:.87em;letter-spacing:-1.45px}
+.wordmark{font:800 27px/1 Manrope,sans-serif}
 .library {font-size:14px;letter-spacing:.03em;gap:8px;font-weight:620}
 .utilities {gap:var(--ctrl-gap)}
 .icon-button, .weather,.library,.wordmark {height:var(--tool)}
@@ -77,7 +75,6 @@ body[data-view=show] #hint{bottom:auto;top:max(var(--top),6svh);white-space:nowr
 [data-time=night] :is(.identity,.location,.intro h1,.english,.legend button,.caption,.facts,.facts strong){color:#f5faff}
 [data-time=night] .identity b{background:#fff5}
 [data-time=night] .location svg,[data-time=night] .me {color:#a3d9ff}
-[data-time=night] .wordmark img{filter:brightness(1.8)}
 [data-time=night] .legend .mark{box-shadow:0 0 0 1px #fff8}
 body:not([data-view=home]) .intro,body[data-panel=true] .intro {opacity:0;visibility:hidden;pointer-events:none}
 body:not([data-view=home]) .legend,body[data-panel=true] .legend {visibility:hidden}
@@ -130,7 +127,6 @@ body[data-exploring=true] .open-index{margin-top:0}
   .identity{gap:0}
   .library{width:24px;min-height:36px}
   .wordmark{font-size:21px;gap:6px;letter-spacing:-1.4px}
-  .wordmark img{width:32px;height:32px}
   .identity b,.library span,.weather span,.weather svg:last-child{display:none}
   .weather {width:var(--tool);padding:0}
   .intro{top:clamp(79px,11.7svh,136px)}
@@ -164,7 +160,6 @@ body[data-exploring=true] .open-index{margin-top:0}
 @media (max-width:365px){
   :root{--space:14px;--ctrl-gap:4px;--tool:36px}
   .wordmark{font-size:18px}
-  .wordmark img{width:25px}
   .library{width:20px}
   .mode{width:15%;height:44px}
 }
@@ -185,7 +180,6 @@ body[data-exploring=true] .open-index{margin-top:0}
   :root{--space:max(16px,env(safe-area-inset-left));--top:12px;--bottom:14px;--tool:35px}
   .identity{gap:12px}
   .wordmark{font-size:19px;gap:6px}
-  .wordmark img{width:31px}
   .library{font-size:12px}
   .intro{top:62px}
   .intro h1{font-size:24px;margin:4px 0}

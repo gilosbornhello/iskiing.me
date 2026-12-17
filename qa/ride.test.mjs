@@ -596,12 +596,13 @@ test('both articulated outfits have indexed, weighted geometry and finite joint 
   const {buildSuit}=await import('../src/ride/kit.ts')
   const {poseSuit}=await import('../src/ride/rig.ts')
   const {Joint}=await import('../src/ride/pattern.ts')
-  for(const board of [false,true]){
-    const {geometry:g,eye}=buildSuit(board)
+  for(const [board,hair] of [[false,false],[true,false],[true,true],[false,true]]){
+    const {geometry:g,eye}=buildSuit(board,hair)
     const a=g.attributes
     assert(a.position.count>8000 && g.index.count<62000)
     assert(eye>4000 && eye<g.index.count)
     assert.equal(a.position.count,a.skinIndex.count)
+    assert.equal(a.skinIndex.array.includes(Joint.Ponytail),hair)
     for(let i=0;i<a.position.count;i++){
       assert(a.skinIndex.getX(i)<Joint.count)
       assert.equal(a.skinWeight.getX(i),1)

@@ -9,7 +9,7 @@ body[data-app=collection]{--heat:#ff8752;--teal:#84e2e5;--line:#24374d;--weak:#b
 .c-hub svg{display:block;flex-shrink:0}
 .c-hub :where(.is-mark,nav,.c-pills,.c-tour,.c-guide,.c-actions,.c-play,.c-more,.c-top,.c-kicker,.c-filters label,.c-result-title,.c-summary,.c-special,a:not(.c-frame),button){display:flex;align-items:center;gap:8px}
 .c-top{height:84px;justify-content:space-between}
-.c-top .is-mark{font-weight:800;letter-spacing:-1.4px;font-size:25px;line-height:1}
+.c-top .is-mark{font-size:28px}
 .c-top nav{gap:32px}
 .c-top nav a{position:relative;min-height:44px;color:var(--weak);font-weight:650}
 .c-top [aria-current=page]{color:white}
@@ -95,8 +95,7 @@ body[data-app=collection]{--heat:#ff8752;--teal:#84e2e5;--line:#24374d;--weak:#b
 @media(max-width:560px){
  .c-hub{width:93.5%}
  .c-top{height:68px}
- .c-top .is-mark{font-size:21px;gap:5px}
- .c-top svg{width:34px}
+ .c-top .is-mark{font-size:24px}
  .c-top nav{gap:17px;font-size:14px}
  .c-cover{min-height:0;border-radius:19px;padding:24px 20px}
  .c-cover:after{background:linear-gradient(90deg,#051c37de,#0a264681 62%,#0b1b341f)}
@@ -132,7 +131,7 @@ body[data-app=collection]{--heat:#ff8752;--teal:#84e2e5;--line:#24374d;--weak:#b
  .c-hub footer{font-size:11px;padding:17px 5px}
 }
 @media(max-width:362px){
- .c-top .is-mark{font-size:18px}
+ .c-top .is-mark{font-size:21px}
  .c-top nav{font-size:13px;gap:12px}
  .c-frame{padding:9px}
  .c-hub .c-pills button{font-size:12px;min-width:max-content;min-height:39px}

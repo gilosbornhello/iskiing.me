@@ -1,3 +1,4 @@
+import { pageTitle, wordmark } from '../brand'
 import '../styles/sheet.css'
 import { asset } from '../data/assets'
 import { keyOf, levels, itemLevel, liftType, isLift, resort, quality, type Level } from '../data/resorts'
@@ -64,13 +65,13 @@ export async function openTrailMap(reduced=false){
   const {traces}=data
   const query=new URLSearchParams(location.search)
   const root=document.getElementById('exhibit')!
-  document.title=resort.name+' · 雪道全图 | iSkiing.me'
+  document.title=pageTitle(resort.name+' · 雪道全图')
   document.body.dataset.view='plan'
   root.setAttribute('aria-label',resort.name+'雪道全图')
   root.innerHTML=`<article class="sheet">
     <header class="sheet-head">
-      <a class="sheet-brand" href="${link()}" aria-label="iSkiing.me 三维雪场">
-        <img src="${asset('/mountain.svg')}" width="35" height="33" alt=""><span>iSkiing<span>.me</span></span>
+      <a class="sheet-brand" href="${link()}" aria-label="iskiing.me 三维雪场">
+        <img src="${asset('/mountain.svg')}" width="35" height="33" alt="">${wordmark()}
       </a>
       <h1>${resort.name}<span>雪道全图</span></h1>
       <div class="sheet-tools">

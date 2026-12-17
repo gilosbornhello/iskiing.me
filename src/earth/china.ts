@@ -1,3 +1,4 @@
+import { pageTitle } from '../brand'
 import './china.css'
 import { china } from '../data/china'
 import { exhibits, snapshot } from '../data/exhibits.generated'
@@ -40,7 +41,7 @@ function renderGallery(root:HTMLElement){
   const initial=groups.includes(select)?select:groups[0]
   root.innerHTML=`<section class="c-cover">
     <img alt="" src="${photo('chongli')}" fetchpriority="high" width="720" height="450">
-    <div><div class="c-kicker"><i></i> CHINA &nbsp; / &nbsp; 01</div>
+    <div><div class="c-kicker"><i></i> 爱滑雪么 &nbsp; / &nbsp; CHINA</div>
       <h1>中国微缩雪场</h1><p>${single.length} 座雪场　${total('runs')} 段雪道　${total('lifts')} 条上山线</p>
       <a class="c-tour" href="${url('show','chongli')}">${icon('play',15)} 万龙 × 云顶双场展播</a>
     </div>
@@ -70,7 +71,7 @@ function renderGallery(root:HTMLElement){
 export async function collection(running:boolean){
   const root=document.getElementById('exhibit')!,loader=document.getElementById('loader')!
   const title=running?'自运行雪场名单':'中国微缩雪场'
-  document.title=title+' · iSkiing'
+  document.title=pageTitle(title)
   document.body.dataset.app='collection'
   document.body.dataset.view=running?'running':'china'
   document.querySelector('meta[name=theme-color]')?.setAttribute('content','#071524')
@@ -79,7 +80,7 @@ export async function collection(running:boolean){
   hub.className='c-hub'
   for(const el of Array.from(root.children))if(el!==loader)el.remove()
   root.append(hub)
-  hub.innerHTML=`<header class="c-top"><a href="?view=earth" aria-label="iSkiing，返回环球雪境首页">${brand()}</a>
+  hub.innerHTML=`<header class="c-top"><a href="?view=earth" aria-label="iskiing.me，返回爱滑雪么首页">${brand()}</a>
     <nav aria-label="雪场图鉴"><a href="?view=china" ${running?'':'aria-current="page"'}>中国精选</a><a href="?view=running" ${running?'aria-current="page"':''}>全球名单</a></nav>
   </header><div class="c-body"></div>
   <footer>模拟运行，不代表现场开放状态。雪道按地图分段统计，合图不重复计数。<br>

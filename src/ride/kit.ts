@@ -3,9 +3,9 @@ import {
 } from 'three'
 import { Joint, Pattern } from './pattern'
 import { deck, boots } from './boards'
-import { trousers, jacket, helmet, sleeves } from './outerwear'
+import { trousers, jacket, helmet, sleeves, ponytail } from './outerwear'
 
-export function buildSuit(board:boolean) {
+export function buildSuit(board:boolean,withPonytail=false) {
   const p=new Pattern()
   deck(p,board)
   sleeves(p,board)
@@ -14,6 +14,7 @@ export function buildSuit(board:boolean) {
   trousers(p)
   jacket(p)
   helmet(p)
+  if(withPonytail)ponytail(p)
   return {geometry:p.build(),eye}
 }
 
@@ -47,7 +48,10 @@ export class Athlete {
   readonly mesh:SkinnedMesh
   readonly pose=this.bones.map(b=>b.matrix)
 
-  constructor(material:Material,board=false) {
+  private readonly withPonytail:boolean
+
+  constructor(material:Material,board=false,withPonytail=false) {
+    this.withPonytail=withPonytail
     const mesh=this.mesh=new SkinnedMesh(this.shape(board).geometry,material)
     mesh.name='Local athlete'
     mesh.frustumCulled=false
@@ -59,7 +63,7 @@ export class Athlete {
     mesh.bind(new Skeleton(this.bones),new Matrix4())
   }
   private shape(board:boolean) {
-    return this.shapes[Number(board)]??=buildSuit(board)
+    return this.shapes[Number(board)]??=buildSuit(board,this.withPonytail)
   }
   equip(board:boolean,eye=false) {
     const {geometry,eye:cut}=this.shape(board)
@@ -71,11 +75,11 @@ export class Athlete {
 
 export class Suit extends Athlete {
   private readonly dye=new Color()
-  constructor(night:{value:number}) {
+  constructor(night:{value:number},withPonytail=false) {
     const cloth=new MeshPhongMaterial({
       vertexColors:true,side:DoubleSide,shininess:28,specular:0x172739,
     })
-    super(cloth)
+    super(cloth,false,withPonytail)
     cloth.onBeforeCompile=program=>{
       program.uniforms.skiNight=night
       program.uniforms.skiDye={value:this.dye}

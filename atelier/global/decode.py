@@ -1,4 +1,4 @@
-"""Convert an extracted iSkiing open-slopes archive to WGS84 GeoJSON.
+"""Convert an extracted iskiing.me open-slopes archive to WGS84 GeoJSON.
 
 Usage: python3 decode.py --site chongli > chongli.geojson
        python3 decode.py --all > all.geojson

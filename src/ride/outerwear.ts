@@ -43,8 +43,39 @@ export function helmet(p:Pattern) {
   p.oval([0,.159,.187],[.018,.036,.007],white,10,6,.52)
 }
 
-/** Body panels, fold lines, jacket waist cinch, collar, zip pulls,
- * cuff guards and reflective piping. Keep the arm openings round. */
+/** The promotional rider's hair is attached below the rear goggle strap.
+ * Taper the two swept locks to fine points in the same skinned mesh. */
+export function ponytail(p:Pattern){
+  p.joint=Joint.Ponytail
+  p.oval([0,0,.025],[.032,.035,.04],0x351d19,10,7)
+  p.oval([0,.002,.046],[.034,.036,.013],-1,10,5)
+  for(let layer=0;layer<2;layer++){
+    p.surface(11,15,(u,v)=>{
+      const a=u*2*Math.PI, t=v*Math.PI
+      const w=(.028+.026*Math.sin(1.65*t+.12))*(1-v**2)+.001
+      const x=(layer?-.014:.014)+.016*Math.sin(2*t)+Math.sin(a)*w*.76
+      const y=(layer?-.013:.009)+.038*Math.sin(2.35*t)-.098*v+.02*v*layer+Math.cos(a)*w
+      return [x,y,.042+v*(layer?.322:.385)]
+    },(_u,_v,i)=>[0x271617,0x41211d,0x522f20,0x331a18,0x632f19,0x42221b,0x271617][i%7],true)
+  }
+  p.seam([[.014,.009,.05],[.045,.055,.14],[.029,.022,.23],[.018,-.059,.31],[.011,-.043,.411]],.003,0x814526,5)
+}
+
+// Sew the small italic initial onto the curved front and back panels.
+function patch(p:Pattern,front:boolean){
+  const point=(x:number,y:number):XYZ=>{
+    const u=x*(front?-.00097:.00182),v=y*(front?.00092:.00169)
+    return front?[.096+u,1.186-v,-.231+.30*u+.22*v+2*u*u]:
+      [u,1.017-v,.13+.36*v-1.58*u*u]
+  }
+  const a=point(-5,23),b=point(11,23),c=point(0,56),d=point(-16,56)
+  p.triangle(a,c,b,white)
+  p.triangle(a,d,c,white)
+  const r=front?.008:.015
+  p.oval(point(7,10),[r,r,r*.54],midnight,10,5)
+}
+
+/** Body panels, fold lines, collar and cuff guards. */
 export function jacket(p:Pattern) {
   p.joint=Joint.Torso
   const rows:Ring[]=[
@@ -77,14 +108,11 @@ export function jacket(p:Pattern) {
   }
   p.seam([[-.137,1.137,-.21],[-.059,1.134,-.228]],.006,midnight)
   p.seam([[-.069,1.133,-.235],[-.061,1.1,-.233]],.004,pearl)
-  p.triangle([.063,1.13,-.226],[.089,1.175,-.228],[.117,1.13,-.216],white)
-  p.triangle([.098,1.13,-.222],[.119,1.158,-.213],[.139,1.13,-.202],pearl)
-  // Contrast back yoke and the iSkiing mountain mark.
+  patch(p,true)
+  // Contrast back yoke.
   p.seam([[-.165,1.058,.064],[-.115,1.045,.103],[0,1.03,.127],[.115,1.045,.103],
     [.165,1.058,.064]],.008,-.55)
-  p.triangle([-.072,.919,.165],[-.018,1.011,.131],[.043,.919,.165],white)
-  p.triangle([-.037,.919,.166],[-.016,.954,.154],[.007,.919,.166],boot)
-  p.triangle([.016,.919,.168],[.047,.975,.146],[.081,.919,.16],pearl)
+  patch(p,false)
   // Collapsed hood behind the collar, then the raised inner gaiter.
   p.oval([0,1.168,.062],[.176,.105,.081],-.79,20,9,.77)
   p.oval([0,1.219,.031],[.156,.076,.094],-.92,20,8,.79)

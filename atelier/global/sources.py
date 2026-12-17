@@ -19,7 +19,7 @@ HOST = "https://tiles.openskimap.org/"
 ODBL = "https://opendatacommons.org/licenses/odbl/1-0/"
 CREDIT = ("Data from OpenSkiData / OpenSkiMap.org, © OpenStreetMap contributors "
           "(ODbL), Skimap.org, Who's On First, © Mapterhorn")
-HEADERS = {"User-Agent": "iSkiing.me/1.0 (https://iskiing.me)"}
+HEADERS = {"User-Agent": "iskiing.me/1.0 (https://iskiing.me)"}
 NAMES = {"ski_areas": "skiAreas", "runs": "runs", "lifts": "lifts", "spots": "spots"}
 
 

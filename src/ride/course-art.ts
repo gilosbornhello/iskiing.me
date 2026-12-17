@@ -44,9 +44,9 @@ function flags(length=500) {
   g.fillStyle='#ff672d'
   g.fillRect(0,512,1024,13)
   g.fillStyle='#fff'
-  g.font='800 113px Manrope, sans-serif'
+  g.font='800 94px Manrope, sans-serif'
   g.textAlign='center'
-  g.fillText('iSkiing   /   '+length+' m',512,666)
+  g.fillText('iskiing.me   /   '+length+' m',512,666,952)
   for (let j=0;j<32;j++) g.fillRect(32*j,704+32*(j%2),32,32)
   const tex=new CanvasTexture(canvas)
   tex.colorSpace=SRGBColorSpace

@@ -8,7 +8,7 @@
 .sheet-head h1{font-size:22px;letter-spacing:-.03em;line-height:1.3;display:flex;align-items:center;gap:18px;flex:1}
 .sheet-head h1 span{font-size:15px;color:#456078;letter-spacing:.09em;font-weight:560;border-left:1px solid #a6bcca;padding-left:18px}
 .sheet-brand{gap:7px;align-items:center;font-weight:800;font-size:19px;letter-spacing:-1px}
-.sheet-brand span span{color:var(--blue)}
+.sheet-brand img{display:none}
 .print-stamp{display:none}
 .sheet-tools{gap:18px}
 .sheet-tools>*{font-weight:620;gap:6px;font-size:14px}
@@ -72,7 +72,7 @@
   .sheet{height:auto;--gap:16px}
   .sheet-head{padding-top:max(12px,env(safe-area-inset-top));min-height:62px;gap:12px}
   .sheet-brand>span{display:none}
-  .sheet-brand img{width:29px;height:27px}
+  .sheet-brand img{display:block;width:29px;height:27px}
   .sheet-head h1{font-size:18px;gap:8px}
   .sheet-head h1 span{font-size:13px;letter-spacing:.02em;padding-left:8px}
   .sheet-tools{gap:8px}

@@ -1,3 +1,4 @@
+import { emblem } from '../brand'
 import { isLift, itemLevel, levels } from '../data/resorts'
 import { clamp } from '../scene/field'
 import type { Cue } from './dynamics'
@@ -12,7 +13,7 @@ const keys=(chars:string,label:string)=>'<span>'+chars.split(' ').map(c=>'<kbd>'
 
 function scaffold() {
   return `
-    <h1 class="sr">iSkiing 滑雪模拟</h1>
+    <h1 class="sr">爱滑雪么 · 滑雪模拟</h1>
     <div class="rd-play">
       <div class="rd-title rd-glass">
         ${button('back','返回雪场','return')}
@@ -64,7 +65,7 @@ function scaffold() {
       <div class="rd-joy">
         <button type="button" data-hold="stick" aria-label="滑动摇杆转向，上推加速，下拉刹车">
           <span class="rd-cross">${art('fast')}${art('right')}${art('slow')}${art('left')}</span>
-          <span class="rd-knob">${art('mountain',24)}</span>
+          <span class="rd-knob"><svg viewBox="0 0 64 58" aria-hidden="true">${emblem()}</svg></span>
         </button>
       </div>
       <div class="rd-thumbs">

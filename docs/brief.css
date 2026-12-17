@@ -15,9 +15,8 @@ body { margin:0; color:var(--ink); background:#d1dae2; font:16px/1.55 "Helvetica
 .page.ice { background:var(--paper) }
 header,footer,.spread,.brand,.between,.legend { display:flex; align-items:center; justify-content:space-between }
 header { height:29px }
-.brand { gap:8px; font-size:22px; font-weight:800; letter-spacing:-1px; font-style:italic }
-.brand img { width:31px; height:25px }
-.brand em { color:var(--blue); font-style:inherit }
+.brand { font-size:24px; font-weight:800; letter-spacing:-1px; transform:skewX(-10deg) }
+.brand em { color:#ff692a; font-style:inherit }
 header aside,.overline { font-size:13.5px; letter-spacing:2px; font-weight:600; color:#42647d }
 header aside span { margin-left:20px; color:var(--blue) }
 header aside b { color:var(--ink); margin-left:12px }
@@ -50,7 +49,6 @@ figcaption { margin-top:9px }
 .cover .model { position:absolute; z-index:-2; width:1184px; height:auto; top:45px; left:-32px }
 .cover::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(to bottom,#d8eaf8 0%,#d8eaf830 18%,transparent 32%,transparent 76%,#d9eaf7 94%) }
 .cover .brand { font-size:27px }
-.cover .brand img { height:30px; width:37px }
 .cover h1 { font-size:59px; margin-top:35px; line-height:1.26 }
 .place { color:#234a65; font-size:18px; letter-spacing:3px; font-weight:550; margin-top:10px }
 .cover-tail { position:absolute; bottom:42px; left:58px; right:58px; display:flex; align-items:end; justify-content:space-between }

@@ -86,6 +86,7 @@ export function shareUrl(display:Display,choice?:{key:string;at:number}) {
   q.set('time',display.day)
   q.set('snow',display.snow?'1':'0')
   q.set('suit',s.options.suit)
+  if(u.searchParams.get('look')==='ponytail')q.set('look','ponytail')
   if (s.options.skill && !choice) q.set('skill',s.options.skill)
   if (s.options.cruise && !choice) q.set('auto','1')
   if (display.trick!=='auto') q.set('trick',display.trick)

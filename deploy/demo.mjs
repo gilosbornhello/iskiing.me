@@ -33,7 +33,7 @@ const content=`<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>云顶滑雪公园 · 本地演示 | iSkiing.me</title>
+<title>云顶滑雪公园 · 本地演示 | 爱滑雪么 · iskiing.me</title>
 <link rel="icon" href="${mark}">
 <style>@font-face{font-family:Manrope;src:url('${sans}') format('woff2');font-weight:200 800;font-display:swap}
 ${css}</style>
@@ -42,7 +42,7 @@ ${css}</style>
 <main>
 <div class="hero">
 <header class="frame">
-  <div class="logo"><img width="37" height="32" src="${mark}" alt="">iSkiing<span>.me</span></div>
+  <div class="logo">iskiing<span>.</span>me</div>
   <span class="collection">微缩雪场图鉴 <i>/</i> 01</span>
 </header>
 <section class="frame feature" aria-labelledby="name">

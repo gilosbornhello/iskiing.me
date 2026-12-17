@@ -15,6 +15,14 @@
     badge.hidden=false
     if(badge.lastElementChild.textContent!==label)badge.lastElementChild.textContent=label
   }
+  const demo=document.currentScript.dataset.demo
+  if(demo){
+    // Normalize the printed link to the ordinary player URL without a reload.
+    // All in-game relative links and the refresh button then work as usual.
+    const destination='/?'+demo
+    try{ history.replaceState(history.state,'',destination) }
+    catch{ location.replace(destination);return }
+  }
   const query=new URLSearchParams(location.search)
   const raw=query.get('resort')
   const level=raw==='langshan'?'w1101207107':raw==='jikepulin'?'hemu':raw

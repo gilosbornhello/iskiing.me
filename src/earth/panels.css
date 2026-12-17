@@ -44,7 +44,7 @@ body[data-app=earth][data-panel]{overflow:hidden}
 .p-summary{display:grid;gap:11px;min-width:0}
 .p-pass,.p-journal,.p-race{overflow:hidden;background:linear-gradient(118deg,#082441,#175581);border-radius:19px;color:#fff;padding:clamp(16px,3vw,25px)}
 .p-pass:before,.p-journal:before{content:"";position:absolute;top:0;right:0;height:100%;width:65%;opacity:.19;background-image:url(./media/day.webp);background-size:cover;background-position:75% center;mix-blend-mode:screen;mask-image:linear-gradient(to right,transparent,#000);-webkit-mask-image:linear-gradient(to right,transparent,#000);pointer-events:none}
-.p-series{display:flex;align-items:center;gap:17px;color:#c4e5ff;font-weight:720;font-size:12px;letter-spacing:.18em}
+.p-series{display:flex;align-items:center;gap:17px;color:#c4e5ff;font-weight:720;font-size:12px;letter-spacing:.06em}
 .p-series svg{margin-left:auto}
 .p-pass p{font-size:14px;color:#d7ecff}
 .p-pass .p-distance{color:white;font-weight:800;font-size:41px;line-height:1.35;margin:12px 0 6px;font-variant-numeric:tabular-nums}

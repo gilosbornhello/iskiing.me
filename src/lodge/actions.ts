@@ -1,3 +1,4 @@
+import { pageTitle } from '../brand'
 import type { TimeOfDay } from '../scene/world'
 import { gateSheet, information, weather } from './chrome'
 import type { Difficulty, Line, Tab } from './domain'
@@ -29,7 +30,7 @@ export class Actions {
     const {links,dir,selection,plan,popups} = this.panel
     if (action === 'share') {
       const name = plan.active ? '联滑路线' : selection.line?.label ?? selection.place?.title ?? '雪场地图'
-      void popups.share(dir.name+' · '+name+' | iSkiing',links.href('mountain',this.panel.location()))
+      void popups.share(pageTitle(dir.name+' · '+name),links.href('mountain',this.panel.location()))
       return true
     }
     if (action === 'navigate') {

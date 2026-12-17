@@ -40,7 +40,7 @@ def check_inventory(folder, ids):
 
 
 def notice(date):
-    return f"""iSkiing.me · 全球滑雪线路数据库 · {date}
+    return f"""爱滑雪么 · iskiing.me · 全球滑雪线路数据库 · {date}
 
 {CREDIT}
 {ODBL}

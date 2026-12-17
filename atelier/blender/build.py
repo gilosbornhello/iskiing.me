@@ -81,7 +81,7 @@ def templates(col):
 def export(scene):
     bpy.context.view_layer.update()
     result=bpy.ops.export_scene.gltf(filepath=str(CACHE/'raw.glb'),export_format='GLB',
-        export_copyright='iSkiing.me | Map © OpenStreetMap contributors | Copernicus WorldDEM-30',
+        export_copyright='iskiing.me | Map © OpenStreetMap contributors | Copernicus WorldDEM-30',
         export_image_format='WEBP',export_image_quality=91,export_vertex_color='MATERIAL',
         export_animations=False,export_lights=False,export_cameras=False,export_yup=True,
         export_extras=True,export_texcoords=True,export_normals=True)

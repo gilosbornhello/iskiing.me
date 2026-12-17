@@ -46,7 +46,7 @@ export async function renderList(root:HTMLElement, cruise:(id:string)=>string){
   }
   const countryList=[...countries].sort((a,b)=>+(b[0]==='CN')-+(a[0]==='CN')||b[1].count-a[1].count)
   root.innerHTML=`<section class="c-counts">
-    <div class="c-kicker"><i></i> SKI ATLAS &nbsp; / &nbsp; ${snapshot}</div>
+    <div class="c-kicker"><i></i> 爱滑雪么 &nbsp; / &nbsp; ${snapshot}</div>
     <h1>自运行雪场名单</h1>
     <p>全球 ${fmt(areas.length)} 个场区可同时模拟滑手下山、上山设施运行。点场名看三维地图，选「巡航」自动滑行。</p>
     <details><summary>统计范围与判断标准</summary>

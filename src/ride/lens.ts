@@ -30,6 +30,7 @@ export class RideLens {
   private yaw=0
   private grade=0
   private orbit=0
+  private leadIn=0
   private cut=true
   private carry=false
   private current?:Guest
@@ -50,7 +51,15 @@ export class RideLens {
   get eye() { return this.mode==='eye' }
   get number() { return this.index }
   get reduced() { return this.rig.reduced }
+  /** The shared demo opens by the leading edge for two carved turns.
+   * Release it on the first steering, camera, replay or route change. */
+  startCarve() {
+    if(this.mode==='chase' && !this.reduced)this.leadIn=7
+  }
+  endCarve() { this.leadIn=0 }
+  get introducing(){return this.leadIn>0}
   set(n:number) {
+    this.endCarve()
     this.index=((n%cameras.length)+cameras.length)%cameras.length
     this.cut=true
     this.zoom=1
@@ -67,10 +76,12 @@ export class RideLens {
     this.cut=true
   }
   rotate(angle:number) {
+    this.endCarve()
     if (this.eye) this.rig.orbit(-angle,0)
     else this.offset+=angle
   }
   scale(k:number) {
+    this.endCarve()
     if (this.eye) this.rig.zoom(k)
     else this.zoom=clamp(this.zoom*k,.68,2.45)
   }
@@ -81,6 +92,7 @@ export class RideLens {
     this.cut=true
   }
   reset(continuous=false) {
+    this.endCarve()
     this.current=undefined
     this.carry=continuous
     this.cut=!continuous
@@ -167,6 +179,16 @@ export class RideLens {
         centre=this.height<570?.522:.573
       }
     }
+    if(this.leadIn>0 && !lift){
+      this.leadIn=Math.max(0,this.leadIn-dt)
+      const u=ease(this.leadIn/4.25)
+      const front=ease((this.leadIn-3.68)/2.9)
+      angle=u*(2.1+1.95*front)
+      distance=mix(distance,portrait?clamp(2.32/aspect,4.55,6.8):3.93,u)
+      rise=mix(rise,.065+.7*front,u)
+      fov=mix(fov,46,u)
+      centre=mix(centre,portrait?.531:.516,u)
+    }
     fov+=portrait?6+tall*6:0
     angle+=this.offset
     distance*=this.zoom
@@ -181,6 +203,11 @@ export class RideLens {
     const point=cam.position
     point.copy(aim).addScaledVector(forward,-behind*(1+pull)).addScaledVector(right,side)
     point.y+=rise*this.zoom+behind*this.grade+settle-.19*air+(this.frame?.rise??0)
+    if(this.leadIn>0 && !lift){
+      // Follow the torso as the board banks, especially in a narrow viewport.
+      old.crossVectors(g.direction,g.normal).normalize()
+      aim.addScaledVector(old,-.41*Math.sin(g.roll)*ease(this.leadIn/4.5))
+    }
     const field=this.world.field
     point.y=Math.max(field.at(point.x,point.z)+(this.mode==='edge'?.27:lift?.8:1.08),point.y)
     // Watch for convex terrain and halfpipe walls between the lens and rider.

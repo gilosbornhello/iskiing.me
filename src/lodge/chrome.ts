@@ -32,7 +32,7 @@ export function mast(dir: Directory, liked: boolean, music: boolean) {
     <div class="lod-identity">
       <h1><button ${data('about')} title="${esc(dir.name)} · 雪场档案" aria-label="${esc(dir.name)}，查看雪场档案">
         <span>${esc(dir.name)}</span>${glyph('info',14)}</button></h1>
-      <p>${dir.indoor ? '室内模拟 · ' : ''}${esc(dir.region || 'iSkiing')}</p>
+      <p>${dir.indoor ? '室内模拟 · ' : ''}${esc(dir.region || '爱滑雪么')}</p>
     </div>
     ${tool('favorite',liked ? '取消收藏雪场' : '收藏雪场','heart',{on:liked})}
     ${tool('share','分享雪场','share')}

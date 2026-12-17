@@ -33,9 +33,9 @@ export class Avatar {
   private readonly suit:Suit
   private readonly projection:RiderShadow
   private readonly contact=shadow()
-  constructor(world:Mountain) {
+  constructor(world:Mountain,withPonytail=false) {
     this.world=world
-    this.suit=new Suit(world.night)
+    this.suit=new Suit(world.night,withPonytail)
     this.projection=new RiderShadow(world)
     this.group.name='Local rider'
     this.contact.matrixAutoUpdate=false

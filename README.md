@@ -1,13 +1,14 @@
-# iSkiing.me　·　环球雪境
+# 爱滑雪么 · iskiing.me
 
 [从地球出发](https://www.iskiing.me/)　·　[中国雪场](https://www.iskiing.me/?view=china)　·　[自运行名单](https://www.iskiing.me/?view=running)　·　[全球雪场地图](https://www.iskiing.me/?view=map)　·　[崇礼双场联滑](https://www.iskiing.me/?view=mountain&resort=chongli&planner=1)　·　[我的雪季](https://www.iskiing.me/?view=passport)
 
-![环球雪境](public/globe.jpg)
+![爱滑雪么](public/globe.jpg)
 
 在地球上挑一座雪场，沿山脊往下滑。到了路口可以拐进林道，也能换乘缆车，再从另一座山顶出发。手机和电脑都能玩，点开微信里的网页链接就能进入，无需注册或安装。
 
 | 从这里出发 | 试一试 |
 | --- | --- |
+| [跟她滑一趟](https://www.iskiing.me/carve/) | 从崇礼云顶「8C 向日葵」开始单板刻滑示范，滑动雪面就能接手。可把这个短链接发给微信好友。 |
 | [中国首批 13 座雪场](docs/中国首批雪场.md) | 选择独立沙盘或平面图，点封面看 18 个镜头自动循环 |
 | [北大湖环游](https://www.iskiing.me/?view=loop&resort=beidahu&paused=0) | 到站自动换乘，下滑时可切换单板、双板和第一视角 |
 | [中国自运行名单](https://www.iskiing.me/?view=running&country=CN) | 查看 174 个场区，筛选空中索道、推荐连滑或专属展播 |
@@ -22,7 +23,7 @@
 
 **微信扫码打开**
 
-| 环球雪境 | 中国雪场 |
+| 爱滑雪么 | 中国雪场 |
 | --- | --- |
 | <img src="docs/微信入口.png" width="160" alt="打开 www.iskiing.me 的二维码"> | <img src="docs/中国雪场微信入口.png" width="160" alt="打开中国雪场的二维码"> |
 
@@ -52,7 +53,7 @@
 
 ## 先看成品
 
-若拿到的是 `iSkiing-环球雪境完整交付.zip`，解压后从最外层的「开始演示.html」进入，或阅读「交付说明.txt」。完整工程在「网站与模型」中，两个可部署站点包在「部署包」中。以下路径以独立源码目录和重新打包的输出为准。
+若拿到的是 `爱滑雪么-iskiing.me完整交付.zip`，解压后从最外层的「开始演示.html」进入，或阅读「交付说明.txt」。完整工程在「网站与模型」中，两个可部署站点包在「部署包」中。以下路径以独立源码目录和重新打包的输出为准。
 
 - **本地演示**。双击 `release/开始演示.html`，可选自由游览、18 段展播、上下山环游、跟滑、竞技路线或夜场连播，也能看短片、打开图册和核对表。换电脑时复制 `release/云顶本地演示.zip`，解压后保留整个文件夹，打开其中的 `开始演示.html`。
 - **网页沙盘**。在交付目录中双击 `release/云顶滑雪公园.html`。使用开启了硬件加速并支持 WebGL 2 的浏览器，断网也能打开。手机和内嵌浏览器如限制本地文件，使用 HTTP 或 HTTPS 版。
@@ -139,6 +140,7 @@ npm run package -- --site-only
 npm run test:browser
 npm run test:presets
 npm run test:wechat
+npm run test:brand
 npm run test:gallery
 npm run test:idle
 npm run test:render
@@ -187,6 +189,6 @@ COMPLETE=1 npm run test:demo
 
 `test:demo` 会单独解压本地演示包，断网打开各个入口并验证相对路径。`TWO_FILMS=1` 还会要求两段影片都能打开。未生成影片时可省略这个环境变量。完整打包后，`test:release` 会核对四个归档的内容、校验清单、本地文档链接和当前工作目录中文件的一致性。只验收无影片的源码重建结果时省略 `--films`。
 
-完整生成三份成片并重新打包后，`npm run handoff` 写入 `output/iSkiing-环球雪境完整交付.zip` 和外部 SHA-256 文件。整包将可编辑工程、本地演示、高清影片和两份站点包分开存放。设置 `COMPLETE=1` 的演示测试会从这个归档解压复查。
+完整生成三份成片并重新打包后，`npm run handoff` 写入 `output/爱滑雪么-iskiing.me完整交付.zip` 和外部 SHA-256 文件。整包将可编辑工程、本地演示、高清影片和两份站点包分开存放。设置 `COMPLETE=1` 的演示测试会从这个归档解压复查。
 
 [如何添加下一座雪场](docs/扩展雪场.md)说明了雪场目录、模型约定和上架条件。当前图鉴只有完成建模的云顶。

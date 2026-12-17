@@ -17,7 +17,7 @@ const cop=label=>link('https://dataspace.copernicus.eu/explore-data/data-collect
 const events=label=>link('https://www.olympic.sk/sites/default/files/field_media_file/2021-12/Freestyle%20Skiing%26Snowboard-Team%20Leaders%27%20Guide.pdf#page=81',label)
 const olympic=(n,label)=>link('https://www.olympedia.org/results/'+n,label)
 const img=(key,alt,kind='shot')=>`<img src="plates/${key}.jpg" class="${kind}" alt="${alt}">`
-const brand='<div class="brand"><img src="../public/mountain.svg" alt=""><span>iSkiing<em>.me</em></span></div>'
+const brand='<div class="brand"><span>iskiing<em>.</em>me</span></div>'
 const pages=[]
 function add(kind,section,title,lead,content,source){
   const num=String(pages.length+1).padStart(2,'0')
@@ -29,7 +29,7 @@ function add(kind,section,title,lead,content,source){
   </section>`)
 }
 const intro=`<!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><title>云顶滑雪公园 · 微缩雪场图鉴与项目说明</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>云顶滑雪公园 · 微缩雪场图鉴与项目说明 | 爱滑雪么 · iskiing.me</title>
 <link href="brief.css" rel="stylesheet"></head><body>`
 pages.push(`<section class="page cover">
   <header>${brand}<aside>微缩雪场图鉴　/　001</aside></header>

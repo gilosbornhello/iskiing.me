@@ -5,15 +5,19 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="format-detection" content="telephone=no,email=no,address=no">
     <meta name="theme-color" content="#e0eff9">
-    <title>iSkiing · 环球雪境 3D</title>
+    <title>爱滑雪么 · iskiing.me</title>
     <meta name="description" content="从崇礼到阿尔卑斯，探索全球雪场，选一条雪道亲手滑行。支持单板、双板、全山连滑和旗门冲刺，打开就能玩。">
     <link rel="icon" href="/mountain.svg" type="image/svg+xml">
-    <meta property="og:title" content="iSkiing · 环球雪境 3D">
+    <meta name="application-name" content="爱滑雪么">
+    <meta name="apple-mobile-web-app-title" content="爱滑雪么">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <meta property="og:site_name" content="爱滑雪么">
+    <meta property="og:title" content="爱滑雪么 · iskiing.me">
     <meta property="og:description" content="转动地球，选一座雪场，用单板或双板从山顶出发。">
-    <meta property="og:image" content="https://www.iskiing.me/globe.jpg">
+    <meta property="og:image" content="https://www.iskiing.me/globe.jpg?v=211">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="从地球飞到万龙和密苑云顶，探索环球雪境">
+    <meta property="og:image:alt" content="爱滑雪么 · 从地球飞往万龙和密苑云顶，探索全球雪场">
     <meta property="og:type" content="website">
     <style id="critical">
       html,body{margin:0;background:#e1effa}
@@ -22,6 +26,9 @@
       #loader *{box-sizing:border-box}
       .load-head,.load-body{width:min(82vw,390px);position:relative}
       .load-head,.load-line,.load-logo{display:flex;align-items:center;justify-content:space-between;gap:9px}
+      .is-mark{display:inline-flex;align-items:center;white-space:nowrap;line-height:1}
+      .is-mark b{display:inline-block;transform:skewX(-10deg);letter-spacing:-.06em;font-weight:800}
+      .is-mark .brand-dot{display:inline-block;width:.15em;height:.15em;margin:0 .035em;overflow:hidden;color:transparent;background:#ff7336;border-radius:50%}
       .load-logo{font-size:24px;letter-spacing:-1.4px;font-weight:800;line-height:1}
       .load-area{color:#426681;font-size:12px;letter-spacing:.12em}
       .load-peak{height:min(40vh,67vw,375px);width:min(125vw,780px);background:url(/preview.jpg) 50% 50%/contain no-repeat;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse closest-side,#000 76%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse closest-side,#000 76%,transparent 100%);pointer-events:none}
@@ -50,7 +57,6 @@
       #loader .light-map span{margin-left:4px}
       #loader .light-map[hidden]{display:none}
       #loader.world-loading{color:#f3f9ff;background:radial-gradient(ellipse at 50% 40%,#102c59 0,#071832 48%,#040c1c 87%)}
-      .world-loading .load-logo svg{fill:#fc8650}
       .world-loading .load-area,.world-loading .load-note,.world-loading .load-tip{color:#bccfe7}
       .world-loading .load-number,#loader.world-loading .light-map{color:#8ddde9}
       .world-loading .load-track{background:#284160}
@@ -67,15 +73,13 @@
     <link rel="canonical" href="https://www.iskiing.me/">
   </head>
   <body data-time="day">
-    <main id="exhibit" aria-label="iSkiing 三维雪场">
+    <main id="exhibit" aria-label="爱滑雪么 · 三维雪场">
       <canvas id="stage" tabindex="0" aria-label="旋转查看雪场。方向键旋转，加减键缩放，Home 键复位。"></canvas>
       <div id="markers"></div>
       <div id="interface"></div>
       <div id="loader" role="region" aria-label="正在进入雪场">
         <div class="load-head">
-          <span class="load-logo"><svg width="35" height="29" viewBox="0 0 64 52" fill="#0964e7" aria-hidden="true">
-            <path d="M2 46 25.6 5.2c1.35-2.3 4.7-2.3 6.05 0L37.54 15.4 19.85 46H2ZM25.4 46 43 15.6c1.35-2.3 4.7-2.3 6.05 0L64 41.5c1.16 2.01-.28 4.5-2.6 4.5H48.4l-5.16-9-5.24 9H25.4Z"/>
-          </svg>iSkiing</span>
+          <span class="load-logo"><!-- wordmark --></span>
           <span class="load-area">全球雪场</span>
         </div>
         <div class="load-peak" aria-hidden="true"></div>

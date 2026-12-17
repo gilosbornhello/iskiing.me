@@ -7,7 +7,7 @@ import {
  * elbow, knee and pole contacts are solved on the CPU. */
 export enum Joint {
   Deck, BootL, BootR, ShinL, ShinR, ThighL, ThighR, Belt, Torso, Head,
-  ArmL, ArmR, SleeveL, SleeveR, HandL, HandR, PoleL, PoleR, count,
+  ArmL, ArmR, SleeveL, SleeveR, HandL, HandR, PoleL, PoleR, Ponytail, count,
 }
 
 export type XYZ=[x:number,y:number,z:number]

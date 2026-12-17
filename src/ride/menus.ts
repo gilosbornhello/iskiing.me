@@ -259,7 +259,7 @@ export function menuHtml(display:Display) {
   }
   return `<div class="rd-panel">
     <div class="rd-panel-head">
-      <div><small>iSkiing · ${modes[s.mode]}</small><h2 id="rd-heading">${headings[menu]??''}</h2></div>
+      <div><small>iskiing.me · ${modes[s.mode]}</small><h2 id="rd-heading">${headings[menu]??''}</h2></div>
       ${button(resultPanel?'back':'close',resultPanel?'返回雪场':'关闭','close')}
     </div>
     <div class="rd-panel-body">${content}</div>

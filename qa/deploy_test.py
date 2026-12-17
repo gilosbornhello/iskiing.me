@@ -49,12 +49,18 @@ def get(port,path,context=None,headers=None,host=NAME):
 def validate_http(port,context=None):
     status,h,content=get(port,"/?view=ski&route=HP",context)
     assert status==200 and "云顶".encode() in content and h["x-content-type-options"]=="nosniff"
-    assert "环球雪境".encode() in content
+    assert "<title>爱滑雪么 · iskiing.me</title>".encode() in content
     script=re.search(rb'<script data-loader\b[^>]*>(.*?)</script>',content,re.DOTALL)[1]
     digest=base64.b64encode(hashlib.sha256(script).digest()).decode()
     assert "'sha256-"+digest+"'" in h["content-security-policy"]
     assert "wasm-unsafe-eval" in h["content-security-policy"]
     assert "no-cache" in h["cache-control"] or "max-age=0" in h["cache-control"]
+    status,h,b=get(port,"/carve/?from=timeline",context)
+    assert status==200 and b'data-demo=' in b and b'/carve/cover.jpg' in b
+    assert "<title>爱滑雪么 · 云顶单板刻滑 | iskiing.me</title>".encode() in b
+    assert script in b and "'sha256-"+digest+"'" in h["content-security-policy"]
+    status,h,b=get(port,"/carve/cover.jpg",context)
+    assert status==200 and h["content-type"]=="image/jpeg" and b.startswith(b"\xff\xd8")
     status,h,b=get(port,"/globe.jpg",context)
     assert status==200 and h["content-type"]=="image/jpeg" and b.startswith(b"\xff\xd8")
     for film in ("descent","miniature"):

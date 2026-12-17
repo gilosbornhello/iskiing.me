@@ -53,7 +53,7 @@ class Site(SimpleHTTPRequestHandler):
         if base not in candidate.parents and candidate != base:
             self.send_error(404)
             return None
-        if (url.path != "/" and candidate.is_dir()) or candidate.name.startswith("."):
+        if (url.path not in ("/", "/carve/") and candidate.is_dir()) or candidate.name.startswith("."):
             self.send_error(404)
             return None
         # Safari seeks via single byte-range requests, including its initial
@@ -96,7 +96,7 @@ class Site(SimpleHTTPRequestHandler):
 
 
 def main():
-    p = argparse.ArgumentParser(description="iSkiing · 仅本机可见的静态站点预览")
+    p = argparse.ArgumentParser(description="爱滑雪么 · 仅本机可见的静态站点预览")
     site=HERE/"payload"/"site"
     p.add_argument("--site", type=Path, default=(site if site.is_dir() else HERE.parent/"dist"))
     p.add_argument("--port", type=int, default=4173)
@@ -112,7 +112,7 @@ def main():
         HEADERS["Content-Security-Policy"]=csp.replace("'wasm-unsafe-eval';","'wasm-unsafe-eval' 'sha256-"+digest+"';")
     with PreviewServer(("127.0.0.1",args.port),partial(Site,directory=os.fspath(path))) as srv:
         url="http://127.0.0.1:%d/" % srv.server_address[1]
-        print("iSkiing.me  "+url+"  按 Ctrl+C 结束预览。",flush=True)
+        print("iskiing.me  "+url+"  按 Ctrl+C 结束预览。",flush=True)
         if args.open:
             webbrowser.open(url)
         try:

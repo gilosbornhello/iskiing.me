@@ -75,13 +75,26 @@ html=html.replace(/url\(["']?\/preview\.jpg["']?\)/g,'url("'+image+'")')
   .replace('</body>',()=>script+entry[0]+'\n  </body>')
 assert(html.includes('data:image/webp')&&html.includes(launch))
 write(root+'/index.html',html)
+// The short printed URL uses the normal entry and the same CSP hash. Supply
+// an initial route as data so there is no redirect or second boot document.
+const demo='view=play&resort=chongli&route=8C&look=ponytail&gear=board&skill=extreme&auto=1&camera=chase&intro=carve&at=.19&paused=0&time=day&suit=%23f46332'
+const tagline='在崇礼云顶，跟着单板滑手沿 8C 向日葵连续刻滑。转向就能接手。'
+const card=html.replace('data-loader data-rev=', 'data-loader data-demo="'+demo.replaceAll('&','&amp;')+'" data-rev=')
+  .replaceAll('爱滑雪么 · iskiing.me','爱滑雪么 · 云顶单板刻滑 | iskiing.me')
+  .replace(/(<meta (?:property="og:description"|name="description") content=")[^"]+/g, '$1'+tagline)
+  .replace('https://www.iskiing.me/globe.jpg?v=211','https://www.iskiing.me/carve/cover.jpg')
+  .replace(/(<meta property="og:image:alt" content=")[^"]+/, '$1爱滑雪么 · 云顶单板刻滑')
+  .replace('rel="canonical" href="https://www.iskiing.me/"','rel="canonical" href="https://www.iskiing.me/carve/"')
+assert(card.includes('data-demo=')&&card.includes('/carve/cover.jpg')&&card.includes(launch))
+assert(bytes(card)<15360,'Carve page budget exceeded')
+write(root+'/carve/index.html',card)
 rmSync(root+'/.vite',{recursive:true})
 console.log('gzip bytes (level 2) · HTML',bytes(html),'base',bytes(starter),'HD additions',bytes(detail))
 assert(bytes(html)<15360,'Critical HTML budget exceeded')
 assert(bytes(starter)<1700000,'First mountain budget exceeded')
 // gzip_static serves the same files without spending CPU on each request.
 // Never compress the already zipped, per-resort binary payloads a second time.
-const packed=['index.html','global/kits.glb','global/cabins.glb','resorts/yunding/atlas.json','resorts/yunding/model.glb',
+const packed=['index.html','carve/index.html','global/kits.glb','global/cabins.glb','resorts/yunding/atlas.json','resorts/yunding/model.glb',
   ...models.map(dir=>dir.slice(1)+'atlas.json'),
   ...readdirSync(root+'/lodge').filter(n=>n.endsWith('.json')).map(n=>'lodge/'+n),
   ...readdirSync(root+'/assets').filter(n=>/\.(?:js|css|bin)$/.test(n)).map(n=>'assets/'+n)]

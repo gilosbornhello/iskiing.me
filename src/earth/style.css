@@ -24,8 +24,7 @@ body[data-app=earth] #exhibit{width:100%;overflow:clip}
 .e-header,.e-logo,.e-nav,.e-tools,.e-search,.is-mark,.e-account,.e-choice,.e-ctas,.e-copy,.e-facts,.e-start,.e-sup,.o-controls,.o-hint,.e-subhead,.e-footer{display:flex;align-items:center}
 .e-header{height:calc(84px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);justify-content:space-between;gap:clamp(20px,4vw,72px);z-index:4}
 .e-logo{color:#fff;flex-shrink:0}
-.is-mark{gap:9px;white-space:nowrap;line-height:1}
-.is-mark b{font-weight:800;font-size:28px;letter-spacing:-1.8px}
+.is-mark b{font-size:30px}
 .e-nav{margin-right:auto;gap:clamp(16px,2.65vw,49px)}
 .e-nav button{position:relative;color:#becde1;font-size:14px;font-weight:600;height:46px}
 .e-nav button[aria-current]{color:#fff}
@@ -43,8 +42,8 @@ body[data-app=earth] #exhibit{width:100%;overflow:clip}
 .e-heading{text-shadow:0 5px 24px #06122242}
 .e-sup{font-size:clamp(11px,.87vw,15px);line-height:1.2;font-weight:800;color:#ff956e;letter-spacing:.28em;gap:13px}
 .e-sup i{height:2px;width:30px;background:#ff946c;display:block}
-.e-heading h1{font-size:clamp(62px,min(6.35vw,12vh),120px);letter-spacing:-.064em;margin:19px 0 21px -3px;line-height:1.09;white-space:nowrap;font-weight:900;color:#fff}
-.e-heading em{display:inline-block;transform:skewX(-13deg);font:800 .8em/1 Manrope,Arial,sans-serif;letter-spacing:-.077em;color:var(--heat);margin-left:.24em}
+.e-heading h1{font-size:clamp(62px,min(6.35vw,12vh),120px);letter-spacing:-.025em;margin:19px 0 21px -3px;line-height:1.09;white-space:nowrap;font-weight:900;color:#fff}
+.e-heading em{font:inherit;color:var(--heat)}
 .e-facts{gap:0;color:#c4d4e9;font-size:clamp(12px,1.06vw,17px);letter-spacing:.008em}
 .e-facts span{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
 .e-facts span+span:before{content:"";height:1em;width:1px;background:#d6e3ff47;align-self:center;margin:0 clamp(7px,1vw,19px) 0 clamp(12px,1.42vw,24px)}
@@ -162,9 +161,7 @@ body[data-app=earth] #exhibit{width:100%;overflow:clip}
 @media(max-width:760px){
  body[data-app=earth]{--wrap:min(90vw,550px)}
  .e-header{gap:0;height:calc(65px + env(safe-area-inset-top))}
- .is-mark{gap:6px}
- .is-mark svg{width:35px;height:28px}
- .is-mark b{font-size:22px;letter-spacing:-1.2px}
+ .is-mark b{font-size:25px}
  .e-hero{height:clamp(501px,67vh,690px);height:clamp(501px,67svh + env(safe-area-inset-top),690px)}
  .e-tools{gap:1px;margin-right:-10px}
  .e-account span{display:none}
@@ -173,8 +170,7 @@ body[data-app=earth] #exhibit{width:100%;overflow:clip}
  .e-copy{height:calc(100% - 65px - env(safe-area-inset-top));align-items:center;justify-content:space-between;gap:0}
  .e-heading{text-align:center;padding-top:clamp(9px,2.2svh,22px)}
  .e-sup{display:none}
- .e-heading h1{font-size:clamp(40px,min(12vw,6.8vh),64px);margin:0 0 clamp(8px,1.5vh,18px);letter-spacing:-.048em}
- .e-heading em{font-size:.815em}
+ .e-heading h1{font-size:clamp(40px,min(12vw,6.8vh),64px);margin:0 0 clamp(8px,1.5vh,18px);letter-spacing:-.025em}
  .e-facts{justify-content:center;gap:0;font-size:clamp(10px,2.83vw,15px)}
  .e-facts span{display:flex;gap:4px}
  .e-facts span+span{padding-left:0;margin-left:0}
@@ -225,6 +221,7 @@ body[data-app=earth] #exhibit{width:100%;overflow:clip}
  .e-hero .e-tools :is(.e-btn,.e-search,.e-account){width:36px}
  .e-discover .e-subhead{gap:10px}
  .e-heading h1{font-size:38px}
+ .is-mark b{font-size:23px}
  .e-facts span{gap:3px}
  .e-choice{gap:12px}
  .e-pick>span{max-width:49vw}

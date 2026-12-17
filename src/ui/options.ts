@@ -60,7 +60,7 @@ export function openDialog(kind:string,atlas:Atlas) {
       <button class="loop-button" data-action="loop">${icon('route',18)} 上山再滑一圈 <span>${resort.id==='yunding'?resort.lift+' 号索道':atlas.lifts.find(l=>l.id===resort.lift)?.name} ${icon('arrow',14)} ${resort.hero}</span></button>
       ${import.meta.env.MODE==='miniature'?'':`<div class="catalog-global">
         <a href="?view=china">中国雪场 ${icon('map',15)}</a>
-        <a href="?view=earth&amp;resort=${resort.id==='yunding'?'chongli':resort.id}">环球雪境 ${icon('arrow',15)}</a>
+        <a href="?view=earth&amp;resort=${resort.id==='yunding'?'chongli':resort.id}">爱滑雪么首页 ${icon('arrow',15)}</a>
         <a href="?view=mountain&amp;resort=${resort.id==='yunding'?'chongli':resort.id}&amp;planner=1">全山连滑 ${icon('route',16)}</a>
       </div>`}
       <p class="catalog-note">展播从日间到夜场，循环播放 ${resort.show.length} 个镜头。环游到站后自动切换，换乘为模拟转场。按 Esc 退出。</p>`:

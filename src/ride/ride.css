@@ -181,7 +181,7 @@ body:is([data-view=play],[data-view=race]) #stage:focus {outline:0}
   #ride .rd-knob {position:absolute;display:grid;place-items:center;width:42%;height:42%;border-radius:50%;
     background:linear-gradient(#fff,#c9e5f7);border:2px solid #fbffff;box-shadow:0 3px 13px #08203980,0 0 0 6px #1436546b;
     color:#10344e;will-change:transform}
-  #ride .rd-knob svg {width:53%;height:53%;stroke-width:2.35}
+  #ride .rd-knob svg {width:64%;height:58%;stroke:none}
   #ride .rd-thumbs {right:var(--rd-right);width:calc(var(--rd-joy) * 1.13);height:calc(var(--rd-joy) * 1.15)}
   #ride .rd-thumbs button {position:absolute;flex-direction:column;border-radius:50%;width:42%;aspect-ratio:1;gap:2px;
     border:1px solid #e4f6ffac;box-shadow:0 5px 17px #0d304529,inset 0 0 0 3px #daecff16;

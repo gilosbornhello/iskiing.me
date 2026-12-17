@@ -10,9 +10,9 @@ import stat
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/"output"
 RELEASE=ROOT/"release"
-FOLDER="iSkiing-环球雪境"
-BUNDLE=OUT/"iSkiing-环球雪境完整交付.zip"
-GUIDE="""iSkiing.me　环球雪境 3D
+FOLDER="爱滑雪么-iskiing.me"
+BUNDLE=OUT/"爱滑雪么-iskiing.me完整交付.zip"
+GUIDE="""爱滑雪么 · iskiing.me
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 打开全球版
@@ -86,7 +86,7 @@ def build():
         add("交付说明.txt",GUIDE.encode("utf-8-sig"))
         for archive,prefix,dest in [
             ("云顶本地演示.zip","云顶本地演示/",""),
-            ("iSkiing-Global-source.zip","iskiing.me/","网站与模型/"),
+            ("iskiing.me-source.zip","iskiing.me/","网站与模型/"),
         ]:
             with ZipFile(RELEASE/archive) as src:
                 for info in src.infolist():

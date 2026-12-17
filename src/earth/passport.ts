@@ -44,7 +44,7 @@ function badges(t:Totals){
 }
 function pass(t:Totals){
   return `<section class="p-pass">
-    <div class="p-series">ISKIING<span>/</span>模拟滑行护照 ${icon('passport',25)}</div>
+    <div class="p-series">iskiing.me<span>/</span>模拟滑行护照 ${icon('passport',25)}</div>
     <p class="p-distance">${(t.distance/1000).toFixed(2)} <small>km</small></p>
     <p>${t.countries} 个国家和地区　·　${t.visits} 座雪场　·　${t.full} 趟完整下滑</p>
     <div class="p-stats"><span><b>${fmt(Math.round(t.drop))}</b>累计落差 m</span>

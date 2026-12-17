@@ -117,7 +117,7 @@ def package():
         source=[ROOT/item for item in SOURCE_FILES]
         for directory in SOURCE_ROOTS:
             source.extend(p for p in files(ROOT/directory) if p.suffix.lower() not in [".mov",".mp4"] or p.parent==ROOT/"public"/"films")
-        export.append(archive("iSkiing-Global-source.zip",source,ROOT,"iskiing.me/"))
+        export.append(archive("iskiing.me-source.zip",source,ROOT,"iskiing.me/"))
     media=[RELEASE/f for f in ["云顶一分钟.mp4","云顶Blender展播.mp4"] if (RELEASE/f).is_file()]
     export.extend(media)
     if "--site-only" not in sys.argv:

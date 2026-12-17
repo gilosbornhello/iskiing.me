@@ -89,8 +89,8 @@ export async function sounds(base,native){
   assert.equal(clips[0].start,0)
   assert.equal(clips.at(-1).end,60*fps)
   const name=native?'Blender 原生展播':'网页微缩雪场'
-  const meta=[';FFMETADATA1','title=iSkiing.me · 崇礼云顶 · '+name,'artist=iSkiing.me',
-    'comment=Rendered from the iSkiing.me interactive model. '+credit.replaceAll(';','\\;')]
+  const meta=[';FFMETADATA1','title=爱滑雪么 · iskiing.me · 崇礼云顶 · '+name,'artist=iskiing.me',
+    'comment=Rendered from the iskiing.me interactive model. '+credit.replaceAll(';','\\;')]
   const subs=[]
   const cues=[]
   for(const [i,row] of clips.entries()){

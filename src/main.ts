@@ -1,3 +1,4 @@
+import { pageTitle } from './brand'
 import { inWechat } from './mobile'
 import { hasModel, modelId, villageIds } from './data/series'
 import './styles/base.css'
@@ -26,7 +27,7 @@ const requested=modelId(query.get('resort'))
 const miniature=globalApp&&!playing&&view!=='mountain'&&hasModel(requested)
 const area=globalApp&&(playing||view==='mountain'||miniature)?(requested||(playing?'yunding':'chongli')):'yunding'
 async function boot() {
-  document.title=resort.name+' · '+resort.region.split(' · ').at(-1)+' | iSkiing 微缩雪场'
+  document.title=pageTitle(resort.name+' · '+resort.region.split(' · ').at(-1))
   document.getElementById('exhibit')?.setAttribute('aria-label',resort.name+'三维微缩沙盘')
   let gl:WebGL2RenderingContext|null=null
   try{gl=canvas.getContext('webgl2',{alpha:true,antialias:true})}catch{/* An embedded browser may deny the graphics context. */}
@@ -57,7 +58,7 @@ async function boot() {
       loading(.12+.82*n,step,n>=.48?'按所选雪场的轨迹和地形实时生成':undefined)
     })
     useResort(shots?(await shots).prepareExhibit(model,world.atlas):model)
-    document.title=resort.name+' | iSkiing'
+    document.title=pageTitle(resort.name)
     document.getElementById('exhibit')?.setAttribute('aria-label',resort.name+'三维雪场')
   }else await world.load(n=>loading(n))
   loading(.96,'滑手就位，正在绘制首帧','进入雪场后即可转动和缩放')

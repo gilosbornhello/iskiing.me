@@ -26,6 +26,4 @@ export function icon(key:SymbolName,size=20){
     'stroke-width':1.85,fill:key==='play'||key==='pause'?'currentColor':'none'}).outerHTML)
   return cache.get(k)!
 }
-export function brand(){
-  return `<span class="is-mark"><svg viewBox="0 0 69 52" width="46" height="35" fill="currentColor" aria-hidden="true"><path d="M2 46 25.6 5.2c1.35-2.3 4.7-2.3 6.05 0L37.54 15.4 19.85 46H2Zm23.4 0L43 15.6c1.35-2.3 4.7-2.3 6.05 0L64 41.5c1.16 2.01-.28 4.5-2.6 4.5H48.4l-5.16-9-5.24 9H25.4Z"/><circle cx="58.3" cy="8" r="6" fill="var(--heat)"/></svg><b>iSkiing</b></span>`
-}
+export { wordmark as brand } from '../brand'

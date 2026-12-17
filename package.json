@@ -1,6 +1,6 @@
 {
   "name": "iskiing-me",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "private": true,
   "type": "module",
   "description": "Explore global ski areas and ride their trails in an interactive browser-based simulator.",
@@ -41,6 +41,7 @@
     "test:stream": "node qa/stream.mjs",
     "build:miniature": "vite build --mode miniature && node deploy/offline.mjs build/miniature",
     "test:earth-panels": "node qa/earth-panels.mjs",
+    "test:brand": "node qa/brand.mjs",
     "test:earth-flow": "node qa/earth-flow.mjs",
     "test:earth-stream": "node qa/earth-stream.mjs",
     "test:earth-a11y": "node qa/earth-a11y.mjs",
@@ -48,6 +49,7 @@
     "test:ride-sharpen": "node qa/ride-sharpen.mjs",
     "test:lodge": "node qa/lodge-browser.mjs",
     "test:deploy": "python3 qa/deploy_test.py",
+    "brand": "node --import tsx atelier/brand.mjs",
     "poster": "node atelier/poster.mjs"
   },
   "dependencies": {

@@ -138,8 +138,16 @@ export function poseSuit(m:Matrix4[],r:Rider,form:Form,eye:boolean) {
   pivot.makeTranslation(0,.81,.08).multiply(temp.makeRotationX(pitch)).multiply(relative.makeTranslation(0,-.81,-.08))
   torso.multiply(pivot)
   head.copy(torso).multiply(temp.makeTranslation(0,1.281,-.112))
-  head.multiply(temp.makeRotationY((r.board?-.78:0)-Math.sin(r.phase)*.082-.35*r.roll))
-  head.multiply(temp.makeRotationX(-.062-.51*pitch+.056*air))
+  // Counter some of the bank at the neck. Keep looking along the line of
+  // travel when the rider is low and a hand is on the snow.
+  head.multiply(temp.makeRotationY((r.board?-.81:0)-Math.sin(r.phase)*.082-(r.board?.16:.35)*r.roll))
+  if(r.board)head.multiply(temp.makeRotationZ(-r.roll*(.32+.27*deep)))
+  head.multiply(temp.makeRotationX(-.062-.51*pitch+.056*air+(r.board?.15*deep:0)))
+  // Lift and sway with the airflow, using simulation phase for stills and replay.
+  const airflow=clamp(r.speed/17)
+  m[Joint.Ponytail].copy(head).multiply(temp.makeTranslation(0,.124,.151))
+    .multiply(temp.makeRotationY(.19*r.roll+.15*airflow*Math.sin(2.2*r.phase)))
+    .multiply(temp.makeRotationX(.86-airflow*(.84+.11*Math.sin(r.phase*3))))
   legs(m,r.board)
   arms(m,r,form,eye)
 }

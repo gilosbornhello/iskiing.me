@@ -1,3 +1,4 @@
+import { pageTitle } from '../brand'
 import './ride.css'
 import type { WebGLRenderer } from 'three'
 import { resort } from '../data/resorts'
@@ -104,7 +105,7 @@ class Ride implements Display {
     this.traffic=new RideTraffic(world)
     this.echo=new Echo(world)
     this.replay=new Replay(this.traffic,world.atlas)
-    this.avatar=new Avatar(world)
+    this.avatar=new Avatar(world,q.get('look')==='ponytail')
     this.lens=new RideLens(world)
     this.lens.set(cameraAt(q.get('camera')))
     this.course=new CourseArt(world.scene)
@@ -125,6 +126,9 @@ class Ride implements Display {
     this.bind()
     this.reset(preferences(q,this.network),false)
     this.photo=takePhoto(q,this.session,this.lens,this.wake,world.night.value)
+    if(!this.photo && q.get('intro')==='carve' && this.session.options.cruise && this.session.options.skill==='extreme'){
+      this.lens.startCarve()
+    }
     this.clean=this.photo || q.get('cinema')==='1'
     if (this.photo) this.arrows=q.get('arrows')==='1'
     canvas.setAttribute('aria-label','滑雪。方向键转向、加速或刹车，空格腾空，Esc 暂停。')
@@ -164,7 +168,7 @@ class Ride implements Display {
     } else if (s.skier?.pipe) this.hud.note('持续转向上壁 · 巡航可示范')
     else this.hud.note('')
     this.sound.setLevel(false)
-    document.title=modes[s.mode]+' · '+resort.name+' | iSkiing'
+    document.title=pageTitle(modes[s.mode]+' · '+resort.name)
     if (write) this.reflect()
   }
 
@@ -223,6 +227,7 @@ class Ride implements Display {
     if (s.options.skill) q.set('skill',s.options.skill)
     else q.delete('skill')
     q.delete('paused')
+    if(!s.options.cruise)q.delete('intro')
     for (const k of ['photo','wall','frame','turn','velocity','zoom','azimuth','left','center','rise','cinema']) q.delete(k)
     try { history.replaceState(history.state,'',url) } catch { /* file-like webviews */ }
   }
@@ -618,6 +623,7 @@ class Ride implements Display {
     const rider=projected??s.skier?.rider
     const subject=projected??s.guest
     const form=projected?this.replay.form:s.skier?.form??still
+    if(!s.options.cruise || !s.options.skill)this.lens.endCarve()
     this.lens.update(subject,this.moving?dt:0,form,this.phase==='ready' && !this.photo)
     if (s.skier?.race && s.skier.race.laps>1) {
       const d=projected?this.replay.distance:s.skier.s
@@ -635,7 +641,7 @@ class Ride implements Display {
     this.traffic.draw(camera)
     const track=projected?this.replay.segment:s.skier
     const lesson=!!s.options.skill && !track?.pipe && !this.photo
-    this.practice.draw(track,s.options.skill,lesson && this.arrows,projected?this.replay.distance:s.distance)
+    this.practice.draw(track,s.options.skill,lesson && this.arrows && !this.lens.introducing,projected?this.replay.distance:s.distance)
     this.course.update(track,this.arrows && !lesson,
       projected?this.replay.lap:s.skier?.lap,projected?this.replay.time:s.time)
     this.avatar.draw(rider,form,projected?this.replay.suit:s.options.suit,this.lens.eye)

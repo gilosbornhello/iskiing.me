@@ -1,3 +1,4 @@
+import { nameZh, pageTitle } from '../brand'
 import './panels.css'
 import { icon } from './symbols'
 import type { Portal } from './index'
@@ -46,8 +47,8 @@ const titles:Record<string,string>={
   trials:'精选试滑',cinema:'雪景影厅',map:'全球雪场地图',search:'搜索雪场',challenge:'旗门冲刺'
 }
 export function showPanel(node:HTMLElement,page:string,portal:Portal){
-  const title=titles[page]||'环球雪境'
-  document.title=title+' | iSkiing'
+  const title=titles[page]||nameZh
+  document.title=pageTitle(titles[page])
   const root=document.createElement('div')
   root.className='p-screen p-'+page
   root.innerHTML=`<section class="p-frame" role="dialog" aria-modal="true" aria-label="${title}" tabindex="-1">

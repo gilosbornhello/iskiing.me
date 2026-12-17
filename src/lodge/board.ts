@@ -1,3 +1,4 @@
+import { pageTitle } from '../brand'
 import { itemKey, resort } from '../data/resorts'
 import { getGlobal } from '../global/site'
 import { villageIds } from '../data/series'
@@ -30,7 +31,7 @@ export class Board {
     this.traffic = traffic
     this.playing = !rig.reduced
     const dir = new Directory(world.atlas,resort,getGlobal(world.atlas))
-    document.title = dir.name+' · 雪场地图 | iSkiing'
+    document.title = pageTitle(dir.name+' · 雪场地图')
     const panel = this.panel = new Panel(dir,places(dir,world.field),account,() => this.refresh(true))
     const stage = this.stage = new Stage(panel.root,world,rig,dir)
     this.actions = new Actions(panel,stage,(keep,frame) => this.refresh(keep,frame),

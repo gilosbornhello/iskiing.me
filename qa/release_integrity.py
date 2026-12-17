@@ -14,7 +14,7 @@ OUT=ROOT/"release"
 PRESENT="云顶本地演示"
 SITE="www.iskiing.me"
 DEMO=PRESENT+".zip"
-SOURCE="iSkiing-Global-source.zip"
+SOURCE="iskiing.me-source.zip"
 PORTABLE="云顶滑雪公园.html"
 FILMS={"云顶一分钟.mp4","云顶Blender展播.mp4"}
 

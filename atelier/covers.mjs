@@ -12,10 +12,10 @@ const dir=process.env.LOOK||join(process.env.OSSTACK_SCRATCH_ROOT||tmpdir(),'isk
 await mkdir(dir,{recursive:true})
 await mkdir('public/trials',{recursive:true})
 const params={
-  tour:'play&resort=chongli&route=8C&gear=skis&at=.25&camera=front&photo=carve&turn=-.76&frame=.66&left=.73&center=.53&zoom=.69',
-  lift:'play&resort=yunding&route=L1&at=.35&camera=chase&time=sunset&vehicle=chair&photo=still&left=.72&center=.49&zoom=.80',
-  gate:'race&resort=yunding&route=1A&gear=skis&camera=chase&paused=0&time=sunset',
-  jump:'play&resort=yunding&route=HP&at=.22&photo=wall&wall=right&trick=grab&frame=.5&gear=board&camera=side&zoom=.64&rise=-.42&time=sunset&left=.72&center=.45'
+  tour:'play&gear=board&look=ponytail&resort=chongli&route=8C&at=.18&camera=orbit&photo=demo&skill=extreme&frame=0.67&azimuth=94&zoom=.525&rise=-1.47&center=.47&left=.71',
+  lift:'play&resort=chongli&route=LY1&at=.54&camera=chase&time=sunset&photo=still&left=.72&center=.49&zoom=.68',
+  gate:'race&resort=yunding&route=1A&gear=board&look=ponytail&camera=chase&paused=0&time=sunset',
+  jump:'play&resort=yunding&route=HP&at=.22&photo=wall&wall=right&trick=grab&frame=.5&gear=board&look=ponytail&camera=side&zoom=.64&rise=-.42&time=sunset&left=.72&center=.45'
 }
 const variants=Object.entries(params).map(([key,query])=>[key,'?view='+query,1120,586,'src/earth/media/'])
 for(const [name,list] of [['scene',scenes],['skill',skills]]){

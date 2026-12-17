@@ -1,3 +1,4 @@
+import { productTitle } from '../brand'
 import './style.css'
 import { enableMusic, getMusic, stamps, readLocal, toggleMusic, writeLocal } from '../account'
 import { loading } from '../loading'
@@ -32,7 +33,7 @@ function welcomePage(){
       <div class="o-target" role="button" tabindex="0" aria-label="拖动地球改变方向，点击选择附近雪场，按方向键旋转"></div>
       <div class="orbits"><button class="o-pin" type="button"></button></div>
       <header class="e-header e-wrap">
-        <a href="?view=earth" class="e-logo" aria-label="iSkiing 首页">${brand()}</a>
+        <a href="?view=earth" class="e-logo" aria-label="iskiing.me，爱滑雪么首页">${brand()}</a>
         <nav class="e-nav" aria-label="主导航">
           <button data-action="home" aria-current="page">探索地球</button>
           <button data-section="map">雪场地图</button>
@@ -48,7 +49,7 @@ function welcomePage(){
       </header>
       <div class="e-copy e-wrap">
         <div class="e-heading"><div class="e-sup"><i></i>SKI THE WORLD</div>
-          <h1>环球雪境<em>3D</em></h1>
+          <h1><em>爱</em>滑雪么</h1>
           <div class="e-facts">
             <span><b>${facts.countries}</b> 国家和地区</span>
             <span><b>${fmt(facts.total)}</b> 座雪场</span>
@@ -109,13 +110,13 @@ export async function welcome(view:string){
   if(preferred==='board'||preferred==='skis')writeLocal('gear',preferred)
   const sky=initial.get('snow')==='1'?'snow':initial.get('time')
   if(sky&&['day','sunset','snow','night'].includes(sky))writeLocal('weather',sky)
-  const title='iSkiing · 环球雪境 3D'
+  const title=productTitle
   const orig=document.getElementById('loader')!
   if(view==='earth')loading(.8,'正在准备雪场入口',window.snowLaunch?.saving?'已切换轻量图层':'可随时选择雪场，高清图层会在后台更新')
   document.body.dataset.app='earth'
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content','#050e20')
   document.title=title
-  root.setAttribute('aria-label','iSkiing 环球雪境')
+  root.setAttribute('aria-label',productTitle)
   let layer:{close:()=>void,ready:Promise<void>}|undefined
   let opener:HTMLElement|null=null
   let current='earth'

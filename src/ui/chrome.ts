@@ -1,4 +1,4 @@
-import { asset } from '../data/assets'
+import { wordmark } from '../brand'
 import { levels, resort, isPublic, type Level, type Atlas } from '../data/resorts'
 import { icon, type Glyph } from './icons'
 
@@ -20,8 +20,8 @@ export function mountChrome(atlas:Atlas) {
   $('#interface').innerHTML=`
     <header class="mast">
       <div class="identity">
-        <button class="wordmark" data-action="brand" aria-label="iSkiing.me 返回雪场全景">
-          <img src="${asset('/mountain.svg')}" alt=""><span>iSkiing<span class="me">.me</span></span>
+        <button class="wordmark" data-action="brand" aria-label="iskiing.me 返回雪场全景">
+          ${wordmark()}
         </button>
         <b aria-hidden="true"></b>
         <button class="library" data-action="library" aria-haspopup="dialog" aria-label="雪场图鉴"><span>雪场图鉴</span> ${icon('down',15)}</button>
@@ -74,7 +74,7 @@ export function mountChrome(atlas:Atlas) {
       ${control('tour','video','巡游')}
     </nav>
     <section id="story" hidden>
-      <div class="story-brand"><img src="${asset('/mountain.svg')}" alt="">iSkiing.me<span id="chapter"></span></div>
+      <div class="story-brand">${wordmark()}<span id="chapter"></span></div>
       <div class="story-title"></div><p class="story-detail"></p>
     </section>
     <aside id="peek" aria-label="雪道与索道" hidden></aside>
