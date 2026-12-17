@@ -1,12 +1,13 @@
 import type { Atlas, Chapter, Resort, Vector } from '../data/resorts'
 import { stories, circuits } from '../data/stories'
+import { cuts } from '../data/cuts.generated'
 import { mapExtent } from '../data/series'
 import { viewpoints } from './sectors'
 import { getGlobal } from './site'
 
 /** The featured collection can use every viewing mode in
  * the original miniature. Resolve references against this mountain only. */
-export function prepareExhibit(model:Resort, atlas:Atlas) {
+export function prepareExhibit(model:Resort, atlas:Atlas, marks=cuts[model.id]??{}) {
   const story=stories[model.id], area=getGlobal(atlas)?.area
   if(!story || !area)throw Error('未收录的微缩雪场')
   const runs=story.paths.map(id=>{
@@ -67,6 +68,13 @@ export function prepareExhibit(model:Resort, atlas:Atlas) {
     {...shot(0,.57,'模拟夜场 · 跟滑',false,'night'),snow:true},
     {...home,detail:'模拟夜场 · '+story.region,time:'night'},
   ]
+  // Chapter numbers match the public shot= links. Change only when and where
+  // the camera joins a skier. Manual seeks and full circuits keep their range.
+  for(const [number,[at,duration]] of Object.entries(marks)){
+    const shot=show[Number(number)-1]
+    shot.at=at
+    shot.duration=duration
+  }
   const landmarks:Resort['landmarks']=[{id:'summit',title:peak.name,icon:'mountain',position:peak.point}]
   for(const route of runs.slice(0,4)) {
     if(landmarks.some(m=>m.id===route.id))continue

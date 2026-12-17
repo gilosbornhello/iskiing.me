@@ -3,7 +3,7 @@
 import { strict as assert } from 'node:assert'
 import { Scene } from 'three'
 import { exhibitAreas as areas,load } from './global-harness.mjs'
-import { stories } from '../src/data/stories.ts'
+import { carveLink } from '../src/data/featured.ts'
 import { modelIds } from '../src/data/series.ts'
 import { exhibits } from '../src/data/exhibits.generated.ts'
 import { createNetwork } from '../src/lodge/network.ts'
@@ -34,7 +34,10 @@ for(const id of ids){
  // before the engine takes an unplanned branch (which can continue indefinitely).
  for(const gear of carve?['board']:['board','skis']){
    const settings={resort:id,gear,mode:'play',suit:'#e85d24',route:plan[0].key,at:0,plan,cruise:true,chair:false}
-   if(carve)Object.assign(settings,{suit:'#f46332',route:stories[id].paths[0],skill:'extreme',plan:[]})
+   if(carve){
+     const q=new URLSearchParams(carveLink(id))
+     Object.assign(settings,{suit:q.get('suit'),route:q.get('route'),at:Number(q.get('at')),skill:q.get('skill'),plan:[]})
+   }
    const world={atlas,field,scene:new Scene()}
    const traffic=new RideTraffic(world)
    if(touch)assert.equal(traffic.riders.length,exhibits[id].riders)
@@ -46,14 +49,23 @@ for(const id of ids){
    },open(){seen.push(session.guide.key)},record:r=>result.push(r),finish(){ended++}})
    session.start()
    const dt=1/90
+   const launch=session.guest.pos.y
+   let low=launch,climb=0,drop=0
    for(let step=0;step<90*3600&&!session.finished&&(!carve||!result.length);step++){
      session.step(dt,neutral)
+     if(carve&&!result.length&&step<8*90){
+       const y=session.guest.pos.y
+       low=Math.min(low,y)
+       climb=Math.max(climb,y-low)
+       drop=launch-y
+     }
      if(step%3===2)traffic.flush()
      if(step%90===0)assert(Number.isFinite(session.guest.pos.lengthSq()+session.progress+session.time),id)
    }
    if(carve){
      assert.equal(result[0]?.route,settings.route,id+' did not reach the end of the carve line')
      assert.equal(result[0].gear,'board')
+     assert(drop>2 && climb<1,id+' opening eight seconds: drop '+drop+', climb '+climb)
    }else{
      assert.equal(ended,1,id+' '+gear+' approach '+session.guide.key+' '+session.progress)
      assert.deepEqual(seen,plan.map(l=>l.key))

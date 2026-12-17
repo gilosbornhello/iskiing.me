@@ -4,6 +4,7 @@ import {chromium,webkit} from 'playwright'
 import {preview,workspace} from './service.mjs'
 import {strict as assert} from 'node:assert'
 import {stories} from '../src/data/stories.ts'
+import {carveLink} from '../src/data/featured.ts'
 import {modelIds,villageIds,collections,galleryLink} from '../src/data/series.ts'
 import {exhibits} from '../src/data/exhibits.generated.ts'
 
@@ -63,7 +64,8 @@ try{
        assert.equal(paths.length,6,id)
        assert(paths.every(url=>new URL(url).searchParams.get('resort')===id))
        assert.equal(new URL(paths[3]).searchParams.get('plan'),exhibits[id].plan)
-       assert.equal(new URL(paths[4]).searchParams.get('route'),stories[id].paths[0])
+       assert.equal(new URL(paths[4]).search,carveLink(id))
+       assert(stories[id].paths.includes(new URL(paths[4]).searchParams.get('route')))
        assert.equal(new URL(paths[4]).searchParams.get('skill'),'extreme')
        links[id]=paths
      }

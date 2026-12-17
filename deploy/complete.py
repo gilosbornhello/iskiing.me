@@ -30,6 +30,7 @@ GUIDE="""爱滑雪么 · iskiing.me
     点封面看 18 个镜头自动循环。「环游」会自动上山再下滑。「刻滑」跟随单板女生下山。
     「连滑」会自动完成一条推荐路线，转向或踩踏板可随时接管。
     「网站与模型/docs/全球精选雪场.md」列出了逐场入口、排序与模拟范围。
+    如附有「图册与资料/五区分享」文件夹，可从中取用短片、分区海报和文案。
 
 看独立云顶演示
     解压整个文件夹，双击同级的「开始演示.html」。
@@ -100,6 +101,11 @@ def build():
         for extra in [OUT/"自运行雪场·全球精选.csv",RELEASE/"全球雪场"/"精选雪场图鉴·五区微信入口.jpg"]:
             if extra.is_file():
                 add("图册与资料/"+extra.name,extra.read_bytes())
+        posters=[f"{i:02d}-{name}·长按开滑.jpg" for i,name in enumerate(["中国","日本","欧洲","北美","新西兰"],1)]
+        for name in ["朋友圈文案.txt","爱滑雪么·五区刻滑实录.mp4",*posters]:
+            extra=RELEASE/"全球雪场"/name
+            if extra.is_file() and not extra.is_symlink():
+                add("图册与资料/五区分享/"+name,extra.read_bytes())
         for kind in ["tencent","static"]:
             f=RELEASE/("www.iskiing.me-"+kind+".zip")
             add("部署包/"+f.name,f.read_bytes())

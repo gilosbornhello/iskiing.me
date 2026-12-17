@@ -7,7 +7,11 @@ import { useResort } from '../src/data/resorts.ts'
 import { stories, circuits } from '../src/data/stories.ts'
 import { modelIds, modelId, collections, originals, regionOf, galleryLink } from '../src/data/series.ts'
 import { continent } from '../src/earth/geo.ts'
-import { nzKm } from '../src/data/featured.ts'
+import { carveLink, nzKm } from '../src/data/featured.ts'
+import { launches } from '../src/data/starts.generated.ts'
+import { cuts } from '../src/data/cuts.generated.ts'
+import { Way } from '../src/scene/field.ts'
+import { Rider, riderCount } from '../src/scene/motion.ts'
 import { exhibits, snapshot } from '../src/data/exhibits.generated.ts'
 import { prepareExhibit } from '../src/global/exhibit.ts'
 import { sheet, width, height } from '../src/scene/sheet.ts'
@@ -17,6 +21,18 @@ const file=path=>new URL('../public/'+path,import.meta.url)
 const json=path=>JSON.parse(readFileSync(file(path)))
 const motion=json('lodge/motion.json')
 const distance=(p,q)=>Math.hypot(...p.map((x,i)=>x-q[i]))
+test('Carving launches and chapter offsets are local to the featured mountains',()=>{
+  for(const id of [...Object.keys(launches),...Object.keys(cuts)])assert(modelIds.includes(id),id)
+  for(const id of modelIds){
+    const q=new URLSearchParams(carveLink(id))
+    assert.equal(q.get('resort'),id)
+    assert(stories[id].paths.includes(q.get('route')))
+    assert.equal(q.get('skill'),'extreme')
+    assert(Number(q.get('at'))>=0 && Number(q.get('at'))<1)
+    const [run,at]=launches[id]??[stories[id].paths[0],0]
+    assert.deepEqual([q.get('route'),Number(q.get('at'))],[run,at])
+  }
+})
 test('Five regional collections count single areas once, separate simulated lines and exclude the combined board',()=>{
   assert.equal(snapshot,catalog.date)
   assert.equal(motion.date,snapshot)
@@ -97,6 +113,22 @@ for(const id of modelIds)test(id+' • independent map, local shots, short trans
     if(chapter.path){
       assert(keys.has(chapter.path),id+' '+chapter.path)
       assert(chapter.at>=0&&chapter.at<1)
+      if(!chapter.path.startsWith('L')){
+        const run=atlas.routes.find(r=>r.id===chapter.path)
+        const path=new Way(run.points)
+        const count=riderCount(run,path)
+        // The followed skier depends on how long the previous scene ran.
+        // No possible phase should loop back to the summit during this cut.
+        for(let i=0;i<count;i++){
+          const rider=new Rider(run,path,i,count,field,atlas)
+          rider.progress=Math.max(.0001,chapter.at)
+          rider.pose()
+          const y=rider.pos.y
+          rider.advance(chapter.duration)
+          assert.equal(rider.lap,0,id+' '+chapter.path+' wrapped during a shot')
+          assert(y>rider.pos.y,id+' '+chapter.path+' ended above the starting point')
+        }
+      }
     }
     assert(chapter.duration>0)
   }
