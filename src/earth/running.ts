@@ -1,12 +1,12 @@
 import { loadCatalog, type GlobalArea } from '../global/catalog'
-import { china } from '../data/china'
+import { stories } from '../data/stories'
 import { snapshot } from '../data/exhibits.generated'
 import { modelIds } from '../data/series'
 import { loading, versioned } from '../loading'
 import { icon } from './symbols'
 
-/** Counts use the mobile simulation budget. Only the fourteen checked
- * exhibits have separately authored tours. The combined board is excluded. */
+/** Counts use the mobile simulation budget. Only featured exhibits have authored
+ * tours. The combined board and nine independent NZ simulations are excluded. */
 type Counts=[riders:number,carriers:number,aerial:number,guided:number,linked:number,paired:number]
 type Motion={date:string;rows:Record<string,Counts>}
 type Member={a:GlobalArea;rank:number;motion:Counts;index:string}
@@ -32,9 +32,9 @@ export async function renderList(root:HTMLElement, cruise:(id:string)=>string){
     const current=countries.get(a.code)
     if(current)current.count++
     else countries.set(a.code,{name:a.country,count:1})
-    const story=china[a.id],rank=modelIds.indexOf(a.id)
+    const story=stories[a.id],rank=modelIds.indexOf(a.id)
     const index=normal([a.name,a.local,...a.aliases,a.country,a.region,a.city,a.code,a.id,story?.name||'',story?.english||'',story?.region||'',a.id==='w1101207107'?'langshan':''].join(' '))
-    areas.push({a,rank:rank<0?100:rank,motion,index})
+    areas.push({a,rank:rank<0?Infinity:rank,motion,index})
   }
   areas.sort((x,y)=>x.rank-y.rank||+y.a.named-+x.a.named||y.a.runs-x.a.runs||x.a.name.localeCompare(y.a.name))
   const filters:Record<string,[string,(m:Member)=>boolean]>={
@@ -42,7 +42,7 @@ export async function renderList(root:HTMLElement, cruise:(id:string)=>string){
     aerial:['有空中索道',({motion})=>motion[2]>0],
     paired:['推荐连滑含上山',({motion})=>motion[5]>0],
     large:['达到崇礼双场规模',({a})=>a.runs>=compare.runs&&a.lifts>=compare.lifts],
-    exhibit:['专属展播',({rank})=>rank<100]
+    exhibit:['专属展播',({rank})=>Number.isFinite(rank)]
   }
   const countryList=[...countries].sort((a,b)=>+(b[0]==='CN')-+(a[0]==='CN')||b[1].count-a[1].count)
   root.innerHTML=`<section class="c-counts">
@@ -69,7 +69,7 @@ export async function renderList(root:HTMLElement, cruise:(id:string)=>string){
   input.value=(q.get('q')||'').slice(0,80)
   let matches:Member[]=[],shown=0
   function row({a,motion,rank}:Member){
-    const name=esc(china[a.id]?.name||a.name||a.local)
+    const name=esc(stories[a.id]?.name||a.name||a.local)
     const sub=esc([...new Set([a.country,a.region,a.city].filter(Boolean))].join(' · '))
     const id=encodeURIComponent(a.id)
     return `<article data-area="${id}">
@@ -77,7 +77,7 @@ export async function renderList(root:HTMLElement, cruise:(id:string)=>string){
         <small>${sub}</small><h3>${name} ${icon('next',16)}</h3>
         <p>${a.runs} 段雪道 <i></i> ${a.lifts} 条上山线 <i></i> 空中索道 ${motion[2]} 条</p></a>
         <a class="c-auto" href="${cruise(a.id)}" aria-label="${name}自动巡航">${icon('play',13)}巡航</a></div>
-      ${rank<100?`<div class="c-special"><a href="?view=show&amp;resort=${id}&amp;paused=0">${icon('film',15)}自动展播</a>
+      ${Number.isFinite(rank)?`<div class="c-special"><a href="?view=show&amp;resort=${id}&amp;paused=0">${icon('film',15)}自动展播</a>
        <a href="?view=resort&amp;resort=${id}">微缩沙盘</a><a href="?view=plan&amp;resort=${id}">平面图</a></div>`:''}
     </article>`
   }

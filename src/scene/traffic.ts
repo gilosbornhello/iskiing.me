@@ -9,7 +9,7 @@ import { Targets } from './targets'
 import { publishInstances } from './instances'
 import type { Mountain } from './world'
 
-const Y = new Vector3(0,1,0), Z = new Vector3(0,0,1)
+const X = new Vector3(1,0,0), Y = new Vector3(0,1,0), Z = new Vector3(0,0,1)
 const scale=new Vector3(), pos=new Vector3(), right=new Vector3(), back=new Vector3()
 const q=new Quaternion(), temp=new Quaternion()
 const matrix=new Matrix4(), upper=new Matrix4()
@@ -119,6 +119,12 @@ export class Traffic {
       if(guest instanceof Rider&&guest.cross&&guest.line> -1)continue
       if(Math.abs(t-target)<error){closest=guest;error=Math.abs(t-target)}
     }
+    // Sparse tows and simulated flights may briefly have every vehicle
+    // on the return side. Rephase the whole line before placing the camera.
+    if(!closest&&isLift(item)){
+      closest=this.carriers.find(c=>c.lift===item&&(item.type!=='mixed'||c.cabin!==chair))??null
+      if(closest)progress=target
+    }
     this.hero=closest
     if (progress!==undefined || (closest instanceof Rider && closest.progress>.5)) this.seek(target)
     return this.hero
@@ -224,6 +230,22 @@ export class Traffic {
     q.multiply(temp.setFromAxisAngle(Z,breeze))
     matrix.compose(c.pos,q,scale.setScalar(size))
     if(!this.hero&&distance<1300)this.targets.seat(c,size,matrix)
+    if(c.lift.flight){
+      if(this.eyeView&&this.hero===c)this.stamp('FlightInside',matrix)
+      else{
+        this.stamp('Helicopter',matrix)
+        temp.setFromAxisAngle(Y,this.frameTime*36)
+        upper.makeRotationFromQuaternion(temp).premultiply(matrix)
+        this.stamp('Rotor',upper)
+        upper.makeRotationAxis(X,this.frameTime*92).setPosition(.32,-1,6.79).premultiply(matrix)
+        this.stamp('TailRotor',upper)
+      }
+      if(distance<900){
+        pos.copy(c.pos)
+        this.shadowAt(size*7,size*11,distance)
+      }
+      return
+    }
     if(this.hero===c&&!c.lift.surface)this.world.prepareCabins?.()
     if(this.eyeView&&this.hero===c){
       const interior=c.cabin?'CabinInside':c.asset+'Inside'

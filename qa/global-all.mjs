@@ -5,11 +5,11 @@
  */
 import { strict as assert } from 'node:assert'
 import { writeFileSync } from 'node:fs'
-import { areas, load, verifyBoard, verifyGrid } from './global-harness.mjs'
+import { areas, exhibitAreas, load, verifyBoard, verifyGrid } from './global-harness.mjs'
 import { Way } from '../src/scene/field.ts'
 
 const keys = process.argv.slice(2)
-const tests = keys.length ? keys.map(id=>areas.find(a=>a.id===id)) : areas
+const tests = keys.length ? keys.map(id=>exhibitAreas.find(a=>a.id===id)) : areas
 const results=[], failures=[]
 const total = performance.now()
 const quantile=(v,p)=>v[Math.min(v.length-1,Math.floor(p*v.length))]

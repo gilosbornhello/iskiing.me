@@ -20,7 +20,9 @@
 .a-result-link small{font-size:12px;color:var(--calm);margin-top:2px}
 .a-run-symbol{width:42px;height:42px;display:grid;place-items:center;background:#e6f2f4;color:#086a71;border-radius:14px}
 .a-run-symbol .a-traces{width:42px;height:40px}
-.a-result .p-icon{background:#e0edf5}
+.a-result .p-icon{display:grid;place-items:center;background:#e0edf5}
+.a-result .a-show{background:#ffede2;color:#b43b0c}
+@media(max-width:395px){.a-result{gap:6px}.a-result-link{gap:8px}.a-result .p-icon{flex-shrink:0}}
 .a-amount strong{font-size:14px}
 .p-search .p-body{height:min(710px,78vh)}
 @media(max-width:430px){

@@ -1,5 +1,5 @@
 import destinations from './destinations.json'
-import { findArea, loadCatalog, validAreaId, type GlobalArea } from '../global/catalog'
+import { findArea, loadCatalog, loadScenarios, validAreaId, type GlobalArea } from '../global/catalog'
 
 export type Area = GlobalArea
 export const facts=destinations
@@ -23,6 +23,7 @@ export const archivePoint=(id:string)=>id==='yunding'?'genting':id
 export const preset=(id:string)=>featured.find(a=>a.id===archivePoint(id))
 export async function resolve(id:string){
   if(!validAreaId(id))return
+  if(id.startsWith('nz-'))return (await loadScenarios()).find(a=>a.id===id)
   return preset(id)??findArea(await loadCatalog(),id)
 }
 export const regionList=[

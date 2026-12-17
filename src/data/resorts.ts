@@ -1,6 +1,11 @@
 export type Shot={title:string,duration:number,point?:Vector,radius?:number,yaw?:number,path?:string,at?:number}
 export type Chapter=Shot&{detail:string,time?:'day'|'night'|'sunset',snow?:boolean,eye?:boolean}
+/** A camera follows only the selected portion of a connected line. */
+export type CircuitLeg=[key:string,start:number,end:number]
 export interface Resort {
+  sectors?:{title:string,center:Vector,length:number,yaw:number,landmarks:Resort['landmarks']}[]
+  cycle?:CircuitLeg[]
+  simulation?:'air'|'tow'
   id:string
   name:string
   english:string
@@ -131,6 +136,7 @@ export interface Run {
 export interface Lift {
   id: string
   type: 'mixed' | 'bubble' | 'chair'
+  flight?: boolean
   gondola?: boolean
   surface?: boolean
   label?: string

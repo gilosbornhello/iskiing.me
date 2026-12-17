@@ -285,6 +285,9 @@ export class SkiField extends HeightField {
     super(empty)
     this.dem=raster
     this.datum=Math.floor(Math.min(raster.low,...paths.map(path=>path.points.at(-1)![1]))/20)*20-60
+    // Ungroomed flight descents follow the height field but have no
+    // physical corduroy lanes, runway lighting or cut forest strips.
+    const backcountry=paths.every(p=>p.powder)
     const rn=raster.rows-1, re=raster.cols-1, step=raster.step
     const roots=rn*re
     const budget=Math.max(roots+24000,coarse?82000:144000)
@@ -345,8 +348,8 @@ export class SkiField extends HeightField {
       const id=locations.length/3
       locations.push(x,lanes.height-this.datum,z)
       attributes.push(
-        lanes.distance<Infinity?clamp(lanes.distance-lanes.radius,-24,24):24,
-        lanes.lateral,lanes.glow,
+        !backcountry&&lanes.distance<Infinity?clamp(lanes.distance-lanes.radius,-24,24):24,
+        lanes.lateral,backcountry?0:lanes.glow,
       )
       ids.set(key,id)
       return id

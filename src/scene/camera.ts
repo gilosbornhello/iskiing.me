@@ -44,6 +44,7 @@ export class CameraRig {
   private width=0
   private height=0
   private homeRadius=7000
+  private sector=0
   private panX=1900
   private panZ=1600
   private readonly regional=resort.id!=='yunding'
@@ -102,7 +103,7 @@ export class CameraRig {
     const first=this.width===0
     this.width=width
     this.height=height
-    if(this.frame==='home') this.home(false)
+    if(this.frame==='home') this.home(false,this.sector)
     else if(this.frame==='index')this.index()
     else if(this.frame==='detail' && this.item) this.detail(this.item)
     else if(this.frame==='follow' && this.guest)this.track(this.guest)
@@ -132,7 +133,8 @@ export class CameraRig {
     return r
   }
 
-  home(stop=true) {
+  home(stop=true,sector=0) {
+    this.sector=sector
     this.switching=true
     this.frame='home'
     this.guest=null
@@ -163,6 +165,14 @@ export class CameraRig {
     }
     this.homeRadius=this.fit(this.bounds,mobile?.904:short?.815:.861,mobile?.594:short?.647:.729)
     this.goal.radius=this.homeRadius
+    const local=this.exhibit&&resort.sectors?.[sector-1]
+    if(local){
+      this.goal.target.fromArray(local.center)
+      this.goal.yaw=local.yaw+.42
+      this.goal.tilt=mobile?.82:.69
+      this.goal.cy=mobile?.553:.5
+      this.goal.radius=Math.min(this.homeRadius,Math.max(mobile?3850:3250,Math.min(8200,local.length*(mobile?2.15:2.72))))
+    }
   }
 
   /** Frame the exact area left by the responsive panel or the bottom sheet. */
@@ -309,6 +319,11 @@ export class CameraRig {
     this.goal.yaw=Math.atan2(-g.forward.x,-g.forward.z)+this.dragOffset+(lift?Math.PI+.145:detail?.315:parallel?.085:this.small?-.034:.085)
     this.goal.tilt=clamp((lift?Math.asin(clamp(g.forward.y,-.5,.7))-.103:(detail?.32:.185)-g.forward.y*.85)+this.liftAngle,lift?-.21:.04,1.45)
     if(lift)this.goal.tilt=mix(this.goal.tilt,-.025+this.liftAngle,station)
+    if(lift&&g.lift.flight){
+      this.goal.radius=(this.small?38:31)*this.followDistance
+      this.goal.yaw+=.84
+      this.goal.tilt=clamp(.26+this.liftAngle,-.1,1.38)
+    }
     if(parallel){
       this.goal.tilt=clamp(.558-g.forward.y*.55+this.liftAngle,.15,1.41)
       this.goal.yaw-=.085
@@ -490,7 +505,7 @@ export class CameraRig {
     if (g) this.track(g)
     if(this.spinning && simulate && !g) {
       this.goal.yaw+=dt*.103
-      if(this.frame==='home')this.goal.radius=Math.max(this.homeRadius*.965,this.fit(this.bounds,this.sheet?.9:.86,this.sheet?.59:.711))
+      if(this.frame==='home'&&!this.sector)this.goal.radius=Math.max(this.homeRadius*.965,this.fit(this.bounds,this.sheet?.9:.86,this.sheet?.59:.711))
     }
     const k=this.reduced?1:1-Math.exp(-dt*(g?5.4:6.3))
     const changed=!!g&&g.lap!==this.lap

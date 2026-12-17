@@ -33,7 +33,7 @@ html=html.replaceAll('url(/preview.jpg)','url("'+encoded('/preview.jpg')+'")')
 html=html.replaceAll('href="/mountain.svg"','href="'+encoded('/mountain.svg')+'"').replace('src="/mountain.svg"','src="'+encoded('/mountain.svg')+'"')
   .replace('<noscript>请启用 JavaScript 体验三维雪场。<img src="/preview.jpg"',()=>'<noscript>请启用 JavaScript 体验三维雪场。<img src="'+encoded('/preview.jpg')+'"')
 // Runtime assets are read from non-executable, MIME-typed blocks at the end of <body>.
-const blocks=['/mountain.svg','/preview.jpg','/credits.txt',...allFiles('/resorts')].map(path=>{
+const blocks=['/mountain.svg','/preview.jpg','/credits.txt',...allFiles('/resorts/yunding')].map(path=>{
   assert(/^[a-zA-Z0-9/_.-]+$/.test(path))
   return `<script type="application/octet-stream" id="asset:${path}" data-mime="${mime(path)}">${base64(path)}</script>`
 })

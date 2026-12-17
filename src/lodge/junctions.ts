@@ -157,6 +157,23 @@ export function junctions(network: Network, area?: string) {
         if ((!atStart && gap > 26) || Math.abs(end[1]-(atStart ? first[1] : y)) > 21) continue
         add(track,to,1,atStart ? 0 : t,atStart ? plane(end,first) : gap)
       }
+      // The Olympus line is a chain of three rope tows. Only link the two
+      // terminal pairs shown by the snapshot, never crossing haul ropes.
+      if (area==='w976135206' && (track.key==='L1' || track.key==='L2')) {
+        const next=tracks.find(t=>t.key===(track.key==='L1'?'L2':'L3'))
+        if (next) {
+          const base=next.path.points[0], gap=plane(end,base)
+          if (gap<42 && Math.abs(end[1]-base[1])<12) add(track,next,1,0,gap)
+        }
+      }
+      // The surveyed Temple Tow ends just above the two starts. This short
+      // downward transfer is a cut, not a newly drawn or scored ski run.
+      if (area==='r11082907' && track.key==='L1') {
+        for (const to of tracks.filter(t=>t.key==='R05'||t.key==='R06')) {
+          const first=to.path.points[0], gap=plane(end,first)
+          if (gap<45 && end[1]>=first[1] && end[1]-first[1]<39) add(track,to,1,0,gap)
+        }
+      }
       // The upper stations on either side of Jinhua Pavilion share a broad
       // ridge (see the Genting guide). Model a station walk, not an invented
       // piste. Bound this exception to the surveyed terminals and trailheads.

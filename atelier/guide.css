@@ -1,0 +1,79 @@
+@page { size:1080px 1527px; margin:0 }
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font:500 22px/1.3 Manrope,'PingFang SC','Microsoft YaHei',sans-serif;
+  color:#0d2940;background:white;
+  print-color-adjust:exact;-webkit-print-color-adjust:exact
+}
+a{color:inherit;text-decoration:none}
+img{object-fit:cover;display:block}
+.page{
+  width:1080px;height:1527px;position:relative;overflow:hidden;
+  break-after:page;isolation:isolate;padding:0 48px;
+}
+.page:last-child{break-after:auto}
+.banner,.intro,.hint,footer{display:flex;align-items:center;justify-content:space-between;position:relative}
+.banner{height:93px;letter-spacing:.075em;font-weight:700;font-size:20px}
+.logo{letter-spacing:-.063em;font-size:38px;line-height:1;transform:skewX(-9deg);padding-bottom:6px}
+.logo b{font-weight:850}
+.brand-dot{color:#ff7336}
+footer{
+  color:#506679;position:absolute;bottom:0;left:48px;right:48px;height:68px;
+  border-top:1px solid #cddee8;font-size:18px
+}
+footer b{color:#0d2940;font-weight:800;font-variant-numeric:tabular-nums}
+.cover,.cover img,.cover div,.overlay{inset:0;width:100%;height:100%;position:absolute}
+.cover{height:350px;z-index:-1;background:#0d2940}
+.cover img{object-position:45% 57%}
+.cover div{background:linear-gradient(100deg,#081e35ed,#0b263eb8 36%,#0c294527 82%),linear-gradient(#06183199,transparent 40%,#09203966)}
+.front{background:#edF4f7}
+.front .banner,.front h1,.lede{color:white}
+h1{font-size:78px;font-weight:800;line-height:1.15;margin-top:34px;letter-spacing:.018em}
+.lede{margin-top:16px;font-size:26px;letter-spacing:.05em}
+.inside{margin:39px -15px 0;background:white;padding:0 25px 21px;border-radius:26px}
+.intro{height:99px;padding:2px 10px 0}
+.intro b{font-size:31px}
+.intro span{font-size:23px;color:#465d70}
+article{height:179px;border-top:1px solid #dce6ec;display:flex;gap:22px;align-items:center;}
+.country{flex:1;display:flex;align-items:center;gap:24px}
+.country img{width:184px;height:130px;border-radius:14px}
+.country h2{font-size:36px;line-height:1.2}
+.country sup{font-size:19px;font-weight:700;line-height:1;margin-left:6px;color:#00736d;vertical-align:.36em}
+.country small{font-weight:800;font-size:16px;color:#587288;letter-spacing:.14em}
+.country p{color:#3f586c;font-size:21px;margin-top:10px}
+.relay{border-radius:32px;background:#12304a;color:white;padding:12px 22px;font-weight:700;font-size:22px}
+.relay b{color:#ff9762;padding-left:4px;font-size:28px;line-height:1}
+.qr img{object-fit:contain}
+.note{margin-top:6px;padding:16px 21px;background:#e7f6f3;color:#105653;border-radius:16px}
+.note b{font-size:23px}
+.note p{font-size:21px;padding-top:5px}
+.front footer{border:0}
+.head{display:block;height:196px;position:relative;background:#082136;border-radius:18px;overflow:hidden;color:white}
+.head img{width:100%;height:100%;object-position:50% 52%}
+.overlay{background:linear-gradient(100deg,#051e36e6,#0c273faf 33%,#02162809 82%)}
+.blurb{position:absolute;left:31px;bottom:33px}
+.blurb h2{font-size:51px;line-height:1.2;margin-bottom:11px}
+.blurb h2 span{font-size:31px;letter-spacing:.05em;margin-left:6px}
+.blurb p{font-size:21px;letter-spacing:.014em}
+.hint{height:72px;color:#51687a;font-size:21px}
+.hint a,.fine a{color:#00736d;font-weight:750}
+.rows{display:flex;flex-direction:column;height:986px}
+.resort{
+  flex:1;display:grid;align-items:center;grid-template-columns:47.7% 20.4% 31.9%;
+  border-top:1px solid #dce6ed
+}
+.start{display:flex;align-items:center;column-gap:14px}
+.start img{width:101px;height:72px;border-radius:10px;background:#e8f1f5}
+.rows6 .start img,.rows8 .start img{height:86px;width:116px}
+.n{flex:none;color:#60788b;text-align:center;font-weight:750;font-size:19px;width:27px;font-variant-numeric:tabular-nums}
+.resort-name{padding-right:9px;min-width:0}
+.resort-name b,.resort-name small,.stats b,.stats small{display:block}
+.resort-name b{font-size:24px;line-height:1.24}
+.resort-name small,.stats small{margin-top:6px;color:#516a7d;font-size:16px;line-height:1.25}
+.stats b{font-size:22px;color:#18506c}
+.stats small{font-size:16.5px}
+.links{display:flex;gap:7px;align-items:center;justify-content:flex-end}
+.links a{flex:1;font-size:20px;font-weight:650;background:#eaf2f6;color:#123855;text-align:center;line-height:51px;border-radius:13px}
+.links a:nth-child(3){background:#076a67;color:white}
+.links a:last-child{background:#fff1e8;color:#a43b13}
+.fine{height:112px;padding-top:21px;color:#4b667b;font-size:18px;border-top:1px solid #cddfe8;line-height:1.78}

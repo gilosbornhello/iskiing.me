@@ -18,7 +18,8 @@ function random(key:string){
 
 const cells=(x:number,z:number)=>Math.floor(x/8)*65536+Math.floor(z/8)
 
-export const forestLevel=(data:SiteData)=>data.area.indoor?-500:clamp(4300-39*Math.abs(data.area.lat),980,3720)
+export const forestLevel=(data:SiteData)=>data.area.indoor?-500:
+  data.area.simulation==='air'?450:data.area.code==='NZ'?1190:clamp(4300-39*Math.abs(data.area.lat),980,3720)
 
 /** Seed clearings around every trail and cable. Instancing uses a compact bank
  * of transforms and only upgrades the visible near field to detailed firs. */

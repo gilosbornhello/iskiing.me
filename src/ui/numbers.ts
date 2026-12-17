@@ -16,6 +16,7 @@ export class Numbers {
   private readonly root=document.createElement('div')
   private readonly rig:CameraRig
   private readonly tags:Label[]
+  private readonly highlights=new Set(resort.highlights)
   private last=''
   private active=''
 
@@ -54,8 +55,11 @@ export class Numbers {
     const camera=this.rig.camera
     const w=innerWidth,h=innerHeight
     const small=this.rig.small||this.rig.short
-    const overview=small&&this.rig.metersPerPixel>4.2&&(!category||category==='all')&&resort.highlights
-    const key=[w,h,category,clean,overview?hot:'',...camera.projectionMatrix.elements,...camera.matrixWorld.elements].join('|')
+    const overview=(small||this.tags.length>320)&&this.rig.metersPerPixel>4.2&&(!category||category==='all')&&this.highlights.size>0
+    // Ignore sub-pixel camera easing, especially on continental-scale areas.
+    const key=[w,h,category,clean,overview,overview?hot:'',
+      ...camera.projectionMatrix.elements.map(n=>n.toFixed(5)),
+      ...camera.matrixWorld.elements.map((n,i)=>n.toFixed(i>=12?1:5))].join('|')
     if(this.active!==hot){
       for(const {item,el} of this.tags)el.classList.toggle('lit',itemKey(item)===hot)
       this.active=hot
@@ -78,8 +82,8 @@ export class Numbers {
     for(const tag of this.tags){
       const {item,line,preferred,el}=tag
       const relevant=(!category||category==='all'||itemLevel(item)===category)&&
-        (!overview||overview.includes(itemKey(item))||itemKey(item)===hot)
-      if(!relevant){el.hidden=true;continue}
+        (!overview||this.highlights.has(itemKey(item))||itemKey(item)===hot)
+      if(!relevant){if(!el.hidden)el.hidden=true;continue}
       const wide=(small?23:29)+(item.id.length>2?6:0)+(isLift(item)?8:0)
       // On long or overlapping segments search in both directions from the
       // visual centre. When moving a map, keep the last point if possible.
@@ -106,7 +110,7 @@ export class Numbers {
         visible=true
         break
       }
-      el.hidden=!visible
+      if(el.hidden===visible)el.hidden=!visible
       if(!visible)tag.prior=undefined
     }
   }

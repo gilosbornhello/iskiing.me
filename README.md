@@ -9,6 +9,8 @@
 | 从这里出发 | 试一试 |
 | --- | --- |
 | [跟她滑一趟](https://www.iskiing.me/carve/) | 从崇礼云顶「8C 向日葵」开始单板刻滑示范，滑动雪面就能接手。可把这个短链接发给微信好友。 |
+| [五区雪场图鉴](docs/全球精选雪场.md) | [中国 51](https://www.iskiing.me/?view=china) · [日本 30](https://www.iskiing.me/?view=featured&zone=JP) · [欧洲 10](https://www.iskiing.me/?view=featured&zone=EU) · [北美 20](https://www.iskiing.me/?view=featured&zone=NA) · [新西兰 24 + 6](https://www.iskiing.me/?view=featured&zone=NZ) |
+| [日本雪场连播](https://www.iskiing.me/?view=show&resort=niseko&relay=JP&speed=2&paused=0) | 每站看六个镜头，自动切换到下一站。单独打开任一站可以看完整的 18 个镜头 |
 | [中国首批 13 座雪场](docs/中国首批雪场.md) | 选择独立沙盘或平面图，点封面看 18 个镜头自动循环 |
 | [北大湖环游](https://www.iskiing.me/?view=loop&resort=beidahu&paused=0) | 到站自动换乘，下滑时可切换单板、双板和第一视角 |
 | [中国自运行名单](https://www.iskiing.me/?view=running&country=CN) | 查看 174 个场区，筛选空中索道、推荐连滑或专属展播 |
@@ -20,6 +22,10 @@
 | [玩法指南](https://www.iskiing.me/?view=guide) | 查阅触控、镜头、动作和按键 |
 
 手机上用方向盘转弯，右手控制加速、刹车或腾空。电脑用方向键控制，空格腾空，P 巡航，C 换镜头，Esc 暂停。收藏、个人设置和滑行记录保存在当前浏览器。换设备或清除站点数据后不会同步。
+
+[打开 17 页可点选图鉴](public/featured.pdf) · [微信里用这个链接](https://www.iskiing.me/featured.pdf)
+
+按本站快照的下坡线总里程选取日本、欧洲和北美的场区，欧洲包含联票区。新西兰按[公开名录](https://www.skiresort.com/en/ski-resorts/new-zealand/sorted/slope-length/)列出 24 座有里程的雪场，另设 6 处模拟直升机滑雪区。三座缺少下坡线的雪场保留拖牵线，滑行路线按山体模拟。九个模拟场景独立存放，未计入全球地图的去重统计。
 
 **微信扫码打开**
 

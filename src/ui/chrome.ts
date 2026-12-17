@@ -34,10 +34,10 @@ export function mountChrome(atlas:Atlas) {
       </div>
     </header>
     <section class="intro" aria-labelledby="title">
-      <p class="location">${icon('pin',15)}<span>${resort.region}</span></p>
+      <p class="location">${icon('pin',15)}<span>${resort.region}${resort.simulation==='air'?' · 模拟飞行与雪线':resort.simulation?' · 模拟雪线':''}</span></p>
       <h1 id="title">${resort.name}</h1>
       <p class="english" lang="en">${resort.english}</p>
-      <div class="facts"><span><strong>${counts[0]}</strong> ${resort.id==='yunding'?'条编号雪道':'段雪道'}</span><i></i><span><strong>${counts[1]}</strong> ${resort.id==='yunding'?'条索道':'条上山线'}</span><i></i><span><strong>1 ∶ ${resort.scale}</strong></span></div>
+      <div class="facts"><span><strong>${counts[0]}</strong> ${resort.id==='yunding'?'条编号雪道':'段雪道'}</span><i></i><span><strong>${counts[1]}</strong> ${resort.id==='yunding'?'条索道':resort.simulation==='air'?'条模拟航线':'条上山线'}</span><i></i><span><strong>1 ∶ ${resort.scale}</strong></span></div>
       <div class="open-index glass">
         <button data-action="index" aria-label="打开雪道索引">${icon('map',18)}雪道索引</button>
         <button data-action="screening" title="自动循环展播 ${resort.show.length} 个镜头">${icon('play',15)}自动展播</button>
@@ -70,7 +70,7 @@ export function mountChrome(atlas:Atlas) {
       <b></b>
       ${control('home','box','全景')}
       ${control('ski','skier','跟滑')}
-      ${control('ride','cable','缆车')}
+      ${control('ride','cable',resort.simulation==='air'?'飞行':atlas.lifts.every(l=>l.surface)?'上山':'缆车')}
       ${control('tour','video','巡游')}
     </nav>
     <section id="story" hidden>

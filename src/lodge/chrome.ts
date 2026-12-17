@@ -1,5 +1,5 @@
 import type { TimeOfDay } from '../scene/world'
-import { hasModel } from '../data/series'
+import { galleryLink, hasModel } from '../data/series'
 import { supportDialog } from '../mobile'
 import type { Directory, Gear } from './domain'
 import { data, esc, glyph, pressed, tool } from './widgets'
@@ -32,7 +32,7 @@ export function mast(dir: Directory, liked: boolean, music: boolean) {
     <div class="lod-identity">
       <h1><button ${data('about')} title="${esc(dir.name)} · 雪场档案" aria-label="${esc(dir.name)}，查看雪场档案">
         <span>${esc(dir.name)}</span>${glyph('info',14)}</button></h1>
-      <p>${dir.indoor ? '室内模拟 · ' : ''}${esc(dir.region || '爱滑雪么')}</p>
+      <p>${dir.site?.area.simulation==='air'?'模拟飞行与雪线 · ':dir.site?.area.simulation?'模拟雪线 · ':dir.indoor ? '室内模拟 · ' : ''}${esc(dir.region || '爱滑雪么')}</p>
     </div>
     ${tool('favorite',liked ? '取消收藏雪场' : '收藏雪场','heart',{on:liked})}
     ${tool('share','分享雪场','share')}
@@ -91,7 +91,7 @@ export function information(dir: Directory) {
     ${hasModel(dir.id) ? `<div class="lod-guide-prompt">
       <a class="lod-mini-link" href="?view=resort&amp;resort=${dir.id}">三维沙盘</a>
       <a class="lod-mini-link" href="?view=show&amp;resort=${dir.id}&amp;paused=0">自动展播</a>
-      <a class="lod-mini-link" href="?view=china">中国雪场</a>
+      <a class="lod-mini-link" href="${galleryLink(dir.id)}">雪场精选</a>
     </div>`:''}
     ${dir.sides.includes('genting') ? tool('miniature','云顶微缩展馆','box',{text:'云顶微缩展馆',cls:'lod-wide'}) : ''}
     <h3>地图与资料</h3>${sourcesText(dir)}`

@@ -119,6 +119,7 @@ function surfaceTrack(parts:Parts,wire:number[],track:Ropeway){
 }
 
 export function buildFacilities(world:Mountain,field:SkiField,lanes:Corridors,ropes:Ropeway[],data:SiteData,coarse:boolean){
+  if(data.area.simulation==='air')return
   const parts=new Parts(), wire:number[]=[]
   const small=data.l.length<50
   const maximum=coarse?320:540

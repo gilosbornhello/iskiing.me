@@ -291,7 +291,7 @@ async function mobile(browser,engine) {
   await field(p,'query').fill('金花阁')
   await click(p,'place','jinhua','.lod-results')
   assert.equal(await p.locator('.lod-coords').count(),1)
-  await p.waitForFunction(() => performance.getEntriesByType('resource').some(r => r.name.endsWith('/lodge/chongli.json')))
+  await p.waitForFunction(() => performance.getEntriesByType('resource').some(r => new URL(r.name).pathname==='/lodge/chongli.json'))
   await shot(p,engine+'-jinhua')
   await click(p,'navigate')
   const href = await p.locator('.lod-modal a[href*=amap]').getAttribute('href')

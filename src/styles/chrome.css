@@ -23,6 +23,8 @@
 .icon-button {width:var(--tool);border-radius:100%;flex-shrink:0}
 .weather {gap:9px;font-size:14px;font-weight:640;border-radius:28px;padding:0 16px}
 .weather svg:first-child {color:var(--blue)}
+body[data-sector=true]:not([data-time=night]) .intro::before{content:"";position:absolute;inset:-55px -40px -36px -100px;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 35% 53%,#ecf6ffed,#edf8ffb0 40%,transparent 72%)}
+body[data-sector=true] .intro{isolation:isolate}
 .intro {position:absolute;left:var(--space);top:clamp(115px,16.4vh,202px);display:flex;align-items:flex-start;flex-direction:column;transition:opacity .3s}
 .location{gap:6px;color:var(--mute);font-size:13px;font-weight:600;letter-spacing:1.05px}
 .location svg {color:var(--blue);stroke-width:2.2}
@@ -34,6 +36,15 @@
 .open-index{display:flex;align-items:center;margin-top:21px;border-radius:14px;height:43px;font-weight:640}
 .open-index button{gap:8px;padding:0 15px;height:100%;border-radius:inherit;position:relative}
 .open-index svg{color:var(--blue)}
+.sector-menu{position:relative;display:flex;gap:3px;align-items:center;height:100%;padding:0 11px 0 10px;white-space:nowrap}
+.sector-menu::before{content:"";position:absolute;left:0;height:42%;border-left:1px solid #23446130}
+.sector-menu select{appearance:none;position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:16px}
+.sector-menu:focus-within{outline:2px solid var(--blue);border-radius:10px}
+@media(max-width:418px){
+ .open-index:has(.sector-menu) button{padding:0 8px;gap:5px}
+ .open-index:has(.sector-menu) button svg{display:none}
+ .sector-menu{padding:0 7px}
+}
 .open-index button+button::before{content:"";position:absolute;left:0;width:1px;height:42%;background:#23446130}
 body[data-exploring=true] .open-index [data-action=screening]{display:none}
 body[data-view=show] #hint{bottom:auto;top:max(var(--top),6svh);white-space:nowrap;width:max-content}

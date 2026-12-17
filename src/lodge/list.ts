@@ -51,7 +51,7 @@ export class Listing {
   }
   private search() {
     const poi = this.tab === 'places'
-    const hint = poi ? '搜索餐饮、住宿或地标' : this.tab === 'lifts' ? '搜索缆车、魔毯' : '搜索雪道或编号'
+    const hint = poi ? '搜索餐饮、住宿或地标' : this.tab === 'lifts' ? '搜索上山线' : '搜索雪道或编号'
     const filter = this.tab === 'runs' ? `<div class="lod-filter" role="group" aria-label="难度">
       <button ${data('level','all')} ${pressed(this.level==='all')}>全部</button>
       ${this.types.map(level => `<button ${data('level',level)} ${pressed(this.level===level)}>
@@ -125,6 +125,7 @@ export function startPanel(line: Line, dir: Directory, saved: boolean) {
   const info = dir.site?.runs.get(line.item.id)
   const rope = dir.site?.lifts.get(line.item.id)
   const meta = lift ? rope : info
+  const actionName=lift?(line.item.flight?'模拟起飞':line.item.surface?'地面上山':'乘坐缆车'):'出发'
   const refs = meta?.refs.filter(r => /^[wnr]\d+$/.test(r)).slice(0,4).map(ref => {
     const kind = ref[0] === 'w' ? 'way' : ref[0] === 'n' ? 'node' : 'relation'
     return external('https://www.openstreetmap.org/'+kind+'/'+ref.slice(1),'OSM '+ref)
@@ -157,7 +158,7 @@ export function startPanel(line: Line, dir: Directory, saved: boolean) {
     <div class="lod-launch"><div>
       <span data-gear></span>
       ${lift ? '' : tool('race','旗门挑战','race',{text:'旗门挑战',size:16})}
-      ${tool('run',lift ? '乘坐缆车' : '从这里滑行',lift ? 'cable' : 'play',{text:lift ? '乘坐缆车' : '出发',cls:'lod-go',size:15})}
+      ${tool('run',lift ? actionName : '从这里滑行',lift ? 'cable' : 'play',{text:actionName,cls:'lod-go',size:15})}
     </div></div>`
 }
 

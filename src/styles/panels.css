@@ -359,3 +359,15 @@ body[data-eye=true] #scale{visibility:hidden}
   #story #gear [data-action=auto-gear]{font-size:12px}
 }
 
+
+#story .relay-control{position:absolute;top:var(--top);left:var(--space);display:flex;align-items:center;gap:2px;border-radius:26px;color:#102f4d;text-shadow:none;pointer-events:auto;padding:3px;font-size:13px;font-weight:660}
+.relay-control a,.relay-control .icon-button{display:flex;height:40px;align-items:center;justify-content:center;color:inherit}
+.relay-control a{padding:0 10px 0 5px;gap:3px;text-decoration:none}
+.relay-control span{border-left:1px solid #829ab4;padding:0 8px 0 13px;font-variant-numeric:tabular-nums}
+.relay-control .icon-button{width:40px}
+#story .story-title{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:650px){
+  #story .relay-control{left:50%;transform:translateX(-50%);white-space:nowrap}
+  #story .relay-control~#gear{top:calc(var(--top) + 52px);left:50%;right:auto;transform:translateX(-50%)}
+  #story .relay-control~.story-brand #chapter{font-size:11px;letter-spacing:.01em;max-width:55vw}
+}

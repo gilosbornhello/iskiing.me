@@ -77,10 +77,13 @@ function welcomePage(){
     <section class="e-discover e-wrap" aria-label="更多玩法">
       <div class="e-subhead">
         <h2>更多玩法</h2>
-        <a class="e-china-entry" href="?view=china">${icon('mountain',18)}中国雪场</a>
+        <a class="e-china-entry" href="?view=china">${icon('mountain',18)}雪场精选</a>
         <button class="e-screen" data-section="cinema">${icon('film',17)}雪景影厅</button>
         <button data-section="guide">${icon('help',17)}玩法指南</button>
       </div>
+      <nav class="e-regions" aria-label="按地区看雪场精选">
+        ${[['中国','51','china'],['日本','30','JP'],['欧洲','10','EU'],['北美','20','NA'],['新西兰','30','NZ']].map(([label,count,code])=>`<a href="${code==='china'?'?view=china':'?view=featured&amp;zone='+code}">${label}<small>${count}</small></a>`).join('')}
+      </nav>
       <div class="e-tiles">
         ${tileData.map(([id,label,desc,symbol,src])=>`
           <a class="e-tile e-${src}" ${id==='planner'?'data-go="planner"':'data-section="'+id+'" href="?view='+id+'"'}>

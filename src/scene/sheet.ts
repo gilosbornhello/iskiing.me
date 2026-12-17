@@ -7,7 +7,7 @@ import { Polyline } from './path'
 export const ink={easy:'#00704b',intermediate:'#0659c9',advanced:'#10283d',park:'#b3470a',lift:'#b52941'}
 export type XY=[number,number]
 type Box={x:number,y:number,w:number,h:number,point?:XY}
-export type Pin=Box&{point:XY}
+export type Pin=Box&{point:XY;from?:number}
 export type Trace={item:Item;key:string;line:Polyline;length:number;path:XY[];color:string;pin:Pin}
 export const width=800
 export const height=960
@@ -33,6 +33,41 @@ export function sheet(atlas:Atlas){
     return {item,key:itemKey(item),line,length:line.length,path,color:ink[itemLevel(item)],
         pin:{x:-500,y:-500,w,h:24,point:[-500,-500]}}
   })
+
+  // A ski-pass region can contain several thousand piste segments. At
+  // these densities the small printable layout can't assign every label a
+  // readable position. Reserve non-overlapping codes per zoom level, longest
+  // first. A selected line always has an anchor even in the densest basin.
+  if(traces.length>96){
+    const priority=[...traces].sort((a,b)=>b.length-a.length)
+    for(const {pin,line} of priority){
+      pin.point=line.sample(line.length*.5,{set:(x,_y,z)=>pixel(x,z)})
+      ;[pin.x,pin.y]=pin.point
+      pin.from=Infinity
+    }
+    for(const scale of [1,2,4,8,16,32]){
+      const taken=new Set<number>()
+      const stamp=(x:number,y:number)=>Math.round(x*scale/32)*4096+Math.round(y*scale/17)
+      const reserve=(x:number,y:number)=>{
+        const k=stamp(x,y)
+        for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)taken.add(k+i*4096+j)
+      }
+      for(const {pin} of priority)if((pin.from??Infinity)<scale)reserve(pin.x,pin.y)
+      for(const {pin,line} of priority){
+        if((pin.from??Infinity)<scale)continue
+        for(const f of [.5,.29,.71,.13,.87]){
+          const point=line.sample(line.length*f,{set:(x,_y,z)=>pixel(x,z)})
+          const [x,y]=point
+          if(taken.has(stamp(x,y))||Math.abs(x-summit[0]+25/scale)*scale<75&&Math.abs(y-summit[1])*scale<45)continue
+          pin.point=point
+          pin.x=x;pin.y=y;pin.from=scale
+          reserve(x,y)
+          break
+        }
+      }
+    }
+    return {traces,summit,unit}
+  }
 
   const contours=new Map<number,{id:number,x:number,y:number}[]>()
   for(const [id,trace] of traces.entries())for(const [x,y] of trace.path){

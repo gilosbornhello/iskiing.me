@@ -22,7 +22,7 @@ if(!window.snowLaunch&&(gate||params.get('resort')!=='yunding'&&['play','race','
 if(!window.snowLaunch)loading(.08,gate?'正在展开地球':'正在准备雪场',gate?'先加载地表预览，选定雪场再下载地形':'优先复用本机已保存的资源')
 async function start(){
   const area=modelId(params.get('resort'))||(view==='mountain'?'chongli':'yunding')
-  if(view==='china'||view==='running'){
+  if(view==='china'||view==='featured'||view==='running'){
     const {collection}=await import('./earth/china')
     await collection(view==='running')
     return

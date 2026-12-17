@@ -13,7 +13,9 @@ import { getGlobal } from '../src/global/site.ts'
 export const read = key => readFileSync(new URL('../public/global/' + key, import.meta.url))
 export const catalog = JSON.parse(gunzipSync(read('catalog.bin')))
 export const areas = [catalog.featured, ...catalog.areas]
-export const siteData = id => JSON.parse(gunzipSync(read('sites/' + id + '.bin')))
+export const supplementary = JSON.parse(read('../lodge/nz.json')).areas
+export const exhibitAreas = [...areas,...supplementary]
+export const siteData = id => JSON.parse(gunzipSync(read(id.startsWith('nz-')?'../resorts/'+id+'/site.bin':'sites/' + id + '.bin')))
 
 export function load(area, mobile = true) {
   assert.ok(validAreaId(area.id))
@@ -51,7 +53,7 @@ export function verifyBoard(ctx, all = true) {
   assert.ok(!area.lifts||site.lifts.has(resort.lift))
   for (const s of resort.show) if(s.path)assert.ok(keys.has(s.path), area.id + '/' + s.path)
   for (const key of resort.highlights) assert.ok(keys.has(key))
-  const preview = read('traces/'+area.id+'.bin')
+  const preview = read(area.simulation?'../resorts/'+area.id+'/trace.bin':'traces/'+area.id+'.bin')
   assert.ok(preview.length>3&&preview.length<=700)
   const lines = decodePreview(preview)
   assert.ok(lines.some(l=>l.kind!=='lift'))

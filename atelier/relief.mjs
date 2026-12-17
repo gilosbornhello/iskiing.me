@@ -2,7 +2,7 @@
 import sharp from 'sharp'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { strict as assert } from 'node:assert'
-import { areas, load } from '../qa/global-harness.mjs'
+import { exhibitAreas as areas, load } from '../qa/global-harness.mjs'
 import { prepareExhibit } from '../src/global/exhibit.ts'
 import { modelIds } from '../src/data/series.ts'
 import { useResort } from '../src/data/resorts.ts'
@@ -33,7 +33,8 @@ function paper(raster,backdrop,{north,west,width,height}){
 }
 
 const xyz=points=>points.map(p=>p.map(v=>Math.round(v*10)/10))
-for(const id of modelIds){
+for(const id of process.env.ONLY?.split(',')||modelIds){
+  assert(modelIds.includes(id))
   const a=areas.find(r=>r.id===id)
   const {board,field,raster,backdrop,resort}=load(a,true)
   const {atlas}=board
@@ -41,9 +42,9 @@ for(const id of modelIds){
   useResort(view)
   const dir='public/resorts/'+id
   const page={version:1,datum:atlas.datum,locator:atlas.locator,
-    exhibit:{id,name:view.name,english:view.english,region:view.region,summit:view.summit,elevation:view.elevation,base:view.base},
+    exhibit:{id,name:view.name,english:view.english,region:view.region,summit:view.summit,elevation:view.elevation,base:view.base,simulation:a.simulation},
     routes:atlas.routes.map(({id,name,points,source,level,top,bottom,modelLength})=>({id,name,source,level,top,bottom,modelLength:Math.round(modelLength),points:xyz(points)})),
-    lifts:atlas.lifts.map(({id,name,loop,label,seats,type,upSamples})=>({id,name,loop:xyz(loop.slice(0,upSamples)),label,seats,type,upSamples}))}
+    lifts:atlas.lifts.map(({id,name,loop,label,seats,type,upSamples,flight})=>({id,name,loop:xyz(loop.slice(0,upSamples)),label,seats,type,upSamples,flight}))}
   assert(page.routes.every(r=>Number.isFinite(r.modelLength)&&r.modelLength>0))
   const {traces}=sheet(page)
   assert.equal(traces.length,a.runs+a.lifts)

@@ -18,7 +18,7 @@ UPHILL = {
     "cable_car": "往复式缆车", "funicular": "缆索铁路", "railway": "铁路", "rope_tow": "绳牵",
     "drag_lift": "拖牵", "platter": "盘式拖牵", "t-bar": "T 杆拖牵", "j-bar": "J 杆拖牵",
 }
-INDOOR = {"qianhai", "guangzhou", "r11612375", "w1359293649", "w1359796499"}
+INDOOR = {"qianhai", "guangzhou", "r11612375", "w1359293649", "w1359796499", "w339468206"}
 RUN_REFS = re.compile(r"^(\d{1,4}[a-zA-Z]?)\s*")
 RESERVED = {"SS", "SX", "SBX", "AE", "PGS", "MO", "HP", "ZP"}
 

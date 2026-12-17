@@ -12,7 +12,7 @@ const dist=({item,length}:Trace)=>fmt(isLift(item)?length:(item.modelLength??len
 const link=()=>'?resort='+resort.id
 function row(t:Trace){
   const {item,key}=t
-  const note=isLift(item)?'':item.source==='estimated'?'推定':item.source==='partial'?'局部':''
+  const note=isLift(item)?'':item.source==='estimated'?(resort.simulation?'模拟':'推定'):item.source==='partial'?'局部':''
   return `<button class="sheet-row" data-trace="${key}" aria-pressed="false">
     <b>${item.id}</b><span>${item.name}</span>${note?' <em>'+note+'</em>':''}<i>${dist(t)}</i>
   </button>`
@@ -24,7 +24,7 @@ function columns(traces:Trace[]){
     const n=group.length
     if(!n)return ''
     return `<section class="sheet-list ${level}" style="--ink-route:${ink[level]}">
-      <h3>${mark(level)}${level==='park'?'竞技路线':level==='lift'?(resort.id==='yunding'?'主索道':'上山线'):levels[level].title+'道'}<span>${n}</span></h3>
+      <h3>${mark(level)}${level==='park'?'竞技路线':level==='lift'?(resort.id==='yunding'?'主索道':resort.simulation==='air'?'模拟航线':'上山线'):levels[level].title+'道'}<span>${n}</span></h3>
       ${group.map(row).join('')}</section>`
   }
   const extra=traces.filter(t=>!isLift(t.item)&&t.item.source==='practice')
@@ -34,7 +34,7 @@ function columns(traces:Trace[]){
     <div>${block('advanced')+block('park')+practice}
       <aside class="sheet-note"><h3>读图说明</h3>
         ${resort.id==='yunding'?`<p>虚线为推定走向，方框为索道站点。6K、6L 仅绘已知连接段。ZP 是练习坡代号。</p>
-        <p>6 处赛场按赛时布局复原，追逐分双板和单板。部分线路共用坡面。现场请以雪场标识和公告为准。</p>`:`<p>方框表示上山线两端。编号按本图编排，对应地形和雪道均为模拟。</p><p>未标难度的线路按中级着色。部分雪道由多段组成，开放情况请以现场为准。</p>`}
+        <p>6 处赛场按赛时布局复原，追逐分双板和单板。部分线路共用坡面。现场请以雪场标识和公告为准。</p>`:resort.simulation?`<p>虚线为模拟滑线。${resort.simulation==='air'?'飞行路线和起降点均为游戏设计。':'拖牵线路来自开放地图。'}请勿用于实地导航。</p>`:`<p>方框表示上山线两端。编号按本图编排，对应地形和雪道均为模拟。</p><p>未标难度的线路按中级着色。部分雪道由多段组成，开放情况请以现场为准。</p>`}
       </aside>
     </div>`
 }
@@ -44,12 +44,12 @@ const credit=`<footer class="sheet-license">
   <p lang="en">produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p></footer>`
 
 function readout(trace?:Trace){
-  if(!trace)return `<div><strong>按编号对照线路</strong>
-    <p>点编号或名称查看线路。双指或滚轮可缩放。</p></div>
+  if(!trace)return `<div><strong>${resort.simulation?'模拟滑线 · 仅供游戏':'按编号对照线路'}</strong>
+    <p>点编号或名称查看线路。放大地图可看更多细节。</p></div>
     <button id="reveal-lines">看线路表 ${icon('down',16)}</button>`
   const {item,key,path}=trace
   const lift=isLift(item)
-  const note=lift?liftType(item):levels[item.level].title+' · '+quality[item.source]
+  const note=lift?liftType(item):levels[item.level].title+' · '+(resort.simulation?'模拟滑线':quality[item.source])
   const drop=lift?item.loop[path.length-1][1]-item.loop[0][1]:item.top-item.bottom
   const name=lift?item.name:keyOf(item).startsWith(key)?keyOf(item):key+' '+item.name
   return `<div><strong>${mark(itemLevel(item))} ${name}</strong>
@@ -94,6 +94,7 @@ export async function openTrailMap(reduced=false){
         <div class="sheet-overview">
           <h2>线路索引</h2><span>模型长度　 /　米</span>
         </div>
+        ${traces.length>32?'<input class="sheet-search" type="search" aria-label="搜索编号或路线名" placeholder="搜索编号或路线名"><p class="sheet-no-result" hidden>没有匹配的线路，试试更短的名称。</p>':''}
         <div class="sheet-columns">${columns(traces)}</div>
         ${resort.id==='yunding'?credit:'<footer class="sheet-license">© OpenStreetMap 贡献者 · ODbL 1.0　<a href="/global/credits.html">地形及线路来源</a></footer>'}
       </section>
@@ -115,17 +116,40 @@ export async function openTrailMap(reduced=false){
   const dir=root.querySelector<HTMLElement>('.directory')!
   const items=[...root.querySelectorAll<HTMLElement|SVGElement>('[data-trace]')]
   let selected=''
+  const rows=[...dir.querySelectorAll<HTMLButtonElement>('.sheet-row')]
+  const groups=[...dir.querySelectorAll<HTMLElement>('.sheet-list')]
+  const find=dir.querySelector<HTMLInputElement>('.sheet-search')
+  if(find)find.oninput=()=>{
+    const q=find.value.trim().toLowerCase()
+    for(const row of rows)row.hidden=!!q&&!((row.dataset.trace+' '+row.textContent).toLowerCase().includes(q))
+    for(const group of groups)group.hidden=!group.querySelector('.sheet-row:not([hidden])')
+    dir.querySelector<HTMLElement>('.sheet-no-result')!.hidden=groups.some(group=>!group.hidden)
+  }
+  const byLine=new Map<string,(HTMLElement|SVGElement)[]>()
+  for(const el of items){
+    const id=el.dataset.trace!
+    if(!byLine.has(id))byLine.set(id,[])
+    byLine.get(id)!.push(el)
+  }
+  let focus=''
   const paint=(key:string)=>{
+    if(focus===key)return
     svg.classList.toggle('focused',!!key)
-    for(const el of items)el.classList.toggle('is-current',key===el.dataset.trace)
+    for(const el of byLine.get(focus)??[])el.classList.remove('is-current')
+    for(const el of byLine.get(key)??[])el.classList.add('is-current')
+    focus=key
   }
   const select=(key:string,fromList=false)=>{
     const match=traces.find(t=>t.key===key)
+    const last=selected
     selected=match?.key??''
     paint(selected)
-    for(const el of items)if(el.matches('button'))el.setAttribute('aria-pressed',String(el.dataset.trace===selected))
+    for(const group of [last,selected])for(const el of byLine.get(group)??[])if(el.matches('button')){
+      el.setAttribute('aria-pressed',String(group===selected))
+      if(el.hidden&&find&&group===selected){find.value='';find.dispatchEvent(new Event('input'))}
+    }
     card.innerHTML=readout(match)
-    if(match&&fromList)zoom.fit(match.pin.point)
+    if(match&&fromList)zoom.fit(match)
     if(getComputedStyle(dir).overflowY==='visible'){
       if(fromList)root.scrollTop=0
     }else if(match&&!fromList){
@@ -154,6 +178,7 @@ export async function openTrailMap(reduced=false){
   group.addEventListener('pointerover',track)
   group.addEventListener('pointerleave',()=>paint(selected))
   document.addEventListener('keydown',e=>{
+    if(e.target===find)return
     if(e.ctrlKey||e.metaKey||e.altKey)return
     if(e.key==='Escape')select('')
     if(e.key==='+'||e.key==='=')zoom.adjust('in')

@@ -33,6 +33,7 @@ export interface Path {
 export interface Slope extends Path {
   kind:RunInfo['kind']
   lit:boolean|null
+  powder?:boolean
   width:number
 }
 
@@ -45,7 +46,7 @@ export interface Rope extends Path {
 
 export async function fetchSite(id:string,progress:(n:number)=>void){
   if(!validAreaId(id))throw Error('无效的雪场编号')
-  const bytes=await fetchBytes('/global/sites/'+id+'.bin')
+  const bytes=await fetchBytes(id.startsWith('nz-')?'/resorts/'+id+'/site.bin':'/global/sites/'+id+'.bin')
   progress(.29)
   const data=await unpack<SiteData>(bytes)
   if(data.v!==1||!data.r?.length||data.id!==id||data.area.id!==id||!data.near||!data.far){
@@ -76,7 +77,7 @@ export function readSlopes(site:SiteData):Slope[]{
     // Source lines have no reliable width tags. Leave Run.width null and keep
     // this gameplay-only corridor distinct from a measured dimension.
     const corridor=site.area.indoor?16:Math.max(8,Math.min(width,17+row[4]*.05))
-    return {...path,kind,lit:row[5],width:corridor}
+    return {...path,kind,lit:row[5],width:corridor,powder:site.area.simulation==='air'}
   })
 }
 

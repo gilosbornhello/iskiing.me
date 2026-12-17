@@ -1,5 +1,6 @@
 import { isLift, type Item } from '../data/resorts'
 import { Carrier, Rider } from '../scene/motion'
+import { joining } from './overtake'
 import { Traffic, type Guest } from '../scene/traffic'
 import type { Mountain } from '../scene/world'
 
@@ -84,7 +85,7 @@ export class RideTraffic extends Traffic {
     if (this.race || !(this.hero instanceof Rider)) return
     const p=this.hero.pos
     for (const guest of this.guests) {
-      if (!(guest instanceof Rider) || p.distanceToSquared(guest.pos)>60**2) continue
+      if (!(guest instanceof Rider) || p.distanceToSquared(guest.pos)>60**2&&!joining(guest,p,1.85)) continue
       this.nearby.push(guest)
       this.close.add(guest)
     }

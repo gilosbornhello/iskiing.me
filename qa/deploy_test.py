@@ -134,13 +134,17 @@ def nginx_test(base,package,site):
                 print("Two HTTPS virtual hosts, separate SNI certificates and roots passed")
             p,c=(secure,context) if tls else (port,None)
             validate_http(p,c)
-            for asset in ["index.html","global/kits.glb","global/cabins.glb","resorts/yunding/atlas.json"]:
+            status,h,b=get(p,"/featured.pdf",c)
+            assert status==200 and h["content-type"].split(";")[0]=="application/pdf"
+            assert b==(ROOT/"public/featured.pdf").read_bytes()
+            for asset in ["index.html","global/kits.glb","global/cabins.glb","resorts/yunding/atlas.json","resorts/dolomiti/atlas.json"]:
                 status,h,b=get(p,"/"+asset,c,{"Accept-Encoding":"gzip"})
                 assert status==200 and h["content-encoding"]=="gzip"
                 assert b==(ROOT/"dist"/(asset+".gz")).read_bytes(),asset
                 assert gzip.decompress(b)==(ROOT/"dist"/asset).read_bytes()
             for path in ["/global/catalog.bin","/global/sites/chongli.bin","/global/kits.glb",
-                         "/planet/places.bin","/films/descent.jpg","/resorts/yunding/atlas.json"]:
+                         "/planet/places.bin","/films/descent.jpg","/resorts/yunding/atlas.json",
+                         "/resorts/nz-tasman/site.bin","/resorts/nz-harris/trace.bin","/resorts/niseko/cover.webp"]:
                 for suffix,long in [("",False),("?v=bad",False),("?v=1234a56789bcdef0",True)]:
                     status,h,b=get(p,path+suffix,c,{"Accept-Encoding":"gzip"})
                     assert status==200

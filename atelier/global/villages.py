@@ -1,4 +1,4 @@
-"""Extract public building outlines near the first Chinese ski areas.
+"""Extract public building outlines alongside the simulated ski tracks.
 
 Read the same Geofabrik OSM PBF as the transport builder. Keep only public
 building type, optional floor count and geometry. No addresses or metadata.
@@ -15,13 +15,14 @@ from shapely.ops import unary_union
 from shapely.prepared import prep
 from sources import WORK, ROOT
 
-sites = ["xueruyi","thaiwoo","songhua","beidahu","changbaishan","hemu","koktokay","w1101207107","jiangjunshan","yabuli","fulong"]
+default_sites = ["xueruyi","thaiwoo","songhua","beidahu","changbaishan","hemu","koktokay","w1101207107","jiangjunshan","yabuli","fulong"]
+sites = os.environ.get('ONLY', '').split(',') if os.environ.get('ONLY') else default_sites
 out = Path(os.environ.get('ISKIING_VILLAGES',ROOT / 'public/lodge'))
-pbf = WORK/'transport/china.osm.pbf'
+pbf = Path(os.environ.get('ISKIING_VILLAGE_PBF', WORK/'transport/china.osm.pbf'))
 out.mkdir(parents=True, exist_ok=True)
 nearby = {}
 groups = {}
-snapshot = osmium.io.Reader(str(pbf)).header().get('osmosis_replication_timestamp')[:10]
+snapshot = osmium.io.Reader(str(pbf)).header().get('osmosis_replication_timestamp', '')[:10]
 for id in sites:
     data = json.load(gzip.open(ROOT / 'public/global/sites' / (id+'.bin')))
     lon, lat = data['origin']

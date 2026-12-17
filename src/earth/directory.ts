@@ -1,6 +1,7 @@
 import './directory.css'
 import { loading } from '../loading'
-import { loadCatalog, previewLines, type GlobalCatalog } from '../global/catalog'
+import { stories } from '../data/stories'
+import { loadCatalog, loadScenarios, previewLines, type GlobalCatalog } from '../global/catalog'
 import { favorites, history as records } from '../account'
 import { city, facts, featured, fmt, plain, preset, url, type Area } from './geo'
 import type { Surface } from './panel'
@@ -35,9 +36,10 @@ export function drawRows(target:HTMLElement,list:Area[],count:number,direct=fals
   target.innerHTML=`<div class="a-results">${visible.map(a=>`<div class="a-result">
     <button class="a-result-link" data-id="${a.id}" title="${shortcut}${plain(a.name)}">
       <span class="a-run-symbol">${icon('mountain',20)}</span>
-      <span><b>${plain(a.name)}</b><small>${plain(city(a))}</small>
-        <small>${fmt(a.runs)} 条雪道　${a.km.toFixed(1)} km　${a.lifts?fmt(a.lifts)+' 条上山线':'上山线待补'}</small></span>
+      <span><b>${plain(stories[a.id]?.name||a.name)}</b><small>${plain(stories[a.id]?.region||city(a))}</small>
+        <small>${a.simulation?(a.simulation==='air'?'模拟飞行':'拖牵上山')+' · '+a.runs+' 条模拟雪线':fmt(a.runs)+' 段雪道　'+a.km.toFixed(1)+' km　'+(a.lifts?fmt(a.lifts)+' 条上山线':'上山线待补')}</small></span>
     </button>
+    ${direct&&stories[a.id]?`<a class="p-icon a-show" aria-label="展播${plain(stories[a.id].name)}" title="循环展播" href="${url('show',a.id,{paused:0})}">${icon('play',17)}</a>`:''}
     <a aria-label="进入${plain(a.name)}三维地图" title="进入三维雪场" class="p-icon" href="${url('mountain',a.id)}">${icon(direct?'map':'external',18)}</a></div>`).join('')}</div>`
   if(!visible.length)target.innerHTML='<p class="p-muted">没有匹配的雪场，可以换个名称或取消筛选。</p>'
   if(count<list.length)target.insertAdjacentHTML('beforeend',`<button class="p-more" data-list-more>再看 ${Math.min(24,list.length-count)} 座 ${icon('down',16)}</button>`)
@@ -52,6 +54,7 @@ export function drawRows(target:HTMLElement,list:Area[],count:number,direct=fals
 function search(panel:Surface){
   const {el,portal:p,abort}=panel
   let catalog:GlobalCatalog|undefined
+  let extras:Area[]=[]
   let all=new Map(featured.map(a=>[a.id,a]))
   let filter=0,limit=24
   let matches:Area[]=[]
@@ -60,7 +63,7 @@ function search(panel:Surface){
     <div class="a-find"><div class="a-recent"></div>
     <div class="a-amount"><strong role="status"></strong><button data-section="map">${icon('globe',16)}全球地图</button></div>
     <div class="a-list"></div>
-    <p class="p-note">点名字在地球上选中，点右侧地图直接看雪场。未命名场区以附近地名和线路编号区分。</p></div>`
+    <p class="p-note">点名字在地球上选中。橙色按钮播放雪场展播，地图按钮进入三维雪场。模拟场景单独列出，不计入地图统计。</p></div>`
   const input=el.querySelector('input')!
   const results=el.querySelector<HTMLElement>('.a-list')!
   const label=el.querySelector<HTMLElement>('[role=status]')!
@@ -69,10 +72,12 @@ function search(panel:Surface){
     const q=input.value.trim()
     if(reset){limit=24;el.scrollTop=0}
     const pool=!q&&!filter?quickStops:catalog?[catalog.featured,...catalog.areas]:featured
-    matches=searchAreas(pool.filter(a=>accepts(a,filter)),q)
-    const count=matches.length-Number(matches.some(a=>a.id==='chongli'))
-    const note=matches.some(a=>a.id==='chongli')?' + 崇礼联滑区':''
-    label.textContent=!q&&!filter?'热门雪场':(catalog?'':'精选 · ')+fmt(count)+' 座雪场'+note
+    matches=searchAreas((q?[...pool,...extras]:pool).filter(a=>accepts(a,filter)),q)
+    const combined=matches.some(a=>a.id==='chongli')
+    const simulations=matches.filter(a=>a.simulation).length
+    const count=matches.length-Number(combined)-simulations
+    const note=(combined?' + 崇礼联滑区':'')+(simulations?' + '+simulations+' 个模拟场景':'')
+    label.textContent=!q&&!filter?'热门雪场':simulations&&!combined&&!count?simulations+' 个模拟场景':(catalog?'':'精选 · ')+fmt(count)+' 座雪场'+note
     const byId=recent.map(id=>all.get(id)||preset(id)).filter((a):a is Area=>!!a)
     recentBox.innerHTML=!q&&!filter&&byId.length?`<h3>最近与收藏</h3><div class="p-tabs">${byId.map(a=>`<button data-id="${a.id}">${plain(a.name)}</button>`).join('')}</div>`:''
     drawRows(results,matches,limit,true,abort.signal)
@@ -97,10 +102,12 @@ function search(panel:Surface){
   }
   update()
   if(matchMedia('(pointer:fine)').matches)panel.focus('input')
-  return loadCatalog().then(c=>{
+  return Promise.all([loadCatalog(),loadScenarios().catch(()=>[])]).then(([c,extra])=>{
     if(panel.closed)return
     catalog=c
     all=indexCatalog(c)
+    extras=extra
+    for(const a of extra)all.set(a.id,a)
     update(false)
   }).catch(()=>{if(!panel.closed)p.announce('完整目录暂未载入，仍可搜索精选雪场')})
 }

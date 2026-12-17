@@ -3,8 +3,8 @@
 import {chromium,webkit} from 'playwright'
 import {preview,workspace} from './service.mjs'
 import {strict as assert} from 'node:assert'
-import {china} from '../src/data/china.ts'
-import {modelIds,villageIds} from '../src/data/series.ts'
+import {stories} from '../src/data/stories.ts'
+import {modelIds,villageIds,collections,galleryLink} from '../src/data/series.ts'
 import {exhibits} from '../src/data/exhibits.generated.ts'
 
 const live=process.argv.includes('--live')
@@ -22,10 +22,15 @@ try{
    const p=await browser.newPage({viewport:{width:390,height:790},isMobile:true,hasTouch:true,deviceScaleFactor:1.25,locale:'zh-CN',userAgent:`Mozilla/5.0 (${mobile}) AppleWebKit/605.1.15 Mobile MicroMessenger/8.0.55 NetType/WIFI Language/zh_CN`})
    p.setDefaultTimeout(live?56000:13000)
    const errors=[]
+   const loaded=new Set()
    let requests=[]
    p.on('response',r=>{if(r.status()>=400)errors.push([r.status(),r.url()])})
    p.on('pageerror',e=>errors.push(e.message))
-   p.on('request',r=>{if(r.url().startsWith(service.url))requests.push(new URL(r.url()).pathname)})
+   p.on('request',r=>{if(r.url().startsWith(service.url)){
+     const path=new URL(r.url()).pathname
+     requests.push(path)
+     loaded.add(path)
+   }})
    p.on('console',msg=>{if(msg.type()==='error'||/Shader Error|CSP:/i.test(msg.text()))errors.push(msg.text().slice(0,185))})
    await p.addInitScript(()=>document.addEventListener('securitypolicyviolation',e=>console.error('CSP:',e.violatedDirective,e.blockedURI)))
    const grab=name=>p.screenshot({path:out+'/'+label+'-'+name+'.png'})
@@ -42,24 +47,73 @@ try{
    }
    const noGlb=()=>assert(!requests.some(v=>/\.glb$|\/sites\/|\/mountain-[a-f0-9]+.bin/.test(v)),requests.join(', '))
    const fits=async()=>assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,p.url()+' overflow')
-   await visit('?view=china&from=singlemessage','china')
-   await fits()
-   assert.equal(await p.locator('.c-shelf article').count(),13)
-   const links=await p.evaluate(()=>Object.fromEntries([...document.querySelectorAll('.c-shelf article')].map(a=>[a.dataset.area,[...a.querySelectorAll('a')].map(node=>node.href)])))
-   await p.locator('.c-more').scrollIntoViewIfNeeded()
-   await p.waitForFunction(()=>[...document.images].every(a=>a.complete&&a.naturalWidth))
-   noGlb()
-   for(const [region,n] of [['新疆',4],['崇礼',5],['吉林',3],['黑龙江',1],['全部',13]]){
-     await tap('[data-area-filter="'+region+'"]')
-     assert.equal(await p.locator('.c-shelf article').count(),n)
+   const links={}
+   for(const [zone,expected] of Object.entries(collections)){
+     const view=zone==='CN'?'china':'featured'
+     await visit(galleryLink(expected[0])+'&from=singlemessage',view)
+     await fits()
+     const shelf=p.locator('.c-shelf article')
+     const cards=await shelf.evaluateAll(items=>items.map(a=>[a.dataset.area,[...a.querySelectorAll('a')].map(node=>node.href)]))
+     assert.deepEqual(cards.map(a=>a[0]),expected)
+     assert.equal(await p.locator('.c-regions a').count(),5)
+     assert.equal(await p.locator('.c-guide .c-print').getAttribute('href'),'/featured.pdf')
+     assert(!requests.includes('/featured.pdf'),'the guide is optional')
+     assert((await p.locator('.c-tour').getAttribute('href')).includes('relay='+zone))
+     for(const [id,paths] of cards){
+       assert.equal(paths.length,6,id)
+       assert(paths.every(url=>new URL(url).searchParams.get('resort')===id))
+       assert.equal(new URL(paths[3]).searchParams.get('plan'),exhibits[id].plan)
+       assert.equal(new URL(paths[4]).searchParams.get('route'),stories[id].paths[0])
+       assert.equal(new URL(paths[4]).searchParams.get('skill'),'extreme')
+       links[id]=paths
+     }
+     await grab('gallery-'+zone)
+     for(let start=0;start<expected.length;start+=6){
+       await shelf.nth(start).scrollIntoViewIfNeeded()
+       await p.waitForFunction(n=>[...document.querySelectorAll('.c-shelf img')].slice(n,n+6).every(a=>a.complete&&a.naturalWidth),start)
+     }
+     noGlb()
+     for(const chip of await p.locator('[data-area-filter]').all()){
+       const key=await chip.getAttribute('data-area-filter')
+       await chip.tap()
+       const n=await shelf.count()
+       assert(n>0 && n===Number(await chip.locator('small').textContent()),zone+' '+key)
+       if(key==='新增')assert.equal(n,38)
+       if(key==='直升机')assert.equal(n,6)
+     }
+     await tap('[data-area-filter="全部"]')
+     await p.locator('input[type=search]').fill(stories[expected.at(-1)].english)
+     await visible('[data-area="'+expected.at(-1)+'"]')
+     for(const [q,id] of ({JP:[['ニセコ','niseko'],['野沢温泉','nozawa'],['新雪谷','niseko'],['安比高原スキー場','w1087368359']],CN:[['吉克普林滑雪场','hemu'],['langshan','w1101207107']],EU:[['ski amade','amade']]}[zone]||[])){
+       await p.locator('input[type=search]').fill(q)
+       await visible('[data-area="'+id+'"]')
+     }
+     await p.locator('input[type=search]').fill('no-match-xyz')
+     await tap('.c-empty button')
+     assert.equal(await shelf.count(),expected.length)
+     console.log(label,zone,expected.length,'links, covers, search, filters OK')
    }
-   await p.evaluate(()=>scrollTo(0,0))
-   await grab('gallery')
+   assert.equal(Object.keys(links).length,141)
+   await visit('?view=show&resort=niseko&relay=JP&shot=16&paused=0&speed=4','show')
+   await p.waitForURL(/resort=nozawa/)
+   await visible('.relay-control')
+   await tap(action('relay-play'))
+   await visible('[data-action="relay-play"][aria-label="继续连播"]')
+   await tap(action('relay-prev'))
+   await p.waitForURL(/resort=niseko/)
+   await visible('[data-action="relay-play"][aria-label="继续连播"]')
+   await tap(action('relay-next'))
+   await p.waitForURL(/resort=nozawa/)
+   await visible('.relay-control')
+   await tap('.relay-control a')
+   await visible('body[data-view=featured] .c-tour')
+   assert.equal(new URL(p.url()).searchParams.get('zone'),'JP')
+   console.log(label,'automatic relay, pause and next / back OK')
    await visit('?view=running&country=CN','running')
    await fits()
    assert.match(await read('.c-result-title [role=status]'),/174/)
    const country=p.locator('select').first(),ability=p.locator('select').last()
-   for(const [filter,expected] of [['aerial','103'],['paired','62'],['exhibit','13'],['large','1']]){
+   for(const [filter,expected] of [['aerial','103'],['paired','62'],['exhibit','51'],['large','1']]){
      await ability.selectOption(filter)
      assert((await read('.c-result-title [role=status]')).includes('共 '+expected+' 个'),filter+' '+await read('.c-result-title [role=status]'))
    }
@@ -76,13 +130,16 @@ try{
    await visible('[data-area=hemu]')
    noGlb()
    await grab('list')
-   console.log(label,'13 covers, 5 regions, 4,647 rows and filters verified')
+   console.log(label,'141 covers, 5 regions, 4,647 rows and filters verified')
    for(const id of ids){
-     const name=china[id].name
+     const name=stories[id].name
      const [show,board,loop,auto]=links[id]||['show','resort','loop','play'].map(v=>'?view='+v+'&resort='+id+(v==='play'?'&auto=1&route=6A&plan='+encodeURIComponent(exhibits[id].plan):''))
      await visit(board,'home')
      assert.equal(await read('#title'),name)
-     assert(requests.includes('/global/sites/'+id+'.bin'))
+     const layer=id.startsWith('nz-')?'/resorts/'+id+'/site.bin':'/global/sites/'+id+'.bin'
+     // Relay visits can have already populated this page's Cache Storage.
+     assert(loaded.has(layer),id+' missing '+layer)
+     assert(!requests.some(v=>(v.includes('/global/sites/')||v.endsWith('/site.bin'))&&v!==layer),id+' loaded another station')
      assert(!requests.some(v=>/\/mountain-[a-f0-9]+\.bin/.test(v)||v.includes('/resorts/yunding/')),id+' unnecessary download')
      await fits()
      if(villageIds.includes(id)){
@@ -91,6 +148,16 @@ try{
      }
      await p.waitForTimeout(430)
      await grab(id+'-home')
+     const sectors=p.locator('.sector-menu select')
+     if(await sectors.count()){
+       const n=await sectors.locator('option').count()
+       assert(n>=3,id+' missing sector')
+       assert.equal(await sectors.inputValue(),'1')
+       await sectors.selectOption(String(n-1))
+       await visible('body[data-sector=true] .sector-menu')
+       await tap('.dock [data-action=home]')
+       assert.equal(await sectors.inputValue(),'0')
+     }
      await tap(action('index'))
      await visible('#matches .result')
      assert.equal(await p.locator('#matches .result').count(),exhibits[id].runs+exhibits[id].lifts,id+' inventory')
@@ -101,7 +168,7 @@ try{
      assert((await read('h1')).includes(name))
      assert(!/NaN|undefined|Infinity/.test(await read('.sheet-columns')),id+' measurements')
      assert(await p.locator('.sheet-row i').evaluateAll(items=>items.every(it=>Number(it.textContent.replace(/,/g,''))>0)))
-     assert(requests.includes('/resorts/'+id+'/atlas.json'))
+     assert(loaded.has('/resorts/'+id+'/atlas.json'))
      noGlb()
      await grab(id+'-plan')
      await visit(show+'&shot=4','show')
@@ -111,14 +178,26 @@ try{
      await tap(action('skis'))
      await visible('#gear [data-action=skis][aria-pressed=true]')
      await grab(id+'-show')
-     await visit(loop+'&speed=4&at=0.999','follow')
+     await visit(loop+'&speed=4','follow')
+     await visible('body[data-circuit=true] .journey-head')
+     async function advanceUntil(target){
+       for(let tries=0;tries<(stories[id].cycle?.length||2);tries++){
+         const heading=await read('.journey-head span')
+         if(heading.includes(target))return
+         await p.locator('#journey-progress').evaluate(el=>{el.value=el.max;el.dispatchEvent(new Event('input',{bubbles:true}))})
+         await p.waitForFunction(s=>document.querySelector('.journey-head span')?.innerText!==s,heading)
+       }
+       throw Error(id+' did not reach '+target)
+     }
+     assert.match(await read('.journey-head'),/环游上山/)
+     await advanceUntil('环游下滑')
      await visible('body[data-circuit=true] #gear')
      assert.match(await read('.journey-head'),/环游下滑/)
      await tap('#follow '+action('eye'))
      await visible('body[data-eye=true]')
      await grab(id+'-eye')
-     await p.locator('#journey-progress').evaluate(el=>{el.value='999';el.dispatchEvent(new Event('input',{bubbles:true}))})
-     await p.waitForFunction(()=>document.querySelector('.journey-head')?.innerText.includes('环游上山'))
+     await advanceUntil('环游上山')
+     assert.match(await read('.journey-head'),/环游上山/)
      await grab(id+'-up')
      await tap(action('tour'))
      await visible('body[data-view=tour]')
@@ -129,8 +208,14 @@ try{
      await p.keyboard.press('b')
      await p.keyboard.press('p')
      await visible('#ride [data-do=cruise][aria-pressed=false]')
+     if(links[id]){
+       await visit(links[id][4],'play')
+       await visible('#ride[data-phase=running] [data-do=cruise][aria-pressed=true]')
+       assert.match(await p.locator('.rd-stance').textContent(),/单板极限刻滑/)
+       await grab(id+'-carve')
+     }
      assert.deepEqual(errors,[])
-     console.log(label,id,name,'map, plan, gear, loop ↑↓↑, eye, tour, autoplay + takeover OK')
+     console.log(label,id,name,'map, plan, gear, loop ↑↓↑, eye, tour, autoplay + takeover, carve OK')
    }
    await p.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...args){return k==='webgl2'?null:get.call(this,k,...args)}})
    await visit('?view=show&resort=langshan&from=singlemessage','plan')

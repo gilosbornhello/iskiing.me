@@ -1,13 +1,16 @@
+import { programmes } from './programmes.generated'
+import type { CircuitLeg } from './resorts'
+
 /** Local tracks are references into the versioned on-disk ski area, not shared
  * layouts. Each playlist chooses the opening ridge, the order and the last light. */
 export type MountainStory = {
   name:string; english:string; region:string; title:string
-  paths:string[]; lifts:string[]; yaw:number; slope:number
+  paths:string[]; lifts:string[]; yaw:number; slope:number; cycle?:CircuitLeg[]
 }
 function story(name:string,english:string,region:string,title:string,paths:string,lifts:string,yaw:number,slope:number):MountainStory{
   return {name,english,region,title,paths:paths.split(' '),lifts:lifts.split(' '),yaw,slope}
 }
-export const china:Record<string,MountainStory>={
+export const stories:Record<string,MountainStory>={
   genting:story('密苑云顶','Genting Resort','河北 · 崇礼','沿向日葵下山，从 22 索回看整条山梁',
     '8C 6A 1A 8D 6C 22D 1E 1C','Y1 Y22 Y6',.2,.30),
   wanlong:story('万龙','Wanlong','河北 · 崇礼','从长龙道绕下山脊，转入金龙道',
@@ -46,4 +49,9 @@ export const circuits:Record<string, [downhill:string, uphill:string]>={
   beidahu:['R02','4'], changbaishan:['R01','1'], hemu:['W19','5'],
   koktokay:['R20','5'], w1101207107:['R01','1'], jiangjunshan:['R01','1'],
   yabuli:['R03','2'], chongli:['26','W5']
+}
+for (const [id,[name,english,region,title,paths,lifts,yaw,slope,cycle]] of Object.entries(programmes)){
+  stories[id]={...story(name,english,region,title,paths,lifts,yaw,slope),cycle}
+  const descent=cycle.find(([key])=>!key.startsWith('L'))!
+  circuits[id]=[descent[0],cycle[0][0].slice(1)]
 }

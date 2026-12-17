@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite'
-import { wordmark, pageTitle } from './src/brand'
+import { wordmark, pageTitle } from './src/brand.ts'
 import { cpSync, mkdirSync } from 'node:fs'
 
 // The offline edition ships the original, single-file Yunding exhibit. The web
@@ -25,7 +25,8 @@ export default defineConfig(({mode})=>{
       writeBundle({dir}){
         if(!dir)return
         mkdirSync(dir,{recursive:true})
-        for(const name of ['resorts','credits.txt','mountain.svg','preview.jpg']){
+        // The double-click demo is Yunding-only. Do not embed the entire web collection.
+        for(const name of ['resorts/yunding','credits.txt','mountain.svg','preview.jpg']){
           cpSync('public/'+name,dir+'/'+name,{recursive:true})
         }
       },

@@ -327,6 +327,7 @@ export class Carrier implements Position {
   get fraction() {return clamp(this.progress/this.lift.upEnd)}
   get seatX(){return this.cabin?-.335:(1-(this.lift.seats-1)*.5)*.5}
   get asset() {
+    if (this.lift.flight) return 'Helicopter'
     if (this.lift.surface) return this.progress<this.lift.upEnd+.003?'Surface':'SurfaceEmpty'
     if (this.cabin) return 'Gondola'
     const loaded=this.progress<this.lift.upEnd+.003

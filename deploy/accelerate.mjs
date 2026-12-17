@@ -43,8 +43,9 @@ for(const name of ['resorts/yunding/locator.webp','resorts/yunding/atlas.json','
 }
 // Bound the HTML table independently of the number of resorts. A change
 // to a data group invalidates only that group, never the expensive kit.
-const models=readdirSync(root+'/resorts',{withFileTypes:true}).filter(d=>d.isDirectory()&&d.name!=='yunding'&&!d.name.startsWith('.')).map(d=>'/resorts/'+d.name+'/').sort()
-for(const path of [...models,'/lodge/','/global/sites/','/global/traces/','/global/transport/','/trials/','/films/']){
+const models=readdirSync(root+'/resorts',{withFileTypes:true}).filter(d=>d.isDirectory()&&d.name!=='yunding'&&!d.name.startsWith('.')).map(d=>d.name).sort()
+assert(models.every(id=>/^[a-z0-9-]+$/.test(id)))
+for(const path of ['/resorts/','/lodge/','/global/sites/','/global/traces/','/global/transport/','/trials/','/films/']){
   const hash=createHash('sha256')
   for(const file of readdirSync(root+path,{recursive:true,withFileTypes:true}).filter(d=>d.isFile()&&!d.name.startsWith('.')).map(d=>d.parentPath+'/'+d.name).sort()){
     hash.update(file).update(read(file))
@@ -58,11 +59,11 @@ const built=minifySync('launch.js',rawLaunch,{compress:true,mangle:true})
 assert.equal(built.errors.length,0,JSON.stringify(built.errors))
 const launch=built.code
 assert(launch&&!launch.includes('</script'))
-const artwork=await sharp(read('public/preview.jpg')).resize(232).webp({quality:42}).toBuffer()
+const artwork=await sharp(read('public/preview.jpg')).resize(212).webp({quality:42}).toBuffer()
 const image='data:image/webp;base64,'+artwork.toString('base64')
 const icon='data:image/svg+xml;base64,'+read('public/mountain.svg').toString('base64')
 const attr=v=>JSON.stringify(v).replaceAll('&','&amp;').replaceAll("'","&#39;").replaceAll('<','&lt;')
-const script=`<script data-loader data-rev="${revision(rawLaunch)}" data-starter="${baseURL}" data-starter-size="${starter.length}" data-detail="${hdURL}" data-detail-size="${detail.length}" data-files='${attr(preloads)}' data-layers='${attr(layers)}'>${launch}</script>`
+const script=`<script data-loader data-rev="${revision(rawLaunch)}" data-starter="${baseURL}" data-starter-size="${starter.length}" data-detail="${hdURL}" data-detail-size="${detail.length}" data-models="${models.join(',')}" data-files='${attr(preloads)}' data-layers='${attr(layers)}'>${launch}</script>`
 let html=read(root+'/index.html','utf8')
 assert(!html.includes('data-loader'),'Run a fresh Vite build first')
 // Listen for entry-script failures before the module tag can report them.
@@ -114,7 +115,7 @@ assert(bytes(starter)<1700000,'First mountain budget exceeded')
 // gzip_static serves the same files without spending CPU on each request.
 // Never compress the already zipped, per-resort binary payloads a second time.
 const packed=['index.html','carve/index.html','global/kits.glb','global/cabins.glb','resorts/yunding/atlas.json','resorts/yunding/model.glb',
-  ...models.map(dir=>dir.slice(1)+'atlas.json'),
+  ...models.map(id=>'resorts/'+id+'/atlas.json'),
   ...readdirSync(root+'/lodge').filter(n=>n.endsWith('.json')).map(n=>'lodge/'+n),
   ...readdirSync(root+'/assets').filter(n=>/\.(?:js|css|bin)$/.test(n)).map(n=>'assets/'+n)]
 let saved=0

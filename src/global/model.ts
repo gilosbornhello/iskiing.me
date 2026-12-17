@@ -77,6 +77,7 @@ export async function loadGlobal(world:Mountain,id:string,progress:(n:number)=>v
   if(mobile)await frame()
   const board=compileAtlas(data,field,paths,ropes,mobile)
   world.atlas=board.atlas
+  if(data.area.simulation==='air')(await import('./helicopter')).equipAircraft(world)
   progress(.79)
   mountSurface(world,field,backdrop,mobile,forestLevel(data))
   buildFacilities(world,field,lanes,board.ropeways,data,mobile)

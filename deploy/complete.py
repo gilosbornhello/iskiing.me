@@ -23,12 +23,13 @@ GUIDE="""爱滑雪么 · iskiing.me
     在解压出的 www.iskiing.me 文件夹运行 python3 preview.py --open。
     地图与滑行均为模拟。雪场快照不含实时开放状态，不可用于现场导航。
 
-中国首批 13 座雪场
-    微信打开 https://www.iskiing.me/?view=china 或扫描「网站与模型/docs/中国雪场微信入口.png」。
-    点封面看 18 个镜头自动循环。「环游」会自动乘缆车上山和跟滑下山。
+五区雪场图鉴
+    打开「网站与模型/public/featured.pdf」，按地区或雪场选择入口。
+    微信打开 https://www.iskiing.me/ ，点击首页的中国、日本、欧洲、北美或新西兰。
+    中国 51 站，日本 30 站，欧洲 10 站，北美 20 站，新西兰 24 座雪场和 6 处模拟直升机滑雪区。
+    点封面看 18 个镜头自动循环。「环游」会自动上山再下滑。「刻滑」跟随单板女生下山。
     「连滑」会自动完成一条推荐路线，转向或踩踏板可随时接管。
-    中国自运行名单 https://www.iskiing.me/?view=running&country=CN
-    「网站与模型/docs/中国首批雪场.md」列出每座雪场的展播、环游、沙盘与平面图地址。
+    「网站与模型/docs/全球精选雪场.md」列出了逐场入口、排序与模拟范围。
 
 看独立云顶演示
     解压整个文件夹，双击同级的「开始演示.html」。
@@ -96,6 +97,9 @@ def build():
                         continue
                     add(dest+rel,src.read(info),0o755 if (info.external_attr>>16)&0o111 else 0o644)
         add("网站与模型/docs/云顶微缩雪场.mp4",(ROOT/"docs/云顶微缩雪场.mp4").read_bytes())
+        for extra in [OUT/"自运行雪场·全球精选.csv",RELEASE/"全球雪场"/"精选雪场图鉴·五区微信入口.jpg"]:
+            if extra.is_file():
+                add("图册与资料/"+extra.name,extra.read_bytes())
         for kind in ["tencent","static"]:
             f=RELEASE/("www.iskiing.me-"+kind+".zip")
             add("部署包/"+f.name,f.read_bytes())

@@ -1,8 +1,9 @@
+import { collections,galleryLink,regionOf } from '../data/series'
 import { supportDialog } from '../mobile'
 import '../styles/chrome.css'
 import '../styles/markers.css'
 import '../styles/panels.css'
-import { publicItems, itemKey, keyOf, isLift, itemLevel, resort, findResort, type Item, type Category } from '../data/resorts'
+import { publicItems, itemKey, keyOf, isLift, itemLevel, resort, findResort, type Item, type Category, type CircuitLeg } from '../data/resorts'
 import type { Mountain, TimeOfDay } from '../scene/world'
 import type { CameraRig } from '../scene/camera'
 import type { Guest, Traffic } from '../scene/traffic'
@@ -22,6 +23,7 @@ import { openDialog, Popover, times } from './options'
 type View='home'|'detail'|'follow'|'tour'|'focus'|'show'
 const modes=['home','ski','ride','tour']
 const speedSteps=[.5,1,2,4]
+const highlights=[0,1,3,10,12,15]
 
 export class Interface {
   speed=1
@@ -48,9 +50,13 @@ export class Interface {
   private view:View='home'
   private current:Item|null=null
   private shot=0
+  private relay?:{zone:string,ids:string[],i:number}
+  private switching=false
   private tourTime=0
   private preferChair=false
   private circuit=false
+  private loopIndex=0
+  private readonly loopSteps:CircuitLeg[]=resort.cycle??[['L'+resort.lift,0,1],[resort.hero,0,1]]
   private legLap=0
   private lineup?:Lineup
   private pressed:Guest|null=null
@@ -81,6 +87,7 @@ export class Interface {
     this.mode('home')
     this.transport()
     this.initializeFromLink()
+    if(resort.sectors?.length)this.attachSectorMenu(resort.sectors)
   }
 
   private item(key:string){return this.items.find(r=>itemKey(r)===key)}
@@ -108,6 +115,20 @@ export class Interface {
     if(speedSteps.includes(speed))this.speed=speed
     const at=Number(q.get('at'))
     const progress=q.has('at')&&Number.isFinite(at)?Math.max(0,Math.min(1,at)):undefined
+    const zone=regionOf(resort.id)
+    if(import.meta.env.MODE!=='miniature'&&q.get('view')==='show'&&q.get('relay')===zone&&collections[zone].includes(resort.id)){
+      const ids=collections[zone],i=ids.indexOf(resort.id)
+      this.relay={zone,ids,i}
+      const menu=document.createElement('nav')
+      menu.className='relay-control glass'
+      menu.setAttribute('aria-label','雪场连播')
+      menu.innerHTML=`<a href="${galleryLink(resort.id)}">${icon('left',16)} 选站</a>
+        <span>连播 ${i+1} / ${ids.length}</span>
+        ${action('relay-prev','上一座雪场','left')}
+        ${action('relay-play','暂停连播','pause')}
+        ${action('relay-next','下一座雪场','right')}`
+      $('#story').prepend(menu)
+    }
     const shot=Number(q.get('shot'))
     if(q.get('view')==='show')this.showcase(Number.isInteger(shot)&&shot>0&&shot<=resort.show.length?shot-1:0)
     else if(q.get('view')==='tour')this.startTour(Number.isInteger(shot)&&shot>0&&shot<=resort.tour.length?shot-1:0)
@@ -115,7 +136,11 @@ export class Interface {
       const chosen=lineupFrom(this.items,q)
       if(chosen)this.playSequence(chosen,progress)
     }
-    else if(q.get('view')==='loop')this.follow(key===resort.hero?resort.hero:'L'+resort.lift,progress??0,true)
+    else if(q.get('view')==='loop'){
+      const leg=Number(q.get('leg'))-1
+      const found=this.loopSteps.findIndex(([id])=>id===key)
+      this.followLoop(Number.isInteger(leg)&&this.loopSteps[leg]?.[0]===key?leg:Math.max(0,found),progress)
+    }
     else if(q.get('view')==='ski')this.follow(key||this.lastRun,progress)
     else if(q.get('view')==='ride')this.follow(key||this.lastLift,progress)
     else if(key)this.select(key)
@@ -127,7 +152,7 @@ export class Interface {
         const rider=this.traffic.riders.filter(r=>r.name===guest.name)[n-1]
         if(rider&&rider!==guest){
           this.traffic.hero=rider
-          this.traffic.seek(progress)
+          this.traffic.seek(this.boundProgress(progress))
           this.legLap=rider.lap
           this.rig.follow(rider)
           this.syncGear()
@@ -204,14 +229,47 @@ export class Interface {
     })
   }
 
-  private home() {
+  private attachSectorMenu(sectors:NonNullable<typeof resort.sectors>){
+    const label=document.createElement('label')
+    label.className='sector-menu'
+    label.innerHTML='<span></span>'+icon('down',14)
+    const list=document.createElement('select')
+    list.setAttribute('aria-label','选择上山线附近的片区')
+    list.add(new Option('全区总览','0'))
+    sectors.forEach(({title},i)=>list.add(new Option((i+1)+' · '+title,String(i+1))))
+    label.append(list)
+    $('.open-index').append(label)
+    list.onchange=()=>this.home(list.selectedIndex)
+    if(this.view==='home' && this.panel.el.hidden){
+      const q=new URLSearchParams(location.search)
+      const n=q.has('sector')?Number(q.get('sector')):1
+      if(sectors[n-1]&&!q.has('spin'))this.home(n)
+      else this.updateSector(0)
+    }else this.updateSector(0)
+  }
+
+  private updateSector(n:number){
+    const menu=document.querySelector<HTMLSelectElement>('.sector-menu select')
+    if(!menu)return
+    menu.selectedIndex=n
+    this.lines.sector=n>0
+    document.body.dataset.sector=String(n>0)
+    const sector=resort.sectors?.[n-1]
+    menu.title=sector?.title||'选择片区'
+    $('.sector-menu span').textContent=sector?'片区 '+n+'/'+resort.sectors!.length:'选片区'
+    this.markers.viewSector(n)
+  }
+
+  private home(sector=0) {
     this.current=null
     this.panel.close()
     this.popup.close()
     this.filter(null)
     this.mode('home')
-    this.rig.home()
-    this.announce('已回到全景')
+    this.updateSector(sector)
+    if(resort.sectors)this.rig.cutToNext()
+    this.rig.home(true,sector)
+    this.announce(sector?'已切换到 '+resort.sectors![sector-1].title+' 周边':'已回到全景')
   }
 
   private index(category:Category='all',restore=false) {
@@ -219,6 +277,7 @@ export class Interface {
     this.mode('home')
     this.panel.index(category,restore)
     this.filter(category)
+    this.updateSector(0)
     this.rig.index()
   }
 
@@ -241,6 +300,19 @@ export class Interface {
     if(key)this.follow(key,at,false,undefined,state)
   }
 
+  private followLoop(i:number,at?:number){
+    const n=this.loopSteps.length
+    this.loopIndex=(i+n)%n
+    const [key,start,end]=this.loopSteps[this.loopIndex]
+    this.follow(key,Math.min(end,Math.max(start,at??start)),true)
+  }
+
+  private boundProgress(t:number){
+    if(!this.circuit)return t
+    const [,start,end]=this.loopSteps[this.loopIndex]
+    return Math.min(end,Math.max(start,t))
+  }
+
   private follow(key:string,progress?:number,circuit=false,picked?:Guest,lineup?:Lineup){
     const item=this.item(key)
     if(!item)return
@@ -260,7 +332,10 @@ export class Interface {
     this.filter(null)
     this.mode('follow')
     this.rig.follow(guest)
-    this.journey.show(item,null,t=>this.seek(t),circuit,lineup)
+    this.journey.show(item,null,t=>this.seek(t),circuit?{
+      leg:this.loopSteps[this.loopIndex],index:this.loopIndex,count:this.loopSteps.length,
+      next:this.item(this.loopSteps[(this.loopIndex+1)%this.loopSteps.length][0]),
+    }:undefined,lineup)
     // A newly chosen line should never show the previous (or empty) readout
     // while waiting for the next frame or a delayed texture.
     this.journey.update(guest,this.world.atlas.datum,null,true)
@@ -273,7 +348,7 @@ export class Interface {
 
   private seek(t:number) {
     this.rig.scrub()
-    this.traffic.seek(t)
+    this.traffic.seek(this.boundProgress(t))
     // Direct manipulation must update the slider, altitude and locator in
     // this same event, including while paused on a slow or idle frame.
     this.journey.update(this.traffic.hero,this.world.atlas.datum,null,true)
@@ -318,6 +393,17 @@ export class Interface {
     }else this.hint(value==='auto'?'已恢复线路预设':'下个滑行镜头使用'+gearLabel[value])
   }
 
+  private changeStation(direction:number){
+    if(!this.relay||this.switching)return
+    this.switching=true
+    const {zone,ids,i}=this.relay
+    const next=ids[(i+direction+ids.length)%ids.length]
+    const query=new URLSearchParams({view:'show',resort:next,relay:zone,speed:String(this.speed),
+      paused:this.playing?'0':'1',gear:this.traffic.gear})
+    // Keep Back useful, even after visiting every mountain in a region.
+    location.replace('?'+query)
+  }
+
   private showcase(n:number) {
     this.panel.close()
     if(this.view==='show')this.rig.cutToNext()
@@ -334,9 +420,10 @@ export class Interface {
       if(guest)this.rig.follow(guest)
       this.switchEye(!!shot.eye)
     }else if(shot.point)this.rig.focus(shot.point,shot.radius!,shot.yaw)
-    else {this.rig.home();this.rig.spinning=true}
+    else {this.rig.home(true,resort.sectors&&n===0?1:0);this.rig.spinning=true}
     $('#story').hidden=false
-    $('#chapter').textContent=String(this.shot+1).padStart(2,'0')+' / '+resort.show.length
+    $('#chapter').textContent=this.relay?resort.name+' · '+(highlights.indexOf(this.shot)+1||1)+' / '+highlights.length:
+      String(this.shot+1).padStart(2,'0')+' / '+resort.show.length
     $('.story-title').textContent=shot.title
     this.syncGear()
     this.announce(shot.title+'，'+$('.story-detail').textContent)
@@ -376,8 +463,10 @@ export class Interface {
       return
     }
     if(this.circuit){
+      const resume=this.playing
       this.rig.cutToNext()
-      this.follow(isLift(current)?resort.hero:'L'+resort.lift,0,true)
+      this.followLoop(this.loopIndex+n)
+      if(!resume){this.playing=false;this.transport()}
       return
     }
     const list=this.items.filter(r=>itemLevel(r)===itemLevel(current)||
@@ -392,6 +481,11 @@ export class Interface {
 
   private transport() {
     const desc=this.playing?'暂停动画':'播放动画'
+    if(this.relay){
+      const toggle=button('relay-play')
+      toggle.innerHTML=icon(this.playing?'pause':'play',16)
+      toggle.setAttribute('aria-label',toggle.title=this.playing?'暂停连播':'继续连播')
+    }
     const play=button('play')
     play.innerHTML=icon(this.playing?'pause':'play',17)
     play.title=desc
@@ -449,6 +543,7 @@ export class Interface {
         q.set('rider',String(this.traffic.riders.filter(r=>r.name===hero.name).indexOf(hero)+1))
       }
       if(this.preferChair)q.set('vehicle','chair')
+      if(this.circuit)q.set('leg',String(this.loopIndex+1))
       q.set('at',(hero instanceof Rider?hero.progress:hero.fraction).toFixed(6))
       if(this.rig.eyeView)q.set('camera','eye')
       const framing=this.rig.framing.map(x=>Number(x.toFixed(5))).join(',')
@@ -498,7 +593,7 @@ export class Interface {
         this.hint('轻点画面或按 Esc 退出展播')
         break
       case 'sequence':this.playSequence({order:this.panel.playOrder,index:0});break
-      case 'loop':this.modal.close();this.follow('L'+resort.lift,0,true);break
+      case 'loop':this.modal.close();this.followLoop(0);break
       case 'locator':this.journey.toggleLocator();break
       case 'vehicle':this.swapVehicle();break
       case 'board':case 'skis':this.switchGear(id);break
@@ -519,7 +614,9 @@ export class Interface {
         if(this.rig.spinning){this.playing=true;this.transport()}
         break
       case 'sound':void this.toggleSound();break
-      case 'play':
+      case 'relay-prev':this.changeStation(-1);break
+      case 'relay-next':this.changeStation(1);break
+      case 'relay-play':case 'play':
         this.playing=!this.playing
         this.transport()
         // The normal HUD updates are throttled. Flush the final frame before
@@ -677,7 +774,11 @@ export class Interface {
     if(this.view==='show'){
       const chapter=resort.show[this.shot]
       this.tourTime+=sim
-      if(this.tourTime>=chapter.duration)this.showcase(this.shot+1)
+      if(this.tourTime>=chapter.duration){
+        const next=this.relay?highlights.find(n=>n>this.shot):this.shot+1
+        if(next===undefined)this.changeStation(1)
+        else this.showcase(next)
+      }
       else if(chapter.point)this.rig.goal.yaw+=sim*.129
     }else if(this.view==='tour'){
       const shot=resort.tour[this.shot]
@@ -686,8 +787,9 @@ export class Interface {
       else if(!shot.path)this.rig.goal.yaw+=sim*.107
     }
     const hero=this.traffic.hero
-    const atTop=hero instanceof Carrier&&hero.progress>=hero.lift.upEnd
-    const atBottom=hero instanceof Rider&&hero.lap!==this.legLap
+    const end=this.circuit?this.loopSteps[this.loopIndex][2]:1
+    const atTop=hero instanceof Carrier&&hero.progress>=hero.lift.upEnd*end
+    const atBottom=hero instanceof Rider&&(hero.lap!==this.legLap||hero.progress>=end)
     if((this.circuit||this.lineup)&&sim>0&&(atTop||atBottom))this.step(1)
     else if(hero instanceof Carrier&&atTop){
       const next=this.traffic.follow(hero.lift,.02,!hero.cabin)

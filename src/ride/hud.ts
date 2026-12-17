@@ -79,7 +79,7 @@ function scaffold() {
         <small id="rd-start-hint"></small>
       </div>
       <div class="rd-lift rd-glass" hidden>
-        ${button('rate','切换索道倍速（L）','rate','×4')}
+        ${button('rate','切换上山倍速（L）','rate','×4')}
         ${button('seat','换乘吊椅','swap','换吊椅')}
         ${button('skip','直接到上站','skip','到上站')}
       </div>
@@ -206,7 +206,7 @@ export class Hud {
     this.btn('replay').hidden=!!s.lift
     this.btn('replay').disabled=!d.replay.available
     this.btn('rate').querySelector('span')!.textContent='×'+s.liftRate
-    this.btn('rate').setAttribute('aria-label','×'+s.liftRate+'，切换索道倍速（L）')
+    this.btn('rate').setAttribute('aria-label','×'+s.liftRate+'，切换上山倍速（L）')
     const seat=this.btn('seat')
     seat.hidden=s.lift?.lift.type!=='mixed'
     if (!seat.hidden) {
@@ -219,8 +219,8 @@ export class Hud {
     this.hide('start',phase!=='ready')
     this.hide('video',phase!=='replay')
     this.hide('play',phase==='replay'||phase==='finished')
-    this.write('start',s.lift?'乘缆车':race?'开始挑战':'开始滑行')
-    this.write('start-hint',this.startNote || (s.lift?'沿索道上山，抵达后继续滑行':race?
+    this.write('start',s.lift?(s.lift.lift.flight?'模拟起飞':s.lift.lift.surface?'地面上山':'乘缆车'):race?'开始挑战':'开始滑行')
+    this.write('start-hint',this.startNote || (s.lift?(s.lift.lift.flight?'沿模拟航线飞往雪线起点':s.lift.lift.surface?'沿地面提升线上山，抵达后继续滑行':'沿索道上山，抵达后继续滑行'):race?
       '4 门铜 · 6 银 · 8 金':s.guide.count?'沿计划联滑 '+s.guide.count+' 段':'滑动转向，按住加速'))
     const video=this.el('.video')
     const play=video.querySelector<HTMLButtonElement>('[data-do="play-replay"]')!
@@ -285,7 +285,7 @@ export class Hud {
     this.el('.arc').style.setProperty('--rd-speed',String(clamp(kph/(lift?24:100))))
     this.write('alt',Math.round(s.height).toLocaleString('en-US')+' m')
     const incline=skier?Math.round(Math.atan(skier.grade)*180/Math.PI):0
-    this.write('slope',lift?'上行':incline+'°')
+    this.write('slope',lift?(lift.lift.flight?'飞行':'上行'):incline+'°')
     this.write('length',short(s.distance))
     this.write('timer',clock(s.time,!!race))
     this.write('left',short(s.left))

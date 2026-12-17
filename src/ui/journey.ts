@@ -1,6 +1,6 @@
 import type { Guest } from '../scene/traffic'
 import { Carrier, Rider } from '../scene/motion'
-import { itemLevel, isLift, keyOf, resort, type Item, type Atlas } from '../data/resorts'
+import { itemLevel, isLift, keyOf, resort, type CircuitLeg, type Item, type Atlas } from '../data/resorts'
 import { $, action, button, mark } from './chrome'
 import { icon } from './icons'
 import type { Lineup } from '../data/lineup'
@@ -50,7 +50,7 @@ export class Journey {
     this.locator=this.mapSetup=undefined
   }
 
-  show(item:Item|null,shot:number|null,onSeek:(v:number)=>void,circuit=false,lineup?:Lineup) {
+  show(item:Item|null,shot:number|null,onSeek:(v:number)=>void,circuit?:{leg:CircuitLeg;index:number;count:number;next?:Item},lineup?:Lineup) {
     this.close()
     this.last=-Infinity
     this.el.hidden=false
@@ -58,7 +58,8 @@ export class Journey {
     const automatic=shot!==null
     const lift=item&&isLift(item)
     const mixed=!automatic&&lift&&item.type==='mixed'
-    const heading=lineup?'连播 '+(lineup.index+1)+' / '+lineup.order.length:automatic?'自动巡游':circuit?(lift?'环游上山':'环游下滑'):lift?'搭乘索道':'跟随滑手'
+    const step=circuit&&circuit.count>2?' '+(circuit.index+1)+'/'+circuit.count:''
+    const heading=lineup?'连播 '+(lineup.index+1)+' / '+lineup.order.length:automatic?'自动巡游':circuit?(lift?'环游上山':'环游下滑')+step:lift?(item.flight?'直升机飞行':item.surface?'乘坐拖牵':'搭乘索道'):'跟随滑手'
     const label=automatic?resort.tour[shot].title:item?keyOf(item):resort.summit.name
     this.el.innerHTML=`
       <div class="journey-head">
@@ -93,13 +94,16 @@ export class Journey {
         <div id="local-map" hidden></div>`}
     `
     if(!automatic&&item){
-      const companion=circuit?(lift?this.atlas.routes.find(r=>r.id===resort.hero):
-        this.atlas.lifts.find(l=>l.id===resort.lift)):undefined
+      const companion=circuit?.next
       this.mapSetup=()=>new Locator($('#local-map'),this.atlas,item,companion,onSeek)
-      this.displayMap(this.preferMap??(circuit||!!lineup))
+      this.displayMap(this.preferMap??(!!circuit||!!lineup))
       this.elevation=$('#altitude')
       this.velocity=$('#velocity')
       this.progress=$<HTMLInputElement>('#journey-progress')
+      if(circuit){
+        this.progress.min=String(Math.floor(circuit.leg[1]*1000))
+        this.progress.max=String(Math.ceil(circuit.leg[2]*1000))
+      }
       this.progress.oninput=()=>onSeek(this.progress!.valueAsNumber/1000)
     }
   }
@@ -129,7 +133,8 @@ export class Journey {
     }
     const percent=Math.round(t*1000)
     if(!this.progress.matches(':active'))this.progress.value=String(percent)
-    this.progress.style.setProperty('--played',percent/10+'%')
+    const min=Number(this.progress.min),max=Number(this.progress.max)
+    this.progress.style.setProperty('--played',Math.min(100,Math.max(0,(percent-min)*100/(max-min)))+'%')
     this.elevation!.textContent=Math.round(guest.pos.y+datum).toLocaleString('en-US')
     const speed=guest instanceof Rider?guest.measuredSpeed:guest.speed
     this.velocity!.textContent=String(Math.round(speed*3.6))

@@ -1,6 +1,6 @@
 // Runs with the first document, before deferred modules. No analytics or user IDs.
 ;(()=>{
-  const {starter,detail,starterSize,detailSize,files,layers}=document.currentScript.dataset
+  const {starter,detail,starterSize,detailSize,files,layers,models}=document.currentScript.dataset
   const chunks=JSON.parse(files),versions=JSON.parse(layers)
   const box=document.getElementById('loader')
   const bar=box.querySelector('progress')
@@ -26,10 +26,10 @@
   const query=new URLSearchParams(location.search)
   const raw=query.get('resort')
   const level=raw==='langshan'?'w1101207107':raw==='jikepulin'?'hemu':raw
-  const known=!!versions['/resorts/'+level+'/']
+  const known=models.split(',').includes(level)
   const view=query.get('view')||(known||level==='yunding'||['route','spin','map','cinema','paused','framing'].some(k=>query.has(k))?'resort':'earth')
   const plan=view==='plan',play=view==='play'||view==='race',lodge=view==='mountain'
-  const collection=view==='china'||view==='running'
+  const collection=view==='china'||view==='running'||view==='featured'
   const area=lodge||play?level||(lodge?'chongli':'yunding'):known?level:'yunding'
   const resource='/resorts/'+area+'/'
   const atlas=view==='map'||view==='search'
@@ -42,7 +42,7 @@
     ['双指放大雪场，看看林间的滑手','点一条雪道，跟着滑手穿过弯道','换到第一视角，看雪道在脚下展开','试试从山脚坐缆车回到山顶']
   if(!collection&&!globe&&area==='yunding')box.querySelector('.load-area').textContent='中国 · 崇礼'
   if(collection){
-    box.querySelector('.load-area').textContent=view==='china'?'中国微缩雪场':'全球雪场名单'
+    box.querySelector('.load-area').textContent=view==='china'?'中国微缩雪场':view==='featured'?'雪场精选':'全球雪场名单'
     quickLink.hidden=true
   }else if(globe){
     box.classList.add('world-loading')
@@ -215,12 +215,12 @@
     void remember(key,url,buf)
     return buf
   }
-  const site='/global/sites/'+area+'.bin',kit='/global/kits.glb',catalog='/global/catalog.bin'
+  const site=area.startsWith('nz-')?resource+'site.bin':'/global/sites/'+area+'.bin',kit='/global/kits.glb',catalog='/global/catalog.bin'
   function slot(path){
     if(path===kit)return 'kit'
     if(path===catalog)return 'catalog'
     if(path===resource+'atlas.json')return 'plan'
-    if(path.startsWith('/global/sites/')){
+    if(path===site||path.startsWith('/global/sites/')){
       let hash=0
       for(const c of path)hash=Math.imul(hash,31)+c.charCodeAt(0)
       return 'site'+(hash&7)
@@ -250,13 +250,15 @@
       ready?'雪场资源已就绪':path===kit?'已读取 '+readable(amount*versions[kit][1])+' / '+readable(versions[kit][1]):'只加载你选择的雪场'
     show(.07+.21*codeFraction+.08*siteFraction+.14*kitFraction,msg,status)
   }
+  function revision(path){
+    return versions[path]||versions[path.startsWith('/resorts/')?'/resorts/':path.slice(0,path.lastIndexOf('/')+1)]
+  }
   function versioned(path){
-    const spec=versions[path]||versions[path.slice(0,path.lastIndexOf('/')+1)]
+    const spec=revision(path)
     return spec?path+'?v='+spec[0]:path
   }
   async function asset(path,signal){
-    const group=path.slice(0,path.lastIndexOf('/')+1)
-    const spec=versions[path]||versions[group]
+    const spec=revision(path)
     if(!spec)return fetch(path,{signal})
     const n=spec[1],url=versioned(path)
     const key=slot(path)
@@ -343,7 +345,11 @@
     if(view==='running'){
       prime(catalog)
       preload(['collection','running'])
-    }else preload(['collection',versioned('/resorts/chongli/cover.webp')])
+    }else{
+      const zone=view==='china'?'CN':query.get('zone')
+      const hero=zone==='CN'?'chongli':zone==='EU'?'dolomiti':zone==='NA'?'whistler':zone==='NZ'?'cardrona':'niseko'
+      preload(['collection',versioned('/resorts/'+hero+'/cover.webp')])
+    }
   }else if(flatOnly){
     show(.08,'正在切换平面图','当前浏览器不支持三维画面，可沿雪道预览')
   }else if(globe){

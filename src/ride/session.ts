@@ -132,7 +132,7 @@ export class Session {
     // currently be travelling downhill. Rephase the whole loop in that case.
     const c=traffic.carriers.find(c=>c.lift===line && c.cabin!==chair)
       ?? traffic.carriers.find(c=>c.lift===line)
-    if (!c) throw Error('无法搭乘这条索道')
+    if (!c) throw Error('无法搭乘这条上山线')
     traffic.hero=c
     traffic.seek(at)
     if (line.type==='mixed') this.options.chair=!c.cabin

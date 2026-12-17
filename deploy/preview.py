@@ -21,7 +21,7 @@ HEADERS = {
         "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'none'",
 }
 TYPES = {".glb": "model/gltf-binary", ".woff2": "font/woff2", ".webp": "image/webp",
-         ".wasm": "application/wasm", ".js": "application/javascript", ".bin": "application/octet-stream"}
+         ".pdf": "application/pdf", ".wasm": "application/wasm", ".js": "application/javascript", ".bin": "application/octet-stream"}
 
 
 class PreviewServer(ThreadingHTTPServer):

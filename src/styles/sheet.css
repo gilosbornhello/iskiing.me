@@ -177,3 +177,18 @@
   .sheet-license a{text-decoration:none}
 }
 .flat-device .sheet-tools a,.flat-device .flat-jumps a{display:none}
+
+#flat-map.dense .ski-label,#flat-map.dense .summit-label,#flat-map.dense .ski-line rect{transform:scale(var(--pin,1))}
+#flat-map.dense .ski-line rect{transform-box:fill-box;transform-origin:center}
+#flat-map.dense .ski-code.waiting:not(.is-current){display:none}
+#flat-map.dense .ski-line path:first-child{stroke-width:calc(6px * var(--stroke,.58))}
+#flat-map.dense .ski-line path:nth-child(2){stroke-width:calc(3px * var(--stroke,.58))}
+#flat-map.dense .ski-line.rope path:nth-child(2){stroke-width:calc(2px * var(--stroke,.58))}
+#flat-map.dense .ski-line path:nth-child(3){stroke-width:calc(10px * var(--pin,1))}
+#flat-map.dense .ski-line.is-current path:nth-child(2){stroke-width:calc(8px * var(--pin,1))}
+#flat-map.dense .ski-line.is-current path:first-child{stroke-width:calc(12px * var(--pin,1))}
+.sheet-row span,.sheet-active strong{overflow-wrap:anywhere;min-width:0}
+.sheet-row[hidden],.sheet-list[hidden]{display:none}
+.sheet-search{font:inherit;font-size:16px;background:#f3f8fc;border:1px solid #cfdeea;color:inherit;width:100%;border-radius:12px;margin:4px 0;padding:10px 12px}
+.sheet-no-result{margin:12px 0;color:#425b71}
+@media print{.sheet-search,.sheet-no-result{display:none}.sheet-list[hidden]{display:block}.sheet-row[hidden]{display:flex}}

@@ -27,7 +27,7 @@ export function loading(value:number,title?:string,sub?:string){
 /** Only the optimized web build has fingerprinted paths. Local tools and
  * external test harnesses can keep serving the unversioned source data. */
 export function fetchLayer(path:string,signal?:AbortSignal):Promise<Response>{
-  if(typeof window!=='undefined'&&window.snowLaunch?.layer&&(path.startsWith('/global/')||path.startsWith('/planet/')||path.startsWith('/resorts/')&&path.endsWith('/atlas.json'))){
+  if(typeof window!=='undefined'&&window.snowLaunch?.layer&&(path.startsWith('/global/')||path.startsWith('/planet/')||path.startsWith('/resorts/')&&(path.endsWith('/atlas.json')||path.endsWith('.bin')))){
     return window.snowLaunch.layer(path,signal)
   }
   return fetch(path,{signal})

@@ -2,10 +2,12 @@ import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
 import sharp from 'sharp'
-import { areas, catalog, load } from './global-harness.mjs'
+import { exhibitAreas as areas, catalog, load, supplementary } from './global-harness.mjs'
 import { useResort } from '../src/data/resorts.ts'
-import { china, circuits } from '../src/data/china.ts'
-import { modelIds, modelId } from '../src/data/series.ts'
+import { stories, circuits } from '../src/data/stories.ts'
+import { modelIds, modelId, collections, originals, regionOf, galleryLink } from '../src/data/series.ts'
+import { continent } from '../src/earth/geo.ts'
+import { nzKm } from '../src/data/featured.ts'
 import { exhibits, snapshot } from '../src/data/exhibits.generated.ts'
 import { prepareExhibit } from '../src/global/exhibit.ts'
 import { sheet, width, height } from '../src/scene/sheet.ts'
@@ -15,15 +17,40 @@ const file=path=>new URL('../public/'+path,import.meta.url)
 const json=path=>JSON.parse(readFileSync(file(path)))
 const motion=json('lodge/motion.json')
 const distance=(p,q)=>Math.hypot(...p.map((x,i)=>x-q[i]))
-test('China gallery counts single resorts, excludes the already covered combined board',()=>{
+test('Five regional collections count single areas once, separate simulated lines and exclude the combined board',()=>{
   assert.equal(snapshot,catalog.date)
   assert.equal(motion.date,snapshot)
   assert.equal(modelId('langshan'),'w1101207107')
   assert.equal(modelId('jikepulin'),'hemu')
-  for(const obj of [china,exhibits,circuits])assert.deepEqual(Object.keys(obj).sort(),[...modelIds].sort())
-  const unique=modelIds.filter(id=>id!==catalog.featured.id)
-  assert.equal(unique.length,13)
-  const total=k=>unique.reduce((n,id)=>n+exhibits[id][k],0)
+  for(const obj of [stories,exhibits,circuits])assert.deepEqual(Object.keys(obj).sort(),[...modelIds].sort())
+  assert.equal(new Set(modelIds).size,142)
+  assert.deepEqual(Object.values(collections).map(rows=>rows.length), [51,30,10,20,30])
+  for(const [zone,ids] of Object.entries(collections)){
+    for(const id of ids){
+      assert.equal(regionOf(id),zone)
+      assert.equal(galleryLink(id),zone==='CN'?'?view=china':'?view=featured&zone='+zone)
+      if(['CN','JP','NZ'].includes(zone))assert.equal(areas.find(a=>a.id===id).code,zone)
+    }
+    if(['JP','EU','NA'].includes(zone)){
+      const region=zone==='EU'?'欧洲':'北美洲'
+      const expected=catalog.areas.filter(a=>zone==='JP'?a.code==='JP':continent(a.code)===region)
+        .sort((a,b)=>b.km-a.km).slice(0,ids.length)
+      assert.deepEqual(ids,expected.map(a=>a.id))
+      assert.deepEqual(ids.map(id=>exhibits[id].km),expected.map(a=>a.km))
+    }
+  }
+  assert.equal(nzKm.length,24)
+  assert.deepEqual(nzKm,[...nzKm].sort((a,b)=>b-a))
+  assert.equal(supplementary.length,9)
+  assert.equal(supplementary.filter(a=>a.simulation==='tow').length,3)
+  assert.deepEqual(collections.NZ.slice(24),supplementary.filter(a=>a.simulation==='air').map(a=>a.id))
+  for(const area of supplementary){
+    assert.equal(exhibits[area.id].simulation,area.simulation)
+    assert(!catalog.areas.some(a=>a.id===area.id))
+    assert(!motion.rows[area.id])
+  }
+  assert.equal(originals.length,13)
+  const total=k=>originals.reduce((n,id)=>n+exhibits[id][k],0)
   assert.deepEqual(['runs','lifts','aerial'].map(total),[501,128,83])
   const on=catalog.areas.filter(a=>motion.rows[a.id][1]>0)
   const local=on.filter(a=>a.code==='CN')
@@ -54,6 +81,18 @@ for(const id of modelIds)test(id+' • independent map, local shots, short trans
   assert.equal(keys.size,record.runs+record.lifts)
   assert.equal(model.show.length,18)
   assert.equal(model.tour.length,8)
+  if(id==='dolomiti'||id==='amade')assert(model.sectors?.length>=5)
+  if(model.sectors){
+    const seen=new Set()
+    assert(model.sectors.length>=2 && model.sectors.length<=10)
+    for(const {title,center,length,yaw,landmarks} of model.sectors){
+      const primary=landmarks[0]
+      assert(title && primary.id.startsWith('L') && !seen.has(primary.id))
+      seen.add(primary.id)
+      assert(center.every(Number.isFinite) && Number.isFinite(yaw) && length>380)
+      assert(landmarks.length<=6 && landmarks.every(m=>keys.has(m.id)))
+    }
+  }
   for(const chapter of model.show){
     if(chapter.path){
       assert(keys.has(chapter.path),id+' '+chapter.path)
@@ -62,10 +101,18 @@ for(const id of modelIds)test(id+' • independent map, local shots, short trans
     assert(chapter.duration>0)
   }
   const down=atlas.routes.find(r=>r.id===model.hero),up=atlas.lifts.find(l=>l.id===model.lift)
-  assert(!up.surface && down.length>800)
-  assert(distance(up.loop[up.upSamples-1],down.points[0])<=155,id+' upper transfer')
-  assert(distance(up.loop[0],down.points.at(-1))<=155,id+' lower transfer')
   const net=createNetwork(atlas),legs=net.decode(record.plan)
+  assert(down&&up)
+  if(!model.cycle){
+    assert(!up.surface && down.length>800)
+    assert(distance(up.loop[up.upSamples-1],down.points[0])<=155,id+' upper transfer')
+    assert(distance(up.loop[0],down.points.at(-1))<=155,id+' lower transfer')
+  }else{
+    const round=net.encode(model.cycle.map(([key,start,end])=>({key,start,end})))
+    const twice=round+','+round
+    assert.equal(net.encode(net.decode(twice)),twice,id+' can repeat without an unconnected exit')
+    assert.equal(!!up.flight,record.simulation==='air')
+  }
   assert.equal(net.encode(legs),record.plan)
   assert(!legs[0].key.startsWith('L')&&!legs.at(-1).key.startsWith('L')&&legs.some(l=>l.key.startsWith('L')))
   const {traces}=sheet(flat)

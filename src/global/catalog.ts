@@ -1,5 +1,5 @@
 import { asset } from '../data/assets'
-import { fetchLayer } from '../loading'
+import { fetchLayer, versioned } from '../loading'
 
 /** Snapshot counts describe line segments, including shared tracks in multi-resort
  * areas. The global and country counts are deduplicated in the source pipeline. */
@@ -27,6 +27,8 @@ export interface GlobalArea {
   lit:number
   dem:boolean
   indoor:boolean
+  /** Game-only additions outside the trail survey. */
+  simulation?:'tow'|'air'
 }
 
 export interface GlobalCatalog {
@@ -46,6 +48,17 @@ export interface PreviewLine {
 }
 
 let pending:Promise<GlobalCatalog>|undefined
+
+// Supplemental experiences stay outside country totals and the global map.
+let scenarios:Promise<GlobalArea[]>|undefined
+export function loadScenarios(){
+  return scenarios??=fetch(versioned('/lodge/nz.json')).then(async r=>{
+    if(!r.ok)throw Error('新西兰模拟场景加载失败')
+    const {areas}=await r.json() as {areas:GlobalArea[]}
+    if(!areas?.every(a=>/^nz-[a-z-]+$/.test(a.id)&&a.code==='NZ'&&['tow','air'].includes(a.simulation??'')))throw Error('场景目录格式错误')
+    return areas
+  }).catch(error=>{scenarios=undefined;throw error})
+}
 
 export function findArea(catalog:GlobalCatalog,id:string) {
   return id===catalog.featured.id?catalog.featured:catalog.areas.find(entry=>entry.id===id)
@@ -100,5 +113,5 @@ export function decodePreview(bytes:Uint8Array):PreviewLine[]{
 
 export async function previewLines(id:string,signal?:AbortSignal){
   if(!validAreaId(id))throw Error('无效的雪场编号')
-  return decodePreview(await fetchBytes('/global/traces/'+id+'.bin',signal))
+  return decodePreview(await fetchBytes(id.startsWith('nz-')?'/resorts/'+id+'/trace.bin':'/global/traces/'+id+'.bin',signal))
 }

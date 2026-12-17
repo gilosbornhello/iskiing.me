@@ -19,6 +19,16 @@ interface Track {
   dz:number
 }
 
+/** An intersecting piste can begin in the middle of our descent. A distant
+ * skier about to finish it will re-enter here before the next turn. Include
+ * the new lap in the prediction, without treating the wrap as a traverse. */
+export function joining(rider:Rider,p:Vector3,seconds:number){
+  if((1-rider.progress)*rider.distance>seconds*40)return false
+  const [x,y,z]=rider.path.points[0]
+  return (x-p.x)**2+(z-p.z)**2+(y-p.y)**2<60**2&&
+    rider.timeAt(1)-rider.timeAt(rider.progress)<seconds
+}
+
 /** Traffic.drawRider hides skiers sharing the competition area. Also
  * exclude the tiny models fading into and out of a route at its ends. */
 export function onSnow(hero:Rider,guest:Rider) {
@@ -47,8 +57,8 @@ export class Overtake {
     this.count=0
     const p=hero.pos
     for (const other of nearby) {
-      if (other===hero || other.pos.distanceToSquared(p)>31**2) continue
-      if (Math.abs(other.pos.y-p.y)>15) continue
+      if (other===hero) continue
+      if ((other.pos.distanceToSquared(p)>31**2||Math.abs(other.pos.y-p.y)>15)&&!joining(other,p,steps*dt)) continue
       let probe=this.probes.get(other)
       if (!probe) {
         const n=riderCount(other.run,other.path)

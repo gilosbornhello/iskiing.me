@@ -1,5 +1,5 @@
 import { versioned } from '../loading'
-import { villageIds } from '../data/series'
+import { villageIds, galleryLink } from '../data/series'
 import { asset } from '../data/assets'
 import { icon, type Glyph } from './icons'
 import { $, action, button } from './chrome'
@@ -57,9 +57,9 @@ export function openDialog(kind:string,atlas:Atlas) {
           <span>${entry.id==='yunding'?`${runs} 条编号雪道　·　${lifts} 条主索道　·　${events} 项竞技场地`:`${runs} 段雪道　·　${lifts} 条上山线`}</span>
         </button>`
       }).join('')+`<button class="primary show-button" data-action="showcase">${icon('video',19)} 开始自动展播</button>
-      <button class="loop-button" data-action="loop">${icon('route',18)} 上山再滑一圈 <span>${resort.id==='yunding'?resort.lift+' 号索道':atlas.lifts.find(l=>l.id===resort.lift)?.name} ${icon('arrow',14)} ${resort.hero}</span></button>
+      <button class="loop-button" data-action="loop">${icon('route',18)} 上山再滑一圈 <span>${resort.cycle&&resort.cycle.length>2?resort.cycle.map(([key])=>key).join(' → '):(resort.id==='yunding'?resort.lift+' 号索道':atlas.lifts.find(l=>l.id===resort.lift)?.name)+' '+icon('arrow',14)+' '+resort.hero}</span></button>
       ${import.meta.env.MODE==='miniature'?'':`<div class="catalog-global">
-        <a href="?view=china">中国雪场 ${icon('map',15)}</a>
+        <a href="${galleryLink(resort.id)}">雪场精选 ${icon('map',15)}</a>
         <a href="?view=earth&amp;resort=${resort.id==='yunding'?'chongli':resort.id}">爱滑雪么首页 ${icon('arrow',15)}</a>
         <a href="?view=mountain&amp;resort=${resort.id==='yunding'?'chongli':resort.id}&amp;planner=1">全山连滑 ${icon('route',16)}</a>
       </div>`}

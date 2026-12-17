@@ -1,3 +1,4 @@
+import { stories } from '../data/stories'
 import { city, continent, searchKey, type Area, type Geo, wrap } from './geo'
 import type { GlobalCatalog } from '../global/catalog'
 
@@ -7,7 +8,7 @@ export function accepts(area:Area,filter:number){
     case 1:case 2:case 3:return area.grades[filter-1]>0
     case 4:return area.lit>0
     case 5:return area.indoor
-    case 6:return area.lifts>0
+    case 6:return area.lifts>0&&area.simulation!=='air'
     default:return true
   }
 }
@@ -58,8 +59,9 @@ const pinyin:Record<string,string>={
 const keys=new WeakMap<Area,{head:string[],more:string[],where:string}>()
 function index(a:Area){
   if(!keys.has(a)){
-    const head=[a.name,a.id,a.local].map(searchKey)
-    const more=[...a.aliases,pinyin[a.id],continent(a.code),zone(a)].filter(v=>v).map(searchKey)
+    const card=stories[a.id]
+    const head=[a.name,a.id,a.local,...(card?[card.name,card.english]:[])].map(searchKey)
+    const more=[...a.aliases,card?.region,a.simulation==='air'?'直升机 heli-ski':undefined,pinyin[a.id],continent(a.code),zone(a)].filter((v):v is string=>!!v).map(searchKey)
     keys.set(a,{head,more,where:searchKey(city(a))})
   }
   return keys.get(a)!

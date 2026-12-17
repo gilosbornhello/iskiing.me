@@ -68,19 +68,22 @@ try{
     await p.keyboard.press('Escape')
     await p.locator('body[data-view=earth]').waitFor()
   }
-  for(const view of ['china','running']){
+  for(const view of ['china','featured','running']){
     await p.goto(site.url+'?view='+view)
     await p.locator('body[data-ready=true][data-view='+view+']').waitFor()
     await p.evaluate(script)
     if(view==='china'){
-      await p.locator('[data-area-filter="新疆"]').press('Enter')
-      assert.equal(await p.locator('.c-shelf article').count(),4)
+      await p.locator('[data-area-filter="新增"]').press('Enter')
+      assert.equal(await p.locator('.c-shelf article').count(),38)
+    }else if(view==='featured'){
+      await p.locator('.c-select input').fill('Niseko')
+      await p.locator('[data-area=niseko]').waitFor()
     }else{
       await p.locator('.c-filters input').fill('吉克普林')
       await p.locator('[data-area=hemu]').waitFor()
     }
     await audit(view)
   }
-  console.log('Keyboard and 14 WCAG checks',issues.length,'issues',out)
+  console.log('Keyboard and 15 WCAG checks',issues.length,'issues',out)
   assert.equal(issues.length,0)
 }finally{await engine.close();await site.close()}

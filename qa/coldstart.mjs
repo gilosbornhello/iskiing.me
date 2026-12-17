@@ -50,7 +50,7 @@ try{
         // fonts and clouds which are allowed to finish after first interaction.
         await page.evaluate(async()=>{
           await document.fonts.ready
-          if(document.body.dataset.view==='china'){
+          if(['china','featured'].includes(document.body.dataset.view)){
             const first=[...document.images].filter(i=>i.loading!=='lazy'||i.getBoundingClientRect().top<innerHeight)
             await Promise.all(first.map(i=>i.decode()))
           }

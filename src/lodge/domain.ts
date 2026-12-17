@@ -18,7 +18,7 @@ export const sideName = (side: string) => side === 'wanlong' ? '万龙' : side =
 const lifts: Record<string,string> = {
   gondola:'吊厢', chair_lift:'吊椅', mixed_lift:'混合索道', cable_car:'往复式缆车',
   magic_carpet:'魔毯', 't-bar':'T 形拖牵', 'j-bar':'J 形拖牵', railway:'轨道列车', platter:'盘式拖牵',
-  rope_tow:'绳索拖牵', drag_lift:'拖牵', funicular:'地面缆车',
+  airlift:'模拟直升机', rope_tow:'绳索拖牵', drag_lift:'拖牵', funicular:'地面缆车',
 }
 const compare = new Intl.Collator('zh-Hans', {numeric:true,sensitivity:'base'})
 export const compact = (v: string) => v.toLowerCase().normalize('NFKD')

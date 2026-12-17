@@ -170,6 +170,11 @@ export class RideLens {
       fov=46
     }
     const cam=this.camera
+    if(lift && guest.lift.flight){
+      distance=Math.max(distance,24)
+      rise=Math.max(rise,5)
+      if(this.mode==='chase')angle+=.97
+    }
     if (!lift && this.mode==='chase') {
       if (portrait) {
         distance+=.48

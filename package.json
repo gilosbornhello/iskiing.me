@@ -1,6 +1,6 @@
 {
   "name": "iskiing-me",
-  "version": "2.1.2",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
   "description": "Explore global ski areas and ride their trails in an interactive browser-based simulator.",
@@ -34,6 +34,7 @@
     "tables": "node qa/catalogue.mjs",
     "stills": "node qa/stills.mjs",
     "brief": "node qa/brief.mjs",
+    "guide": "node --import tsx atelier/guide.mjs",
     "trailmap": "node qa/trailmap.mjs",
     "package": "bash deploy/package.sh",
     "handoff": "python3 deploy/complete.py",

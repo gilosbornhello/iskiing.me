@@ -110,6 +110,9 @@ def verify(require_movies):
             assert hashes.get(name)==code,name
         assert set(data)=={n for n in hashes if not n.endswith(".zip")},set(data)^set(hashes)
         assert PORTABLE in data and "开始演示.html" in data
+        standalone=z.read(PRESENT+"/"+PORTABLE)
+        embedded=re.findall(rb'id="asset:/resorts/([^/"]+)/',standalone)
+        assert set(embedded)=={b"yunding"} and len(standalone)<14*1024*1024
         if require_movies:
             assert FILMS<=set(data)
         print("Offline presentation items",len(data))
@@ -128,6 +131,17 @@ def verify(require_movies):
         assert "global/transport/xp.bin" not in files
         assert "global/cabins.glb.gz" in files and "globe.jpg" in files
         assert sum(k.startswith("global/sites/") for k in files)==4834
+        assert flat.read("featured.pdf").startswith(b"%PDF-")
+        assert files["featured.pdf"]==local(ROOT/"public/featured.pdf")
+        exhibits={k.split("/")[1] for k in files if k.startswith("resorts/") and k.endswith("/thumb.webp")}
+        assert len(exhibits)==141 and "chongli" not in exhibits
+        for key in exhibits|{"chongli"}:
+            for part in ["atlas.json","locator.webp","cover.webp","atlas.json.gz"]:
+                assert "resorts/"+key+"/"+part in files,(key,part)
+        assert len([k for k in exhibits if k.startswith("nz-")])==9
+        for key in (k for k in exhibits if k.startswith("nz-")):
+            for part in ["scenario.json","trace.bin","site.bin"]:
+                assert "resorts/"+key+"/"+part in files,(key,part)
         assert sum(k.endswith(".webp") and k.startswith("trials/") for k in files)>=18
         print("Equivalent site payloads",len(files))
     print("Verified all",len(hashes),"checksums and four archives")

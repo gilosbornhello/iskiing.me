@@ -17,6 +17,7 @@ export class Markers {
   enabled=true
   private pins:Pin[]=[]
   private detail:Item|null=null
+  private sector=0
   private readonly wrap=$('#markers')
   private readonly rig:CameraRig
   private readonly needle=$('#needle')
@@ -25,6 +26,10 @@ export class Markers {
 
   constructor(rig:CameraRig) {
     this.rig=rig
+    this.set(null,true)
+  }
+  viewSector(n:number) {
+    this.sector=n
     this.set(null,true)
   }
   set(item:Item|null,force=false){
@@ -38,7 +43,8 @@ export class Markers {
       this.pin(pts[0],isLift(item)?'下站':'起点','',0,31)
       this.pin(pts[index],isLift(item)?'上站':'终点','',1,31)
     }else{
-      resort.landmarks.forEach((m,i)=>{
+      const landmarks=resort.sectors?.[this.sector-1]?.landmarks??resort.landmarks
+      landmarks.forEach((m,i)=>{
         const el=this.pin(m.position,`<i>${icon(m.icon,15)}</i>`,m.id,i,[51,38,43,37][i]??37)
         const label=document.createElement('em')
         label.textContent=m.title

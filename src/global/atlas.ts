@@ -77,14 +77,68 @@ function prepareRun(s:Slope,field:SkiField,site:SiteData,coarse:boolean):Track{
     level:atGrade(s.kind),points,length:s.length,modelLength,
     top:Math.round(s.points[0][1]),bottom:Math.round(s.points.at(-1)![1]),
     angle:Math.round(Math.atan2(Math.abs(s.points[0][1]-s.points.at(-1)![1]),s.ground)*180/Math.PI),
-    width:null,corridor:s.width,source:'survey',
-    note:guessed+indoor+'开放地图线段，模型对弯道与横坡作了平滑处理。道宽为模拟值。',
+    width:null,corridor:s.width,source:site.area.simulation?'estimated':'survey',
+    note:site.area.simulation?'基于山体高程设计的模拟滑线，仅供游戏，不能用于实地导航。':guessed+indoor+'开放地图线段，模型对弯道与横坡作了平滑处理。道宽为模拟值。',
     osm:s.refs.filter(key=>/^w\d+$/.test(key)).map(key=>Number(key.slice(1))),
     guestCount:bigger?1:Math.max(1,Math.round(s.ground/gap)),
   }
 }
 
+/** The flying transfer has no cables or towers. Give both aircraft separate
+ * outbound and return arcs. Spread the terrain clearance over neighbouring
+ * samples so a bump on the ground does not make the aircraft pitch sharply. */
+function flight(s:Rope,field:SkiField):Ropeway{
+  const line=new Way(s.points)
+  const steps=Math.ceil(line.length/22),loop:Vector[]=[]
+  for(let i=0;i<=2*steps;i++){
+    const t=i/steps
+    const d=(1-Math.abs(1-t))*line.length
+    const p=line.get(d),dir=line.get(d+2).sub(line.get(d-2)).setY(0).normalize()
+    const gap=84*Math.sin(t*Math.PI)
+    const x=p.x+dir.z*gap,z=p.z-dir.x*gap
+    const y=field.at(x,z)+7+Math.abs(Math.sin(t*Math.PI))*142
+    loop.push([x,y,z])
+  }
+  for(let pass=0;pass<2;pass++){
+    const heights=loop.map(p=>p[1])
+    for(let i=0;i<loop.length;i++){
+      let weight=0,y=0
+      for(let k=-9;k<=9;k++){
+        const j=i+k
+        if(!loop[j])continue
+        const w=10-Math.abs(k)
+        weight+=w
+        y+=heights[j]*w
+      }
+      loop[i][1]=Math.max(heights[i]-3,y/weight)
+    }
+  }
+  // Ease to the actual loading point on both ends. Unconstrained smoothing
+  // can otherwise move a station tens of metres above the skiers.
+  for(let i=0;i<=2*steps;i++){
+    const p=loop[i]
+    const d=Math.min(i,Math.abs(steps-i),2*steps-i)
+    if(d<9){
+      const u=d/9
+      const floor=field.at(p[0],p[2])+7
+      const end=loop[d===i?0:Math.abs(steps-i)===d?steps:2*steps]
+      const hover=field.at(end[0],end[2])+7
+      p[1]=Math.max(floor,mix(hover,p[1],u*(2-u)))
+    }
+  }
+  loop[2*steps]=[...loop[0]]
+  const arc=new Way(loop,true)
+  const lift:Haul={
+    id:s.id,name:s.name,area:s.area,kind:s.kind,label:'模拟直升机接驳',gondola:true,surface:false,
+    type:'chair',flight:true,seats:5,count:2,length:arc.distances[steps],
+    drop:Math.round(s.points.at(-1)![1]-s.points[0][1]),cabinSpeed:27,
+    upSamples:steps+1,upEnd:arc.distances[steps]/arc.length,loop,
+  }
+  return {lift,supports:[]}
+}
+
 function prepareLift(s:Rope,field:SkiField,site:SiteData,coarse:boolean):Ropeway{
+  if(s.kind==='airlift')return flight(s,field)
   const line=new Way(s.points)
   const length=line.length
   const rail=s.kind==='railway'||s.kind==='funicular'
@@ -292,12 +346,15 @@ export function describe(data:SiteData,board:ReturnType<typeof compileAtlas>):Re
   show.push({...opening,time:'sunset',detail:'山间夕照'})
   const keys=[...(cable?['L'+cable.id]:[]),hero.id,...(a.id==='chongli'?['07','YW','WY','LW1']:[])]
   return {
-    id:a.id,name:a.name,english:a.local,region,base:'/global',scale:1000,center,heading,tilt:.71,
+    id:a.id,name:a.name,english:a.local,region,simulation:a.simulation,base:'/global',scale:1000,center,heading,tilt:.71,
     elevation:a.top,hero:hero.id,lift:cable?.id??'',cover:'/preview.jpg',counts:[runs.length,lifts.length,0],
     summit:{name:'雪道高点',point:summit,radius:240,yaw:heading},
     landmarks,highlights:[...new Set([...keys,...sorted.slice(0,8).map(r=>r.id)])],
     tour:show.filter(s=>!s.eye&&!s.time),show,
-    sources:'<p>OpenSkiData · '+data.date+' 快照。线路来自开放地图，建筑、道宽、灯光与索道运行均为模拟。'+
+    sources:a.simulation?'<p>公开高程上的模拟雪线。'+
+      (a.simulation==='air'?'直升机与接驳航线均为模拟，本场景不含索道。':'拖牵轨迹来自 OpenSkiData，雪线按山体设计。')+
+      '仅供游戏，请勿用于现场导航。</p><p><a href="/resorts/'+a.id+'/scenario.json" download>场景与来源</a> · <a href="/global/credits.html#terrain">高程署名</a></p>':
+      '<p>OpenSkiData · '+data.date+' 快照。线路来自开放地图，建筑、道宽、灯光与索道运行均为模拟。'+
       '场区包含分段及共享线路，不代表实时开放情况。请勿用于现场导航。</p>'+
       '<p><a href="/global/credits.html" target="_blank" rel="noopener">地图来源、地形署名与数据下载</a></p>',
   }

@@ -249,6 +249,14 @@ body[data-app=earth] #exhibit{width:100%;overflow:clip}
 }
 .e-page.e-sleep>:is(.e-hero,.e-discover,.e-footer){display:none}
 
+.e-regions{display:flex;align-items:stretch;gap:12px;margin-bottom:16px}
+.e-regions a{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;background:#112038;border:1px solid #b3d3ff24;color:#f5faff;font-size:15px;font-weight:700;border-radius:14px}
+.e-regions small{font-size:.9em;color:#9ccee4;font-weight:650;font-variant-numeric:tabular-nums}
+.e-regions a:hover,.e-regions a:active{background:#1c3659}
+@media(max-width:740px){
+ .e-regions{gap:6px;margin-bottom:12px}
+ .e-regions a{gap:1px;flex-direction:column;min-height:52px;font-size:13px;border-radius:11px}
+}
 .e-china-entry{display:inline-flex;align-items:center;color:#fff4e8;min-height:38px;gap:6px;font-size:15px;font-weight:720;white-space:nowrap}
 .e-china-entry svg{color:#ff9665}
 .e-china-entry:hover{color:#ffb58e}

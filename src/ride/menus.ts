@@ -32,7 +32,7 @@ function result(display:Display) {
     const item=s.guide.net.items.get(e.to)!
     const name=titleOf(item)
     return tile('continue',s.guide.value(e),isLift(item)?'cable':'skier',name,
-      (isLift(item)?'乘缆车':levels[item.level].title+' · 继续下滑')+(e.gap>6?' · 换乘 '+Math.round(e.gap)+' m':''),false)
+      (isLift(item)?(item.flight?'模拟飞行':item.surface?'地面上山':'乘缆车'):levels[item.level].title+' · 继续下滑')+(e.gap>6?' · 换乘 '+Math.round(e.gap)+' m':''),false)
   }).join('')
   const best=display.echo.beaten?'<strong class="rd-record">'+art('ghost',18)+' 本机新纪录</strong>':''
   const recap=s.history.length>1?'<p class="rd-copy">本次联滑 '+s.history.length+' 段 · 累计滑行 '+
@@ -226,7 +226,7 @@ function help() {
     ['腾空','点腾空或按空格。直滑时抓板，转向时转体，加速时后空翻。也可按 G、X、F 直接做动作。'],
     ['跳台与 U 型场地','经过跳台会自动起飞。云顶 U 型场地内加速持续转向可沿壁腾空，离沿前选动作。开启巡航可观看连续六次上壁示范。'],
     ['穿旗门','沿 500 米赛段穿过 8 道旗门。让上方白点移进两条门线，门框亮蓝即对准。极短雪场采用 4 圈、每圈 2 门的短道赛。过 4、6、8 门依次获得铜、银、金牌。穿过门心、连续过门和高速过门可加分。'],
-    ['联滑与换道','点左上路线或按 J 查看岔路，Q、E 预选左右分支，也可在岔口持续转向。P 开关巡航，R 选段出发。进站可乘缆车，L 切换索道倍速。'],
+    ['联滑与换道','点左上路线或按 J 查看岔路，Q、E 预选左右分支，也可在岔口持续转向。P 开关巡航，R 选段出发。进站可换乘，L 切换上山倍速。'],
     ['装备与镜头','B 切换单双板，T 选动作，C 切镜，V 看机位，数字 1 至 7 直接选择。双指缩放，右键拖动可环视。'],
     ['暂停与回放','Esc 暂停，Z 回看最近 6 秒，M 切换玩法，H 隐藏界面。轻点雪面或按 H 恢复。'],
   ]
@@ -254,7 +254,7 @@ export function menuHtml(display:Display) {
         label,desc,display.lens.number===i,String(i+1))).join('')+'</div>';break
     case 'mode':
       content='<p class="rd-copy">切换后从新一趟的起点开始。</p><div class="rd-picks">'+
-        tile('change','play','skier','自由滑','自由转向换道，乘缆车衔接下一段',s.mode==='play')+
+        tile('change','play','skier','自由滑','自由转向换道，换乘后衔接下一段',s.mode==='play')+
         tile('change','race','flag','旗门挑战','500 米、8 道门，极短雪场改为短赛制',s.mode==='race')+'</div>';break
   }
   return `<div class="rd-panel">

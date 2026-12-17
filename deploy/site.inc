@@ -19,6 +19,7 @@
         image/png png;
         video/mp4 mp4;
         application/zip zip;
+        application/pdf pdf;
     }
     default_type application/octet-stream;
     charset utf-8;
@@ -54,7 +55,7 @@
     }
     # Only URLs versioned from this build's data retain a long lifetime.
     # These .bin files already carry their own gzip wrapper.
-    location ~ ^/(global|planet)/.*\.bin$ {
+    location ~ ^/(global|planet|resorts)/.*\.bin$ {
         gzip off;
         if ($arg_v ~ "^[0-9a-f]{16}$") { expires 365d; }
         try_files $uri =404;
