@@ -37,7 +37,7 @@
   const local=!collection&&!plan&&!globe&&area==='yunding'
   const flatOnly=!collection&&!globe&&!plan&&(lodge||play||known)&&area!=='yunding'&&(typeof WebGL2RenderingContext==='undefined'||typeof WebAssembly==='undefined')
   const saving=navigator.connection?.saveData||/^(slow-)?[23]g$/i.test(navigator.connection?.effectiveType)||/NetType\/[23]G\b/i.test(navigator.userAgent)
-  const tips=collection?['点自动展播，跟着缆车和滑手上下山','选三维沙盘，自己转动整座雪场','平面雪道图适合网络较慢时查看']:globe?['拖动地球，找找下一座想去的雪山','搜雪场名，可以直接飞到山脚','完成一趟下滑，在「我的雪季」留下足迹']:
+  const tips=demo?['跟她刻两个弯，滑动雪面就能接管','向左右滑动转弯，向下滑动刹车','想再看一次示范，点「巡航」']:collection?['点自动展播，跟着缆车和滑手上下山','选三维沙盘，自己转动整座雪场','平面雪道图适合网络较慢时查看']:globe?['拖动地球，找找下一座想去的雪山','搜雪场名，可以直接飞到山脚','完成一趟下滑，在「我的雪季」留下足迹']:
     play?['左右转弯，上推加速，下拉刹车','打开镜头菜单，可以回看刚才的滑行','中途切换单板或双板，进度会保留','在岔路前点路牌，换一条雪道']:
     ['双指放大雪场，看看林间的滑手','点一条雪道，跟着滑手穿过弯道','换到第一视角，看雪道在脚下展开','试试从山脚坐缆车回到山顶']
   if(!collection&&!globe&&area==='yunding')box.querySelector('.load-area').textContent='中国 · 崇礼'

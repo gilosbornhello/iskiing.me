@@ -79,14 +79,33 @@ write(root+'/index.html',html)
 // an initial route as data so there is no redirect or second boot document.
 const demo='view=play&resort=chongli&route=8C&look=ponytail&gear=board&skill=extreme&auto=1&camera=chase&intro=carve&at=.19&paused=0&time=day&suit=%23f46332'
 const tagline='在崇礼云顶，跟着单板滑手沿 8C 向日葵连续刻滑。转向就能接手。'
+// Keep the response below the home page's compressed size. Use the
+// actual turn from the home page without another request on a cold phone.
+const still=await sharp(read('src/earth/media/tour.webp')).resize(240).webp({quality:28,effort:6}).toBuffer()
+const turn='data:image/webp;base64,'+still.toString('base64')
+const teaser=`<div class="load-peak" role="img" aria-label="云顶 8C 向日葵单板刻滑示范">
+  <b>8C 向日葵<small>单板刻滑</small></b></div>`
+const splash=`<style>
+#loader .load-peak{display:flex;align-items:flex-end;background-size:cover;width:min(82vw,390px);height:min(30vh,48vw,220px);border-radius:18px;margin:22px 0;mask-image:none;-webkit-mask-image:none;mix-blend-mode:normal;overflow:hidden}
+.load-peak b{width:100%;padding:35px 18px 16px;color:white;line-height:1.25;font-size:21px;background:linear-gradient(transparent,#051831a6 49%,#051831e6)}
+.load-peak small{display:block;margin-top:6px;font-size:13px;font-weight:500}
+@media(max-height:510px){#loader .load-peak{width:100%;height:min(50vh,22vw);margin:0}.load-peak b{font-size:18px;padding:18px 12px 10px}}
+</style>`
+const {main,model,ride}=preloads
 const card=html.replace('data-loader data-rev=', 'data-loader data-demo="'+demo.replaceAll('&','&amp;')+'" data-rev=')
+  .replace(image,turn)
+  .replace('</head>',splash+'</head>')
+  .replace('<div class="load-peak" aria-hidden="true"></div>',teaser)
+  .replace('class="load-area">全球雪场','class="load-area">崇礼 · 密苑云顶')
+  .replace(attr(preloads),attr({main,model,ride}))
   .replaceAll('爱滑雪么 · iskiing.me','爱滑雪么 · 云顶单板刻滑 | iskiing.me')
   .replace(/(<meta (?:property="og:description"|name="description") content=")[^"]+/g, '$1'+tagline)
   .replace('https://www.iskiing.me/globe.jpg?v=211','https://www.iskiing.me/carve/cover.jpg')
   .replace(/(<meta property="og:image:alt" content=")[^"]+/, '$1爱滑雪么 · 云顶单板刻滑')
   .replace('rel="canonical" href="https://www.iskiing.me/"','rel="canonical" href="https://www.iskiing.me/carve/"')
 assert(card.includes('data-demo=')&&card.includes('/carve/cover.jpg')&&card.includes(launch))
-assert(bytes(card)<15360,'Carve page budget exceeded')
+assert(card.includes(teaser)&&card.includes(turn)&&!card.includes(image)&&!card.includes(attr(preloads)))
+assert(bytes(card)<=bytes(html),'Carve page budget exceeded')
 write(root+'/carve/index.html',card)
 rmSync(root+'/.vite',{recursive:true})
 console.log('gzip bytes (level 2) · HTML',bytes(html),'base',bytes(starter),'HD additions',bytes(detail))
