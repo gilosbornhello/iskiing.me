@@ -76,6 +76,7 @@ function welcomePage(){
     <section class="e-discover e-wrap" aria-label="更多玩法">
       <div class="e-subhead">
         <h2>更多玩法</h2>
+        <a class="e-china-entry" href="?view=china">${icon('mountain',18)}中国雪场</a>
         <button class="e-screen" data-section="cinema">${icon('film',17)}雪景影厅</button>
         <button data-section="guide">${icon('help',17)}玩法指南</button>
       </div>

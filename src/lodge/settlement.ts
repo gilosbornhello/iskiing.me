@@ -7,14 +7,18 @@ import type { HeightField } from '../scene/field'
 import type { Mountain } from '../scene/world'
 import { Parts } from '../global/facilities'
 import type { Directory } from './domain'
+import { getGlobal } from '../global/site'
+import { versioned } from '../loading'
+import { villageIds } from '../data/series'
 import type { Place } from './places'
 import { facade } from './facades'
 
 /** Public OSM exterior rings. No height or facade in this layer is a surveyed
  * property. The geometry is illustrative and never enters the ski field. */
+type Village=Pick<Directory,'id'|'sides'|'local'>
 interface Base {
   id: string
-  properties: { area: string, building: string }
+  properties: { area: string, building: string, levels?: number }
   geometry: {coordinates:[number,number][][]}
 }
 type Bounds = [number,number,number,number]
@@ -45,7 +49,7 @@ function inside(x: number,z: number,outline: Point[]) {
   return yes
 }
 
-function prepare(dir: Directory, field: HeightField, data: Base): Building {
+function prepare(dir: Village, field: HeightField, data: Base): Building {
   const ring: Point[] = data.geometry.coordinates[0].slice(0,-1).map(([lon,lat]) => {
     const [x,,z] = dir.local(lon,lat)
     return [x,z]
@@ -57,8 +61,8 @@ function prepare(dir: Directory, field: HeightField, data: Base): Building {
   const low = Math.min(...ground), high = Math.max(...ground)
   const {building} = data.properties
   const glass = data.id === 'way/1153883028' || data.id === 'way/1153883030'
-  const floors = building === 'hotel' ? 6 : building === 'apartments' ? 5 :
-    data.id === 'way/1153883032' ? 4 : data.id === 'way/1153883045' ? 1 : 2
+  const floors = data.properties.levels ?? (building === 'hotel' ? 6 : building === 'apartments' ? 5 :
+    data.id === 'way/1153883032' ? 4 : data.id === 'way/1153883045' ? 1 : 2)
   const base = low-1.7, height = floors*(glass ? 5.1 : 3.9)
   const eaves = high-Math.min(height*.25,(high-low)*.43)+height
   let longest = 0, side = 0, heading = 0, width = 0
@@ -83,8 +87,8 @@ function prepare(dir: Directory, field: HeightField, data: Base): Building {
     roof:{center,width,peak,heading}}
 }
 
-export function buildings(dir: Directory, field: HeightField, rows: Base[], places: Place[]) {
-  const all = rows.filter(row => dir.sides.some(side => row.properties.area===side))
+export function buildings(dir: Village, field: HeightField, rows: Base[], places: Place[]) {
+  const all = rows.filter(row => row.properties.area===dir.id || dir.sides.some(side => row.properties.area===side))
     .map(row => prepare(dir,field,row))
   for (const p of places) {
     if (!p.position || !p.osm) continue
@@ -222,13 +226,15 @@ function details(world: Mountain,all: Building[]) {
   parts.attach(world,'檐口与露台')
 }
 
-export async function settlement(world: Mountain,dir: Directory,places: Place[]) {
-  const path = asset('/lodge/chongli.json')
+export async function settlement(world: Mountain,dir: Village,places: Place[]) {
+  if(!villageIds.includes(dir.id))return false
+  const path = versioned(asset('/lodge/'+(dir.sides.length?'chongli':dir.id)+'.json'))
   if (location.protocol==='file:' && path.startsWith('/')) return false
   const response = await fetch(path)
   if (!response.ok) return false
   const {features} = await response.json() as {features: Base[]}
   const all = buildings(dir,world.field,features,places)
+  if(!all.length)return false
   const [caps,stone,glass] = townGeometry(all)
   const roofs = new Mesh(caps,world.enamel)
   roofs.name = '积雪屋顶'
@@ -238,4 +244,14 @@ export async function settlement(world: Mountain,dir: Directory,places: Place[])
   world.forest.clearSites?.(all.map(b => b.bounds))
   world.scene.add(roofs,wood,windows)
   return true
+}
+
+export async function addVillage(world:Mountain) {
+  const site=getGlobal(world.atlas)
+  if(!site)return
+  const id=site.area.id
+  const sides:Village['sides']=id==='chongli'?['wanlong','genting']:id==='wanlong'||id==='genting'?[id]:[]
+  if(await settlement(world,{id,local:(lon,lat)=>site.xy(lon,lat),sides},[])){
+    document.dispatchEvent(new CustomEvent('iskiing:invalidate',{detail:{shadows:true}}))
+  }
 }

@@ -554,7 +554,7 @@ export class Interface {
       if(!b)return
       const data=b.dataset
       if(data.resort){
-        const selected=findResort(data.resort)
+        const selected=data.resort===resort.id?resort:findResort(data.resort)
         this.modal.close()
         if(selected===resort)this.home()
         else location.assign('?resort='+encodeURIComponent(selected.id))

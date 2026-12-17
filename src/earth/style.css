@@ -251,3 +251,17 @@ body[data-app=earth] #exhibit{width:100%;overflow:clip}
   .e-page *,.e-page *:before,.e-page *:after{animation:none!important;transition-duration:.01ms!important}
 }
 .e-page.e-sleep>:is(.e-hero,.e-discover,.e-footer){display:none}
+
+.e-china-entry{display:inline-flex;align-items:center;color:#fff4e8;min-height:38px;gap:6px;font-size:15px;font-weight:720;white-space:nowrap}
+.e-china-entry svg{color:#ff9665}
+.e-china-entry:hover{color:#ffb58e}
+@media(max-width:730px){
+ .e-discover .e-subhead{gap:clamp(7px,3.25vw,22px)}
+ .e-china-entry{font-size:clamp(11px,3vw,14px);gap:4px}
+}
+@media(max-width:395px){
+ .e-discover .e-subhead{justify-content:space-between;gap:5px}
+ .e-discover .e-subhead svg{width:13px}
+ .e-discover .e-subhead h2{margin-right:0;font-size:15px}
+}
+@media(max-width:343px){.e-subhead [data-section=guide] svg{display:none}}

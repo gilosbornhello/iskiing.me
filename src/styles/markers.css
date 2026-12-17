@@ -20,6 +20,7 @@
   pointer-events:auto;
   transition:scale .16s;
 }
+.pin em{font-style:normal;max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pin i{display:grid;place-items:center;width:22px;height:22px;background:var(--accent);color:white;border-radius:50%}
 .pin.pin-summit{--accent:#173550}
 .pin.pin-HP{--accent:#ed592e}
@@ -31,6 +32,7 @@
 .pin span:hover{scale:1.065}
 @media(max-width:730px),(max-height:570px){
   .pin span{font-size:10.5px;gap:4px;height:25px;padding:0 8px 0 4px}
+  .pin em{max-width:9em}
   .pin i {width:18px;height:18px}
   .pin svg{width:12px;height:12px}
   .pin small{display:none}

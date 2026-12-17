@@ -68,6 +68,19 @@ try{
     await p.keyboard.press('Escape')
     await p.locator('body[data-view=earth]').waitFor()
   }
-  console.log('Keyboard and 12 WCAG checks',issues.length,'issues',out)
+  for(const view of ['china','running']){
+    await p.goto(site.url+'?view='+view)
+    await p.locator('body[data-ready=true][data-view='+view+']').waitFor()
+    await p.evaluate(script)
+    if(view==='china'){
+      await p.locator('[data-area-filter="新疆"]').press('Enter')
+      assert.equal(await p.locator('.c-shelf article').count(),4)
+    }else{
+      await p.locator('.c-filters input').fill('吉克普林')
+      await p.locator('[data-area=hemu]').waitFor()
+    }
+    await audit(view)
+  }
+  console.log('Keyboard and 14 WCAG checks',issues.length,'issues',out)
   assert.equal(issues.length,0)
 }finally{await engine.close();await site.close()}

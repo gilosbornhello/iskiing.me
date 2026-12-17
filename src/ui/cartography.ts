@@ -1,6 +1,7 @@
+import { hasModel,modelId } from '../data/series'
 import { asset } from '../data/assets'
 import { fetchLayer, versioned } from '../loading'
-import { isLift, keyOf, resort, type Atlas } from '../data/resorts'
+import { isLift, keyOf, resort, useResort, type Resort, type Atlas } from '../data/resorts'
 import { sheet, width, height, type XY, type Trace } from '../scene/sheet'
 import { clamp } from '../scene/path'
 
@@ -63,9 +64,12 @@ export function mountain({traces,summit,unit}:Drawn){
 }
 
 export async function loadMap(){
-  const res=await fetchLayer(asset(resort.base+'/atlas.json'))
+  const id=modelId(new URLSearchParams(location.search).get('resort'))
+  const base=import.meta.env.MODE!=='miniature'&&hasModel(id)?'/resorts/'+id:resort.base
+  const res=await fetchLayer(asset(base+'/atlas.json'))
   if(!res.ok)throw Error('线路资料暂时无法加载')
-  const dataset=await res.json() as Atlas
+  const dataset=await res.json() as Atlas & {exhibit?:Pick<Resort,'id'|'name'|'english'|'region'|'base'|'summit'|'elevation'>}
+  if(dataset.exhibit&&dataset.exhibit.id===id&&hasModel(id))useResort({...resort,...dataset.exhibit})
   if(!dataset.locator||dataset.version!==1)throw Error('暂未提供平面底图')
   return sheet(dataset)
 }

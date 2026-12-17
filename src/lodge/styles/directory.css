@@ -136,3 +136,6 @@
   .lod-tabs button:hover,.lod-filter button[aria-pressed=false]:hover {color:var(--teal);background:#e2f0f5}
   .lod .lod-inline:hover {background:#c7eae7}
 }
+
+.lod-guide-prompt a.lod-mini-link{flex:1;display:flex;align-items:center;justify-content:center;min-height:42px;color:#16465e;background:#e5eff6;font-size:13px;font-weight:700;text-decoration:none;border-radius:12px}
+.lod-guide-prompt a.lod-mini-link:nth-child(2){background:#12645f;color:#fff}

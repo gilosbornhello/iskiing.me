@@ -23,6 +23,13 @@ GUIDE="""iSkiing.me　环球雪境 3D
     在解压出的 www.iskiing.me 文件夹运行 python3 preview.py --open。
     地图与滑行均为模拟。雪场快照不含实时开放状态，不可用于现场导航。
 
+中国首批 13 座雪场
+    微信打开 https://www.iskiing.me/?view=china 或扫描「网站与模型/docs/中国雪场微信入口.png」。
+    点封面看 18 个镜头自动循环。「环游」会自动乘缆车上山和跟滑下山。
+    「连滑」会自动完成一条推荐路线，转向或踩踏板可随时接管。
+    中国自运行名单 https://www.iskiing.me/?view=running&country=CN
+    「网站与模型/docs/中国首批雪场.md」列出每座雪场的展播、环游、沙盘与平面图地址。
+
 看独立云顶演示
     解压整个文件夹，双击同级的「开始演示.html」。
     在首页选「自动展播」，18 段镜头从白天走到夜场。

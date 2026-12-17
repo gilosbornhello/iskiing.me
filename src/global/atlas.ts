@@ -187,8 +187,11 @@ function prepareLift(s:Rope,field:SkiField,site:SiteData,coarse:boolean):Ropeway
   const count=Math.max(2,Math.min(54,Math.round(arc.length/gap/2)*2))
   const seats=surface?2:(s.seats??(gondola?8:4))
   const label=(s.seats&&s.seats>1?s.seats+' 人':'')+(labels[s.kind]??'上山线')
+  // Historical map suffixes on the two Sun Mountain lifts read like a live
+  // status. Keep the raw labels in the source export, omit them on the map.
+  const name=site.id==='yabuli'?s.name.replace(/\s*对客开放区?$/,''):s.name
   const lift:Haul={
-    id:s.id,name:s.name,area:s.area,kind:s.kind,label,gondola,surface,
+    id:s.id,name,area:s.area,kind:s.kind,label,gondola,surface,
     type:s.kind==='mixed_lift'?'mixed':s.bubble&&!gondola?'bubble':'chair',
     seats,count,length:s.length,drop:Math.round(s.points.at(-1)![1]-s.points[0][1]),
     cabinSpeed:speed,upSamples,upEnd:arc.distances[upSamples-1]/arc.length,loop,

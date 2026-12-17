@@ -59,7 +59,7 @@
         if ($arg_v ~ "^[0-9a-f]{16}$") { expires 365d; }
         try_files $uri =404;
     }
-    location ~ ^/(global|planet|trials|films|resorts)/ {
+    location ~ ^/(global|planet|trials|films|resorts|lodge)/ {
         if ($arg_v ~ "^[0-9a-f]{16}$") { expires 365d; }
         try_files $uri =404;
     }

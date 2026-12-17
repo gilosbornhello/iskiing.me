@@ -50,6 +50,10 @@ try{
         // fonts and clouds which are allowed to finish after first interaction.
         await page.evaluate(async()=>{
           await document.fonts.ready
+          if(document.body.dataset.view==='china'){
+            const first=[...document.images].filter(i=>i.loading!=='lazy'||i.getBoundingClientRect().top<innerHeight)
+            await Promise.all(first.map(i=>i.decode()))
+          }
           if(document.body.dataset.view==='earth'){
             const bg=[...document.querySelectorAll('.e-thumbnail')].map(el=>getComputedStyle(el).backgroundImage)
             await Promise.all(bg.map(src=>new Promise(resolve=>{
@@ -66,7 +70,7 @@ try{
           const n=window.timing(),requests=window.requests()
           const extra=label=>/-hd-|^detail-/.test(label)
           return {ttfb:Math.round(n.responseStart),firstPaint:Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime||0),
-            ready:Math.round(window.boot.at),drawn:Math.round(window.boot.drawn),bytesAtReady:window.boot.bytes,
+            visible:Math.round(performance.now()),ready:Math.round(window.boot.at),drawn:Math.round(window.boot.drawn),bytesAtReady:window.boot.bytes,
             bytes:requests.reduce((v,r)=>v+(extra(r[0])?0:r[4]),n.transferSize||0),phases:window.phases,requests}
         })
         logs.push(report)

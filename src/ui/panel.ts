@@ -46,10 +46,10 @@ function detail(item:Item,datum:number) {
   const stats=lift?[
     ['资料长度',fmt(item.length!)+' m'],
     ['站间落差',item.drop?item.drop+' m':'约 '+fmt(points.at(-1)![1]-points[0][1])+' m'],
-    ['座位',item.seats+' 人'],
+    resort.id==='yunding'?['座位',item.seats+' 人']:['模拟速度',item.cabinSpeed.toFixed(1)+' m/s'],
   ]:[
     ['模型长度',fmt(item.modelLength)+' m'],['模型落差',fmt(item.top-item.bottom)+' m'],
-    ...(item.width?[[park?'场地宽度':'参考宽度',item.width+' m']]:[['分区',item.id.replace(/[A-Z]+$/,'')+' 区']]),
+    ...(resort.id!=='yunding'?[['模拟宽度',fmt(item.corridor)+' m']]:item.width?[[park?'场地宽度':'参考宽度',item.width+' m']]:[['分区',item.id.replace(/[A-Z]+$/,'')+' 区']]),
   ]
   if(!lift&&!item.width&&(park||item.source==='practice'))stats.splice(2,1)
   const detailLine=lift?liftType(item):park?(item.length?'赛时参考长度 '+fmt(item.length)+' m'+(item.angle?' · '+item.angle+'°':''):'比赛场地模拟'):item.source==='practice'?'地图补充 · 雪包练习坡':`资料长度 ${fmt(item.length!)} m${item.angle?' · 参考坡度 '+item.angle+'°':''}`
@@ -58,21 +58,21 @@ function detail(item:Item,datum:number) {
       <div class="inline-tools">${action('copy',location.protocol==='file:'?'复制线路名称':'复制线路链接','copy','',17)}${action('dismiss','关闭详情','close')}</div>
     </div>
     <div class="detail-title">
-      <p>${mark(level)}${levels[level].title}${park||lift?'':'道'}<span>·</span>${lift?'主索道':quality[item.source]}</p>
+      <p>${mark(level)}${levels[level].title}${park||lift?'':'道'}<span>·</span>${lift?(resort.id==='yunding'?'主索道':'上山线'):quality[item.source]}</p>
       <h2>${keyOf(item)}</h2>
     </div>
     <div class="detail-numbers">${stats.map(([title,value])=>`<div><small>${title}</small><strong>${value}</strong></div>`).join('')}</div>
     ${profile(points,datum,color)}
     <div class="detail-copy">
       <p>${detailLine}</p>
-      <p>${lift?'按资料吊具数双向循环，运行速度为模拟值。':item.note||'公开线形经地形拟合，起止点和资料长度可能不同。'}</p>
+      <p>${lift?(resort.id==='yunding'?'按资料吊具数双向循环，运行速度为模拟值。':'上山线路来自公开地图，吊具数量、站房和运行速度均为模拟。'):item.note||'公开线形经地形拟合，起止点和资料长度可能不同。'}</p>
     </div>
     <div class="actions"><button class="primary" data-action="follow">${icon(lift?'cable':'skier',20)}${lift?'搭乘索道':'跟随滑手'}${icon('arrow',17)}</button></div>`
 }
 
 function listRow(r:Item){
   const level=itemLevel(r)
-  const label=isLift(r)?(r.type==='mixed'?'混合式':r.seats+' 人吊椅'):
+  const label=isLift(r)?(r.label||(r.type==='mixed'?'混合式':r.seats+' 人吊椅')):
     r.source==='partial'?'连接段':r.source==='estimated'?'推定':fmt(r.modelLength)+' m'
   const id=!isLift(r)&&r.source==='practice'?'练习':r.id
   return `<button class="result" data-item="${itemKey(r)}">
@@ -142,7 +142,7 @@ export class Panel {
       </div>
       <label class="lookup">${icon('search',17)}<input type="search" aria-label="搜索雪道、场地或索道" placeholder="输入编号或名称" autocomplete="off"></label>
       <div class="category-row" role="group" aria-label="筛选类别">
-        ${categories.map(k=>`<button data-category="${k}">${k==='all'?'全部':k==='park'?'竞技':levels[k].title}</button>`).join('')}
+        ${categories.filter(k=>k==='all'||this.items.some(item=>itemLevel(item)===k)).map(k=>`<button data-category="${k}">${k==='all'?'全部':k==='park'?'竞技':levels[k].title}</button>`).join('')}
       </div>
       <div id="matches" tabindex="0" role="region" aria-label="匹配的线路"></div>`
     const input=$<HTMLInputElement>('.lookup input')

@@ -37,7 +37,7 @@ export function mountChrome(atlas:Atlas) {
       <p class="location">${icon('pin',15)}<span>${resort.region}</span></p>
       <h1 id="title">${resort.name}</h1>
       <p class="english" lang="en">${resort.english}</p>
-      <div class="facts"><span><strong>${counts[0]}</strong> 条编号雪道</span><i></i><span><strong>${counts[1]}</strong> 条索道</span><i></i><span><strong>1 ∶ ${resort.scale}</strong></span></div>
+      <div class="facts"><span><strong>${counts[0]}</strong> ${resort.id==='yunding'?'条编号雪道':'段雪道'}</span><i></i><span><strong>${counts[1]}</strong> ${resort.id==='yunding'?'条索道':'条上山线'}</span><i></i><span><strong>1 ∶ ${resort.scale}</strong></span></div>
       <div class="open-index glass">
         <button data-action="index" aria-label="打开雪道索引">${icon('map',18)}雪道索引</button>
         <button data-action="screening" title="自动循环展播 ${resort.show.length} 个镜头">${icon('play',15)}自动展播</button>
@@ -60,7 +60,7 @@ export function mountChrome(atlas:Atlas) {
       ${action('layers','图层与显示比例','layers','glass')}
     </div>
     <section class="legend" aria-label="按难度查看雪道">
-      ${(['easy','intermediate','advanced','park'] as const).map(k=>`<button data-level="${k}" aria-pressed="false">${mark(k)}${k==='park'?'竞技':levels[k].title}</button>`).join('')}
+      ${(['easy','intermediate','advanced','park'] as const).filter(k=>atlas.routes.some(r=>r.level===k)).map(k=>`<button data-level="${k}" aria-pressed="false">${mark(k)}${k==='park'?'竞技':levels[k].title}</button>`).join('')}
     </section>
     <nav class="dock glass" aria-label="浏览方式与动画">
       <div class="transport">

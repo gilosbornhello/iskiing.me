@@ -16,24 +16,31 @@
     if(badge.lastElementChild.textContent!==label)badge.lastElementChild.textContent=label
   }
   const query=new URLSearchParams(location.search)
-  const level=query.get('resort')
-  const view=query.get('view')||(level==='yunding'||['route','spin','map','cinema','paused','framing'].some(k=>query.has(k))?'resort':'earth')
+  const raw=query.get('resort')
+  const level=raw==='langshan'?'w1101207107':raw==='jikepulin'?'hemu':raw
+  const known=!!versions['/resorts/'+level+'/']
+  const view=query.get('view')||(known||level==='yunding'||['route','spin','map','cinema','paused','framing'].some(k=>query.has(k))?'resort':'earth')
   const plan=view==='plan',play=view==='play'||view==='race',lodge=view==='mountain'
-  const area=lodge||play?level||(lodge?'chongli':'yunding'):'yunding'
+  const collection=view==='china'||view==='running'
+  const area=lodge||play?level||(lodge?'chongli':'yunding'):known?level:'yunding'
+  const resource='/resorts/'+area+'/'
   const atlas=view==='map'||view==='search'
   const globe=atlas||['earth','passport','expedition','trials','guide','cinema','challenge','preferences','favorites'].includes(view)
-  const local=!plan&&!globe&&area==='yunding'
-  const flatOnly=(lodge||play)&&area!=='yunding'&&(typeof WebGL2RenderingContext==='undefined'||typeof WebAssembly==='undefined')
+  const local=!collection&&!plan&&!globe&&area==='yunding'
+  const flatOnly=!collection&&!globe&&!plan&&(lodge||play||known)&&area!=='yunding'&&(typeof WebGL2RenderingContext==='undefined'||typeof WebAssembly==='undefined')
   const saving=navigator.connection?.saveData||/^(slow-)?[23]g$/i.test(navigator.connection?.effectiveType)||/NetType\/[23]G\b/i.test(navigator.userAgent)
-  const tips=globe?['拖动地球，找找下一座想去的雪山','搜雪场名，可以直接飞到山脚','完成一趟下滑，在「我的雪季」留下足迹']:
+  const tips=collection?['点自动展播，跟着缆车和滑手上下山','选三维沙盘，自己转动整座雪场','平面雪道图适合网络较慢时查看']:globe?['拖动地球，找找下一座想去的雪山','搜雪场名，可以直接飞到山脚','完成一趟下滑，在「我的雪季」留下足迹']:
     play?['左右转弯，上推加速，下拉刹车','打开镜头菜单，可以回看刚才的滑行','中途切换单板或双板，进度会保留','在岔路前点路牌，换一条雪道']:
     ['双指放大雪场，看看林间的滑手','点一条雪道，跟着滑手穿过弯道','换到第一视角，看雪道在脚下展开','试试从山脚坐缆车回到山顶']
-  if(!globe&&area==='yunding')box.querySelector('.load-area').textContent='中国 · 崇礼'
-  if(globe){
+  if(!collection&&!globe&&area==='yunding')box.querySelector('.load-area').textContent='中国 · 崇礼'
+  if(collection){
+    box.querySelector('.load-area').textContent=view==='china'?'中国微缩雪场':'全球雪场名单'
+    quickLink.hidden=true
+  }else if(globe){
     box.classList.add('world-loading')
     quickLink.textContent='打开云顶平面图 →'
   }else if(!local&&!plan){
-    quickLink.href='?view=map&preview=1&resort='+encodeURIComponent(area)
+    quickLink.href=(known?'?view=plan&resort=':'?view=map&preview=1&resort=')+encodeURIComponent(area)
     quickLink.textContent='先看平面雪道图 →'
   }else if(plan)quickLink.hidden=true
   let turn=0,percent=0,finished=false
@@ -41,6 +48,13 @@
   speed(saving?'省流模式':'按需加载')
   const hints=setInterval(()=>{
     if(!box.hidden){
+      if(local&&!play&&!box.querySelector('.light-exhibit')){
+        const lite=document.createElement('a')
+        lite.className='light-map light-exhibit'
+        lite.href='?view=resort&resort=genting&paused=0'
+        lite.textContent='打开轻量版云顶沙盘 →'
+        quickLink.before(lite)
+      }
       const slow=Date.now()-lastChange>9000
       again.hidden=!slow
       tip.textContent=slow?'网络较慢，可以继续等待或重新加载':tips[++turn%tips.length]
@@ -197,7 +211,7 @@
   function slot(path){
     if(path===kit)return 'kit'
     if(path===catalog)return 'catalog'
-    if(path==='/resorts/yunding/atlas.json')return 'plan'
+    if(path===resource+'atlas.json')return 'plan'
     if(path.startsWith('/global/sites/')){
       let hash=0
       for(const c of path)hash=Math.imul(hash,31)+c.charCodeAt(0)
@@ -215,7 +229,7 @@
       show(.1+.55*amount,source?'雪场目录已就绪':'正在读取全球雪场目录',source&&source!=='network'?'本机加速 · 已复用目录':'先加载名称和位置，选中后再读取地形')
       return
     }
-    if(!play&&!lodge)return
+    if(!play&&!lodge&&!known)return
     if(path==='code')codeFraction=Math.max(codeFraction,amount)
     else if(path===kit)kitFraction=Math.max(kitFraction,amount)
     else if(path===site)siteFraction=Math.max(siteFraction,amount)
@@ -299,7 +313,7 @@
         if(css)link.as='style'
       }
       link.href=url
-      if(!globe&&!local&&!plan)link.onload=()=>progress('code',++loaded/targets.size)
+      if(!collection&&!globe&&!local&&!plan)link.onload=()=>progress('code',++loaded/targets.size)
       if(globe&&!atlas)link.onload=()=>{
         loaded++
         if(observed(url)==='http')reused++
@@ -316,7 +330,13 @@
     more:()=>get(detail,+detailSize,false),
     clear:()=>storage('starter','delete').catch(()=>{}),
   }
-  if(flatOnly){
+  if(collection){
+    show(.08,'正在打开雪场图鉴','按需加载封面，选中后再读取三维地形')
+    if(view==='running'){
+      prime(catalog)
+      preload(['collection','running'])
+    }else preload(['collection',versioned('/resorts/chongli/cover.webp')])
+  }else if(flatOnly){
     show(.08,'正在切换平面图','当前浏览器不支持三维画面，可沿雪道预览')
   }else if(globe){
     if(view==='earth'||view==='map')box.style.setProperty('--globe-preview','url("'+chunks.globe[0]+'")')
@@ -328,13 +348,13 @@
   }else{
     if(plan){
       show(.1,'正在绘制雪道图','只需加载平面地图')
-      prime('/resorts/yunding/atlas.json')
+      prime(resource+'atlas.json')
     }
     else if(!local&&/^[a-z0-9][a-z0-9-]{0,47}$/.test(area)){
       show(.06,'正在检查本机缓存','滑手和缆车可以跨雪场复用')
       prime(site)
       prime(kit)
     }
-    preload(plan?['plan',versioned('/resorts/yunding/locator.webp')]:['main',...(lodge?['lodge']:play?['ride']:['exhibit']),...(!local&&!plan?['model']:[])])
+    preload(plan?['plan',versioned(resource+'locator.webp')]:['main',...(lodge?['lodge']:play?['ride']:known?['exhibit','exhibitData']:['exhibit']),...(!local&&!plan?['model']:[])])
   }
 })()

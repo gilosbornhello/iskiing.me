@@ -1,3 +1,5 @@
+import { versioned } from '../loading'
+import { villageIds } from '../data/series'
 import { asset } from '../data/assets'
 import { icon, type Glyph } from './icons'
 import { $, action, button } from './chrome'
@@ -7,7 +9,16 @@ import type { TimeOfDay } from '../scene/world'
 export const times: Record<TimeOfDay, [string, Glyph]> = {
   day: ['日间','sun'], sunset: ['黄昏','sunset'], night: ['夜场','moon'],
 }
-const about=`
+const about=()=>resort.id!=='yunding'?`
+  <section class="source-text">
+    <h3>${resort.name} · 线路与地形</h3>
+    ${resort.sources}
+    <h3>三维沙盘</h3>
+    <p>按 1∶${resort.scale} 展示。远景会放大人物与吊具，可在图层中恢复原比例。林木、夜景、滑手和上山设施均为模拟。
+    ${villageIds.includes(resort.id)?'部分建筑按公开地图轮廓绘制，高度与外观为示意。':'未匹配到足够的建筑轮廓，站房和山屋为示意。'}</p>
+    <p>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a> · ODbL 1.0　　
+    <a href="${versioned(asset(resort.base+'/atlas.json'))}" download="${resort.id}-atlas.json">模型线路数据</a></p>
+  </section>`:`
   <section class="source-text">
     <h3>模型比例</h3>
     <p>山体的长、宽、高按 1∶${resort.scale} 等比制作。实地 ${resort.scale} 米缩为 1 米。远景会适当放大人物与吊具，可在图层里切换至原比例。建筑、林木与雪上设施采用艺术复原。</p>
@@ -34,25 +45,26 @@ export function openDialog(kind:string,atlas:Atlas) {
   const title=catalog?'雪场图鉴':kind==='info'?'浏览指南':'数据与比例'
   el.innerHTML=`<div class="panel-head"><h2 id="modalHeading">${title}</h2>${action('modal-close','关闭窗口','close')}</div>
     <div class="modal-body">
-      ${catalog?resorts.map((entry,i)=>{
+      ${catalog?(resorts.includes(resort)?resorts:[resort]).map((entry,i)=>{
         const active=entry===resort
         const [runs,lifts,events]=active
-          ? [atlas.routes.filter(isPublic).length,atlas.lifts.filter(l=>l.id!=='T').length,atlas.routes.filter(r=>r.level==='park'&&!r.variantOf).length]
+          ? [atlas.routes.filter(isPublic).length,atlas.lifts.filter(l=>!resorts.includes(resort)||l.id!=='T').length,atlas.routes.filter(r=>r.level==='park'&&!r.variantOf).length]
           :entry.counts
         return `<button class="catalog" data-resort="${entry.id}" aria-current="${active}">
-          <img src="${asset(entry.cover)}" alt="" width="400" height="230">
+          <img src="${versioned(asset(entry.cover))}" alt="" width="400" height="230">
           <span class="eyebrow">${String(i+1).padStart(2,'0')}　/　${entry.region}</span>
           <strong>${entry.name} ${icon('arrow')}</strong>
-          <span>${runs} 条编号雪道　·　${lifts} 条主索道　·　${events} 项竞技场地</span>
+          <span>${entry.id==='yunding'?`${runs} 条编号雪道　·　${lifts} 条主索道　·　${events} 项竞技场地`:`${runs} 段雪道　·　${lifts} 条上山线`}</span>
         </button>`
       }).join('')+`<button class="primary show-button" data-action="showcase">${icon('video',19)} 开始自动展播</button>
-      <button class="loop-button" data-action="loop">${icon('route',18)} 上山再滑一圈 <span>${resort.lift} 号索道 ${icon('arrow',14)} ${resort.hero}</span></button>
+      <button class="loop-button" data-action="loop">${icon('route',18)} 上山再滑一圈 <span>${resort.id==='yunding'?resort.lift+' 号索道':atlas.lifts.find(l=>l.id===resort.lift)?.name} ${icon('arrow',14)} ${resort.hero}</span></button>
       ${import.meta.env.MODE==='miniature'?'':`<div class="catalog-global">
-        <a href="?view=earth&amp;resort=chongli">环球雪境 ${icon('arrow',15)}</a>
-        <a href="?view=mountain&amp;resort=chongli&amp;planner=1">全山连滑 ${icon('route',16)}</a>
+        <a href="?view=china">中国雪场 ${icon('map',15)}</a>
+        <a href="?view=earth&amp;resort=${resort.id==='yunding'?'chongli':resort.id}">环球雪境 ${icon('arrow',15)}</a>
+        <a href="?view=mountain&amp;resort=${resort.id==='yunding'?'chongli':resort.id}&amp;planner=1">全山连滑 ${icon('route',16)}</a>
       </div>`}
-      <p class="catalog-note">展播从日间到夜场，循环播放 ${resort.show.length} 个镜头。环游按完整线路上下山，到站自动切换。按 Esc 退出。</p>`:
-      kind==='info'?guide+`<button class="source-link" data-action="data">数据与比例 ${icon('right',16)}</button>`:about}
+      <p class="catalog-note">展播从日间到夜场，循环播放 ${resort.show.length} 个镜头。环游到站后自动切换，换乘为模拟转场。按 Esc 退出。</p>`:
+      kind==='info'?guide+`<button class="source-link" data-action="data">数据与比例 ${icon('right',16)}</button>`:about()}
     </div>`
   if(!el.open)el.showModal()
   el.querySelector('button')?.focus()

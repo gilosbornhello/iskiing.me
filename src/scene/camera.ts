@@ -1,5 +1,5 @@
 import { Box3, PerspectiveCamera, Raycaster, Vector2, Vector3, type Mesh } from 'three'
-import { resort, isLift, type Item } from '../data/resorts'
+import { resort, isLift, type Item, type Atlas } from '../data/resorts'
 import { Way, clamp, ease, mix, type HeightField } from './field'
 import { Carrier, type Rider } from './motion'
 import type { Guest } from './traffic'
@@ -63,7 +63,9 @@ export class CameraRig {
   private switching=false
   private draggingTimeline=false
   reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
-  constructor(snow:Mesh, field:HeightField) {
+  private readonly exhibit:boolean
+  constructor(snow:Mesh, field:HeightField,atlas?:Atlas) {
+    this.exhibit=!!atlas
     this.snow=snow
     this.field=field
     if(this.regional){
@@ -71,6 +73,17 @@ export class CameraRig {
       const box=snow.geometry.boundingBox!
       this.panX=Math.max(Math.abs(box.min.x),Math.abs(box.max.x))*1.05
       this.panZ=Math.max(Math.abs(box.min.z),Math.abs(box.max.z))*1.05
+    }
+    // Relief meshes include broad, empty survey margins. Frame the trail
+    // network instead, retaining enough room for the stations and labels.
+    if(atlas){
+      for(const line of [...atlas.routes,...atlas.lifts]){
+        const points=isLift(line)?line.loop:line.points
+        const stride=Math.ceil(points.length/180)
+        for(let i=0;i<points.length;i+=stride)this.bounds.push(new Vector3(...points[i]))
+        this.bounds.push(new Vector3(...points.at(-1)!))
+      }
+      return
     }
     const xyz=snow.geometry.getAttribute('position')
     for(let i=0;i<xyz.count;i+=24){
@@ -128,10 +141,26 @@ export class CameraRig {
     const mobile=this.sheet, short=this.short
     this.goal.target.set(...resort.center)
     this.goal.yaw=mobile&&!this.regional?-.62:resort.heading
-    this.goal.tilt=mobile?.95:resort.tilt
+    this.goal.tilt=this.exhibit?(mobile?.77:.545):mobile?.95:resort.tilt
     this.goal.fov=mobile?48:30
     this.goal.cx=mobile?.524:short?.535:.53
     this.goal.cy=mobile?.508:short?.488:.47
+    if(this.exhibit){
+      this.goal.cx=mobile?.495:short?.522:.54
+      this.goal.cy=mobile?.534:short?.48:.47
+      // Centre the rotated outline instead of the north-aligned source grid.
+      const {yaw,tilt,target}=this.goal
+      const u=new Vector3(Math.cos(yaw),0,-Math.sin(yaw))
+      const v=new Vector3(-Math.sin(yaw)*Math.sin(tilt),Math.cos(tilt),-Math.cos(yaw)*Math.sin(tilt))
+      for(const axis of [u,v]){
+        let lo=Infinity,hi=-Infinity
+        for(const point of this.bounds){
+          const t=point.dot(axis)
+          lo=Math.min(lo,t);hi=Math.max(hi,t)
+        }
+        target.addScaledVector(axis,(lo+hi)*.5-target.dot(axis))
+      }
+    }
     this.homeRadius=this.fit(this.bounds,mobile?.904:short?.815:.861,mobile?.594:short?.647:.729)
     this.goal.radius=this.homeRadius
   }

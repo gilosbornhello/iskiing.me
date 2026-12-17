@@ -10,6 +10,7 @@ interface Pin {
   position:readonly number[]
   priority:number
   offset:number
+  width:number
 }
 
 export class Markers {
@@ -38,8 +39,16 @@ export class Markers {
       this.pin(pts[index],isLift(item)?'上站':'终点','',1,31)
     }else{
       resort.landmarks.forEach((m,i)=>{
-        const alt=m.subtitle?`<small>${m.subtitle}</small>`:''
-        this.pin(m.position,`<i>${icon(m.icon,15)}</i>${m.title}${alt}`,m.id,i,[51,38,43,37][i]??37)
+        const el=this.pin(m.position,`<i>${icon(m.icon,15)}</i>`,m.id,i,[51,38,43,37][i]??37)
+        const label=document.createElement('em')
+        label.textContent=m.title
+        el.title=m.title
+        el.firstChild!.appendChild(label)
+        if(m.subtitle){
+          const sub=document.createElement('small')
+          sub.textContent=m.subtitle
+          el.firstChild!.appendChild(sub)
+        }
       })
     }
   }
@@ -54,9 +63,11 @@ export class Markers {
       el.dataset.end=String(priority)
     }
     this.wrap.append(el)
-    this.pins.push({element:el,position,priority,offset})
+    this.pins.push({element:el,position,priority,offset,width:0})
+    return el
   }
 
+  private layoutSize=''
   update(hide:boolean){
     const rig=this.rig
     const a=(90+rig.current.yaw*180/Math.PI)%360
@@ -72,6 +83,14 @@ export class Markers {
     }
     this.wrap.hidden=hide||(!this.detail&&!this.enabled)
     if(this.wrap.hidden)return
+    // Measure once after building pins or changing breakpoints. Hidden pins
+    // have no layout box, so unhide and read all widths in separate batches.
+    const size=innerWidth+':'+innerHeight+':'+document.fonts?.status
+    if(this.layoutSize!==size || this.pins.some(p=>!p.width)){
+      for(const pin of this.pins)pin.element.hidden=false
+      for(const pin of this.pins)pin.width=pin.element.offsetWidth
+      this.layoutSize=size
+    }
     const used:number[][]=[]
     const panel=this.detail?rig.panelArea?.():undefined
     for(const p of this.pins){
@@ -80,13 +99,15 @@ export class Markers {
       const x=(v.x+1)*innerWidth/2
       const y=(1-v.y)*innerHeight/2
       const offset=rig.small?Math.round(p.offset*.63):p.offset
-      const w=rig.small?80:this.detail?66:p.priority===0?152:116
+      const w=p.width+3
       const low=y-offset
       const top=low-(rig.small?25:32)
       const left=x-w*.5
       const blocked=used.some(b=>left<b[2]+5&&left+w>b[0]-5&&top<b[3]+7&&low>b[1]-7)
       const inPanel=panel&&left<panel.right+5&&y>panel.top-4&&top<panel.bottom+3
-      const shouldHide=v.z<0||v.z>1||blocked||inPanel||left<4||left+w>innerWidth-6||top<(rig.short?48:rig.small?58:74)||
+      const underTools=left+w>innerWidth-(rig.small?68:85)&&(rig.small&&!rig.short?
+        (y>innerHeight-264||top<196):Math.abs(innerHeight*.5-low)<(rig.short?124:154))
+      const shouldHide=underTools||v.z<0||v.z>1||blocked||inPanel||left<4||left+w>innerWidth-6||top<(rig.short?48:rig.small?58:74)||
         y>innerHeight-(rig.short?62:rig.small?131:94)||(!this.detail&&rig.current.radius<360)||
         (!this.detail&&rig.small&&p.priority===3&&innerWidth<355)||
         (!this.detail&&left<(rig.small?204:324)&&top<(rig.small?230:innerHeight*.165+212))||

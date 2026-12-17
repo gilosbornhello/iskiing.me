@@ -1,8 +1,9 @@
 import './mobile'
+import { hasModel,modelId } from './data/series'
 import { loading } from './loading'
 
 const params=new URLSearchParams(location.search)
-const view=params.get('view')||((params.get('resort')==='yunding'||['route','spin','map','cinema','paused','framing'].some(k=>params.has(k)))?'resort':'earth')
+const view=params.get('view')||((params.get('resort')==='yunding'||hasModel(params.get('resort'))||['route','spin','map','cinema','paused','framing'].some(k=>params.has(k)))?'resort':'earth')
 const world=['earth','map','passport','expedition','guide','trials','search','cinema','challenge','preferences','favorites']
 const gate=world.includes(view)
 const shell=document.querySelector<HTMLElement>('#loader')!
@@ -20,15 +21,20 @@ if(!window.snowLaunch&&(gate||params.get('resort')!=='yunding'&&['play','race','
 }
 if(!window.snowLaunch)loading(.08,gate?'正在展开地球':'正在准备雪场',gate?'先加载地表预览，选定雪场再下载地形':'优先复用本机已保存的资源')
 async function start(){
-  const area=params.get('resort')||(view==='mountain'?'chongli':'yunding')
-  if(['play','race','mountain'].includes(view)&&area!=='yunding'&&
+  const area=modelId(params.get('resort'))||(view==='mountain'?'chongli':'yunding')
+  if(view==='china'||view==='running'){
+    const {collection}=await import('./earth/china')
+    await collection(view==='running')
+    return
+  }
+  if((['play','race','mountain'].includes(view)||hasModel(area)&&!gate&&view!=='plan')&&area!=='yunding'&&
     (typeof WebGL2RenderingContext==='undefined'||typeof WebAssembly==='undefined')){
-    location.replace('?'+new URLSearchParams({view:'map',resort:area,preview:'1',compat:'1'}))
+    location.replace('?'+(!['play','race','mountain'].includes(view)&&hasModel(area)?new URLSearchParams({view:'plan',resort:area,compat:'1'}):new URLSearchParams({view:'map',resort:area,preview:'1',compat:'1'})))
     return
   }
   if(view==='plan'){
     const {openTrailMap}=await import('./plan')
-    await openTrailMap()
+    await openTrailMap(params.get('compat')==='1')
   }else if(gate){
     const { welcome }=await import('./earth/index')
     await welcome(view)

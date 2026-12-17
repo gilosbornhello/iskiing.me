@@ -88,6 +88,11 @@ export class AlpineForest {
     }
     for(let j=0;j<density*4&&positions.length<density*4;j++){
       const a=x*(2*rng()-1),b=z*(2*rng()-1)
+      // Break up the rectangular boundary of a local height grid. Keep
+      // every planted corridor intact, thinning only the outer background.
+      const edge=Math.min(x-Math.abs(a),z-Math.abs(b))
+      const fringe=Math.min(490,.34*Math.min(x,z))*(.78+.22*Math.sin(.021*a+.012*b))
+      if(edge<fringe&&rng()>edge/fringe)continue
       // Thin the high forest into ridges and leave scattered natural glades.
       if(Math.sin(a*.017+b*.005)*Math.cos(b*.009)+.31*Math.sin(b*.043-a*.012)>.39&&rng()<.83)continue
       place(a,b)

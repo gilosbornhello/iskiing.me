@@ -1,6 +1,6 @@
 # iSkiing.me　·　环球雪境
 
-[从地球出发](https://www.iskiing.me/)　·　[全球雪场地图](https://www.iskiing.me/?view=map)　·　[崇礼双场联滑](https://www.iskiing.me/?view=mountain&resort=chongli&planner=1)　·　[我的雪季](https://www.iskiing.me/?view=passport)
+[从地球出发](https://www.iskiing.me/)　·　[中国雪场](https://www.iskiing.me/?view=china)　·　[自运行名单](https://www.iskiing.me/?view=running)　·　[全球雪场地图](https://www.iskiing.me/?view=map)　·　[崇礼双场联滑](https://www.iskiing.me/?view=mountain&resort=chongli&planner=1)　·　[我的雪季](https://www.iskiing.me/?view=passport)
 
 ![环球雪境](public/globe.jpg)
 
@@ -8,6 +8,9 @@
 
 | 从这里出发 | 试一试 |
 | --- | --- |
+| [中国首批 13 座雪场](docs/中国首批雪场.md) | 选择独立沙盘或平面图，点封面看 18 个镜头自动循环 |
+| [北大湖环游](https://www.iskiing.me/?view=loop&resort=beidahu&paused=0) | 到站自动换乘，下滑时可切换单板、双板和第一视角 |
+| [中国自运行名单](https://www.iskiing.me/?view=running&country=CN) | 查看 174 个场区，筛选空中索道、推荐连滑或专属展播 |
 | [日落下的向日葵](https://www.iskiing.me/?view=play&resort=chongli&route=8C&gear=board&time=sunset&paused=0) | 单板出发，点雪板按钮或按 B 切换双板，保留当前位置 |
 | [双板旗门冲刺](https://www.iskiing.me/?view=race&resort=yunding&route=1A&gear=skis) | 在 500 米的赛道里尽量穿过 8 对旗门 |
 | [万龙到云顶](https://www.iskiing.me/?view=mountain&resort=chongli&planner=1&route=01&via=WY&to=8C&limit=2) | 预览联滑路线、上山次数和途经的雪道 |
@@ -19,7 +22,9 @@
 
 **微信扫码打开**
 
-<img src="docs/微信入口.png" width="160" alt="打开 www.iskiing.me 的二维码">
+| 环球雪境 | 中国雪场 |
+| --- | --- |
+| <img src="docs/微信入口.png" width="160" alt="打开 www.iskiing.me 的二维码"> | <img src="docs/中国雪场微信入口.png" width="160" alt="打开中国雪场的二维码"> |
 
 地球、地图、雪场和滑行都有独立入口。首次打开只加载当前画面需要的资源，进度条显示读取和准备阶段。首屏之后按需补充高清纹理、建筑和缆车。再次打开可以复用带版本的缓存。无法启用 WebGL 2 时可浏览平面地图，三维滑行需要设备支持 WebGL 2。
 

@@ -7,8 +7,8 @@ import { mark } from './chrome'
 import { icon } from './icons'
 
 const fmt=(m:number)=>Math.round(m).toLocaleString('en-US')
-const dist=({item,length}:Trace)=>fmt(isLift(item)?length:item.modelLength)
-const link='?resort='+resort.id
+const dist=({item,length}:Trace)=>fmt(isLift(item)?length:(item.modelLength??length))
+const link=()=>'?resort='+resort.id
 function row(t:Trace){
   const {item,key}=t
   const note=isLift(item)?'':item.source==='estimated'?'推定':item.source==='partial'?'局部':''
@@ -21,8 +21,9 @@ function columns(traces:Trace[]){
   const block=(level:Level)=>{
     const group=routes.filter(t=>itemLevel(t.item)===level)
     const n=group.length
+    if(!n)return ''
     return `<section class="sheet-list ${level}" style="--ink-route:${ink[level]}">
-      <h3>${mark(level)}${level==='park'?'竞技路线':level==='lift'?'主索道':levels[level].title+'道'}<span>${n}</span></h3>
+      <h3>${mark(level)}${level==='park'?'竞技路线':level==='lift'?(resort.id==='yunding'?'主索道':'上山线'):levels[level].title+'道'}<span>${n}</span></h3>
       ${group.map(row).join('')}</section>`
   }
   const extra=traces.filter(t=>!isLift(t.item)&&t.item.source==='practice')
@@ -31,8 +32,8 @@ function columns(traces:Trace[]){
   return `<div>${block('easy')+block('intermediate')+block('lift')}</div>
     <div>${block('advanced')+block('park')+practice}
       <aside class="sheet-note"><h3>读图说明</h3>
-        <p>虚线为推定走向，方框为索道站点。6K、6L 仅绘已知连接段。ZP 是练习坡代号。</p>
-        <p>6 处赛场按赛时布局复原，追逐分双板和单板。部分线路共用坡面。现场请以雪场标识和公告为准。</p>
+        ${resort.id==='yunding'?`<p>虚线为推定走向，方框为索道站点。6K、6L 仅绘已知连接段。ZP 是练习坡代号。</p>
+        <p>6 处赛场按赛时布局复原，追逐分双板和单板。部分线路共用坡面。现场请以雪场标识和公告为准。</p>`:`<p>方框表示上山线两端。编号按本图编排，对应地形和雪道均为模拟。</p><p>未标难度的线路按中级着色。部分雪道由多段组成，开放情况请以现场为准。</p>`}
       </aside>
     </div>`
 }
@@ -54,7 +55,7 @@ function readout(trace?:Trace){
     <p>${note}</p><p>模型 ${dist(trace)} m　·　落差 ${fmt(drop)} m</p></div>
     <div class="flat-jumps">
       <button id="unselect">全部线路</button>
-      <a href="${link}&amp;route=${key}">3D 定位 ${icon('right',14)}</a>
+      <a href="${link()}&amp;route=${key}">3D 定位 ${icon('right',14)}</a>
     </div>`
 }
 
@@ -68,12 +69,12 @@ export async function openTrailMap(reduced=false){
   root.setAttribute('aria-label',resort.name+'雪道全图')
   root.innerHTML=`<article class="sheet">
     <header class="sheet-head">
-      <a class="sheet-brand" href="${link}" aria-label="iSkiing.me 三维雪场">
+      <a class="sheet-brand" href="${link()}" aria-label="iSkiing.me 三维雪场">
         <img src="${asset('/mountain.svg')}" width="35" height="33" alt=""><span>iSkiing<span>.me</span></span>
       </a>
       <h1>${resort.name}<span>雪道全图</span></h1>
       <div class="sheet-tools">
-        <a href="${link}">${icon('box',18)}<span>三维</span>沙盘</a>
+        <a href="${link()}">${icon('box',18)}<span>三维</span>沙盘</a>
         <button id="print-map">${icon('print',17)}打印</button>
       </div>
       <span class="print-stamp">${resort.region}　 /　${resort.english.toUpperCase()}</span>
@@ -93,7 +94,7 @@ export async function openTrailMap(reduced=false){
           <h2>线路索引</h2><span>模型长度　 /　米</span>
         </div>
         <div class="sheet-columns">${columns(traces)}</div>
-        ${credit}
+        ${resort.id==='yunding'?credit:'<footer class="sheet-license">© OpenStreetMap 贡献者 · ODbL 1.0　<a href="/global/credits.html">地形及线路来源</a></footer>'}
       </section>
     </div>
   </article>`

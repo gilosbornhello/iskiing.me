@@ -1,5 +1,6 @@
 import { itemKey, resort } from '../data/resorts'
 import { getGlobal } from '../global/site'
+import { villageIds } from '../data/series'
 import type { CameraRig } from '../scene/camera'
 import type { Mountain } from '../scene/world'
 import type { Traffic } from '../scene/traffic'
@@ -40,7 +41,7 @@ export class Board {
     this.listen()
     this.refresh(false,false)
     this.readGuide(world)
-    if (dir.site && dir.sides.length) {
+    if (dir.site && villageIds.includes(dir.id)) {
       void import('./settlement').then(m => m.settlement(world,dir,panel.list.places)).then(added => {
         if (!added) return
         const {selection,plan,list} = panel

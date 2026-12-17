@@ -1,4 +1,5 @@
 import { inWechat } from './mobile'
+import { hasModel, modelId, villageIds } from './data/series'
 import './styles/base.css'
 import { loading } from './loading'
 import { asset } from './data/assets'
@@ -21,7 +22,9 @@ const query=new URLSearchParams(location.search)
 const view=query.get('view')
 const globalApp=import.meta.env.MODE!=='miniature'
 const playing=globalApp&&(view==='play'||view==='race')
-const area=globalApp&&(playing||view==='mountain')?(query.get('resort')||(playing?'yunding':'chongli')):'yunding'
+const requested=modelId(query.get('resort'))
+const miniature=globalApp&&!playing&&view!=='mountain'&&hasModel(requested)
+const area=globalApp&&(playing||view==='mountain'||miniature)?(requested||(playing?'yunding':'chongli')):'yunding'
 async function boot() {
   document.title=resort.name+' · '+resort.region.split(' · ').at(-1)+' | iSkiing 微缩雪场'
   document.getElementById('exhibit')?.setAttribute('aria-label',resort.name+'三维微缩沙盘')
@@ -29,7 +32,7 @@ async function boot() {
   try{gl=canvas.getContext('webgl2',{alpha:true,antialias:true})}catch{/* An embedded browser may deny the graphics context. */}
   if(!gl||typeof WebAssembly==='undefined'){
     if(import.meta.env.MODE!=='miniature'&&area!=='yunding'){
-      const fallback=new URLSearchParams({view:'map',resort:area,preview:'1',compat:'1'})
+      const fallback=miniature?new URLSearchParams({view:'plan',resort:area,compat:'1'}):new URLSearchParams({view:'map',resort:area,preview:'1',compat:'1'})
       location.replace('?'+fallback)
       return
     }
@@ -47,11 +50,13 @@ async function boot() {
     if(!/^[a-z0-9][a-z0-9-]{0,47}$/.test(area))throw Error('未知雪场')
     const {loadGlobal}=await import('./global/model')
     window.snowLaunch?.engine?.()
-    useResort(await loadGlobal(world,area,n=>{
+    const shots=miniature ? import('./global/exhibit') : undefined
+    const model=await loadGlobal(world,area,n=>{
       if(window.snowLaunch?.engine&&n<.48)return
       const step=n<.29?'读取雪道与索道资料':n<.38?'正在展开高程网格':n<.48?'正在装配索道和滑手':n<.67?'正在铺设山地与雪道':n<.79?'正在连接沿途岔路':n<.88?'正在搭建上山设施':'正在绘制林线'
       loading(.12+.82*n,step,n>=.48?'按所选雪场的轨迹和地形实时生成':undefined)
-    }))
+    })
+    useResort(shots?(await shots).prepareExhibit(model,world.atlas):model)
     document.title=resort.name+' | iSkiing'
     document.getElementById('exhibit')?.setAttribute('aria-label',resort.name+'三维雪场')
   }else await world.load(n=>loading(n))
@@ -66,7 +71,7 @@ async function boot() {
     })
     return
   }
-  const rig=new CameraRig(world.snow,world.field)
+  const rig=new CameraRig(world.snow,world.field,miniature?world.atlas:undefined)
   // Dissolve between distant close-ups. Draw a single still of the outgoing
   // pose inside the render callback, so WebGL never has to preserve every frame.
   const still=document.createElement('canvas')
@@ -91,6 +96,9 @@ async function boot() {
   const lodge=import.meta.env.MODE!=='miniature'&&view==='mountain'
   if(lodge)enableMusic()
   const ui=import.meta.env.MODE!=='miniature'&&lodge?new (await import('./lodge/index')).Lodge(world,rig,traffic):new (await import('./ui/interface')).Interface(world,rig,traffic)
+  if(import.meta.env.MODE!=='miniature'&&miniature&&villageIds.includes(area)){
+    void import('./lodge/settlement').then(m=>m.addVillage(world)).catch(()=>{/* Optional detail, keep the snow field usable offline. */})
+  }
   const wakes=Array.from({length:4},()=>new Wake(world.scene))
   const races=new Map<string,Rider[]>()
   for(const rider of traffic.riders){

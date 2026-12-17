@@ -30,6 +30,7 @@ function requests(name){
   return [...files].map(n=>'/'+n)
 }
 const preloads={
+  collection:requests('earth/china'),running:requests('earth/running'),exhibitData:requests('global/exhibit'),
   plan:requests('plan'),main:requests('main'),exhibit:requests('ui/interface'),model:requests('global/model'),lodge:requests('lodge/index'),ride:requests('ride/index'),
   earth:requests('earth/index'),panel:requests('earth/panel'),directory:requests('earth/directory'),map:requests('earth/map'),
   globe:['day','night','cloud'].map(n=>'/'+graph['src/earth/media/'+n+'.webp'].file)
@@ -42,7 +43,8 @@ for(const name of ['resorts/yunding/locator.webp','resorts/yunding/atlas.json','
 }
 // Bound the HTML table independently of the number of resorts. A change
 // to a data group invalidates only that group, never the expensive kit.
-for(const path of ['/global/sites/','/global/traces/','/global/transport/','/trials/','/films/']){
+const models=readdirSync(root+'/resorts',{withFileTypes:true}).filter(d=>d.isDirectory()&&d.name!=='yunding'&&!d.name.startsWith('.')).map(d=>'/resorts/'+d.name+'/').sort()
+for(const path of [...models,'/lodge/','/global/sites/','/global/traces/','/global/transport/','/trials/','/films/']){
   const hash=createHash('sha256')
   for(const file of readdirSync(root+path,{recursive:true,withFileTypes:true}).filter(d=>d.isFile()&&!d.name.startsWith('.')).map(d=>d.parentPath+'/'+d.name).sort()){
     hash.update(file).update(read(file))
@@ -80,6 +82,8 @@ assert(bytes(starter)<1700000,'First mountain budget exceeded')
 // gzip_static serves the same files without spending CPU on each request.
 // Never compress the already zipped, per-resort binary payloads a second time.
 const packed=['index.html','global/kits.glb','global/cabins.glb','resorts/yunding/atlas.json','resorts/yunding/model.glb',
+  ...models.map(dir=>dir.slice(1)+'atlas.json'),
+  ...readdirSync(root+'/lodge').filter(n=>n.endsWith('.json')).map(n=>'lodge/'+n),
   ...readdirSync(root+'/assets').filter(n=>/\.(?:js|css|bin)$/.test(n)).map(n=>'assets/'+n)]
 let saved=0
 for(const path of packed){

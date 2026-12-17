@@ -1,4 +1,5 @@
 import type { TimeOfDay } from '../scene/world'
+import { hasModel } from '../data/series'
 import { supportDialog } from '../mobile'
 import type { Directory, Gear } from './domain'
 import { data, esc, glyph, pressed, tool } from './widgets'
@@ -87,6 +88,11 @@ export function information(dir: Directory) {
     <p>点名称或雪道查看剖面。选择起点后可分享位置，也可从这里开始一条联滑路线。</p>
     <div class="lod-guide-prompt">${tool('areas','区域地图','map',{text:'区域地图',value:'focus'})}
       ${tool('traffic','周边交通','train',{text:'周边交通'})}</div>
+    ${hasModel(dir.id) ? `<div class="lod-guide-prompt">
+      <a class="lod-mini-link" href="?view=resort&amp;resort=${dir.id}">三维沙盘</a>
+      <a class="lod-mini-link" href="?view=show&amp;resort=${dir.id}&amp;paused=0">自动展播</a>
+      <a class="lod-mini-link" href="?view=china">中国雪场</a>
+    </div>`:''}
     ${dir.sides.includes('genting') ? tool('miniature','云顶微缩展馆','box',{text:'云顶微缩展馆',cls:'lod-wide'}) : ''}
     <h3>地图与资料</h3>${sourcesText(dir)}`
 }
