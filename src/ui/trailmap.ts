@@ -1,0 +1,151 @@
+import '../styles/sheet.css'
+import { asset } from '../data/assets'
+import { keyOf, levels, itemLevel, liftType, isLift, resort, quality, type Level } from '../data/resorts'
+import { ink, type Trace } from '../scene/sheet'
+import { loadMap, mountain, panZoom } from './cartography'
+import { mark } from './chrome'
+import { icon } from './icons'
+
+const fmt=(m:number)=>Math.round(m).toLocaleString('en-US')
+const dist=({item,length}:Trace)=>fmt(isLift(item)?length:item.modelLength)
+const link='?resort='+resort.id
+function row(t:Trace){
+  const {item,key}=t
+  const note=isLift(item)?'':item.source==='estimated'?'推定':item.source==='partial'?'局部':''
+  return `<button class="sheet-row" data-trace="${key}" aria-pressed="false">
+    <b>${item.id}</b><span>${item.name}</span>${note?' <em>'+note+'</em>':''}<i>${dist(t)}</i>
+  </button>`
+}
+function columns(traces:Trace[]){
+  const routes=traces.filter(t=>isLift(t.item)||t.item.source!=='practice')
+  const block=(level:Level)=>{
+    const group=routes.filter(t=>itemLevel(t.item)===level)
+    const n=group.length
+    return `<section class="sheet-list ${level}" style="--ink-route:${ink[level]}">
+      <h3>${mark(level)}${level==='park'?'竞技路线':level==='lift'?'主索道':levels[level].title+'道'}<span>${n}</span></h3>
+      ${group.map(row).join('')}</section>`
+  }
+  const extra=traces.filter(t=>!isLift(t.item)&&t.item.source==='practice')
+  const practice=extra.length?`<section class="sheet-list" style="--ink-route:${ink.intermediate}">
+    <h3>${mark('intermediate')}练习坡<span>${extra.length}</span></h3>${extra.map(row).join('')}</section>`:''
+  return `<div>${block('easy')+block('intermediate')+block('lift')}</div>
+    <div>${block('advanced')+block('park')+practice}
+      <aside class="sheet-note"><h3>读图说明</h3>
+        <p>虚线为推定走向，方框为索道站点。6K、6L 仅绘已知连接段。ZP 是练习坡代号。</p>
+        <p>6 处赛场按赛时布局复原，追逐分双板和单板。部分线路共用坡面。现场请以雪场标识和公告为准。</p>
+      </aside>
+    </div>`
+}
+const credit=`<footer class="sheet-license">
+  <p>线路 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · ODbL 1.0
+    <span class="screen-only">　/　</span><a class="screen-only" href="${asset('/credits.txt')}" download="credits.txt">数据与许可</a></p>
+  <p lang="en">produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p></footer>`
+
+function readout(trace?:Trace){
+  if(!trace)return `<div><strong>按编号对照线路</strong>
+    <p>点编号或名称查看线路。双指或滚轮可缩放。</p></div>
+    <button id="reveal-lines">看线路表 ${icon('down',16)}</button>`
+  const {item,key,path}=trace
+  const lift=isLift(item)
+  const note=lift?liftType(item):levels[item.level].title+' · '+quality[item.source]
+  const drop=lift?item.loop[path.length-1][1]-item.loop[0][1]:item.top-item.bottom
+  const name=lift?item.name:keyOf(item).startsWith(key)?keyOf(item):key+' '+item.name
+  return `<div><strong>${mark(itemLevel(item))} ${name}</strong>
+    <p>${note}</p><p>模型 ${dist(trace)} m　·　落差 ${fmt(drop)} m</p></div>
+    <div class="flat-jumps">
+      <button id="unselect">全部线路</button>
+      <a href="${link}&amp;route=${key}">3D 定位 ${icon('right',14)}</a>
+    </div>`
+}
+
+export async function openTrailMap(){
+  const data=await loadMap()
+  const {traces}=data
+  const query=new URLSearchParams(location.search)
+  const root=document.getElementById('exhibit')!
+  document.title=resort.name+' · 雪道全图 | iSkiing.me'
+  document.body.dataset.view='plan'
+  root.setAttribute('aria-label',resort.name+'雪道全图')
+  root.innerHTML=`<article class="sheet">
+    <header class="sheet-head">
+      <a class="sheet-brand" href="${link}" aria-label="iSkiing.me 三维雪场">
+        <img src="${asset('/mountain.svg')}" width="35" height="33" alt=""><span>iSkiing<span>.me</span></span>
+      </a>
+      <h1>${resort.name}<span>雪道全图</span></h1>
+      <div class="sheet-tools">
+        <a href="${link}">${icon('box',18)}<span>三维</span>沙盘</a>
+        <button id="print-map">${icon('print',17)}打印</button>
+      </div>
+      <span class="print-stamp">${resort.region}　 /　${resort.english.toUpperCase()}</span>
+    </header>
+    <div class="sheet-main">
+      <figure class="sheet-plot">
+        ${mountain(data)}
+        <div class="sheet-zoom" role="group" aria-label="地图缩放">
+          <button data-zoom="in" aria-label="放大地图">${icon('plus')}</button>
+          <button data-zoom="out" aria-label="缩小地图">${icon('minus')}</button>
+          <button data-zoom="reset" aria-label="重置地图">${icon('reset',17)}</button>
+        </div>
+      </figure>
+      <section class="directory">
+        <div class="sheet-active" aria-live="polite">${readout()}</div>
+        <div class="sheet-overview">
+          <h2>线路索引</h2><span>模型长度　 /　米</span>
+        </div>
+        <div class="sheet-columns">${columns(traces)}</div>
+        ${credit}
+      </section>
+    </div>
+  </article>`
+  const svg=root.querySelector<SVGSVGElement>('#flat-map')!
+  const card=root.querySelector<HTMLElement>('.sheet-active')!
+  const dir=root.querySelector<HTMLElement>('.directory')!
+  const items=[...root.querySelectorAll<HTMLElement|SVGElement>('[data-trace]')]
+  let selected=''
+  const paint=(key:string)=>{
+    svg.classList.toggle('focused',!!key)
+    for(const el of items)el.classList.toggle('is-current',key===el.dataset.trace)
+  }
+  const select=(key:string,fromList=false)=>{
+    const match=traces.find(t=>t.key===key)
+    selected=match?.key??''
+    paint(selected)
+    for(const el of items)if(el.matches('button'))el.setAttribute('aria-pressed',String(el.dataset.trace===selected))
+    card.innerHTML=readout(match)
+    if(match&&fromList)zoom.fit(match.pin.point)
+    if(getComputedStyle(dir).overflowY==='visible'){
+      if(fromList)root.scrollTop=0
+    }else if(match&&!fromList){
+      const row=dir.querySelector<HTMLElement>('[data-trace="'+selected+'"]')!
+      const rect=row.getBoundingClientRect()
+      if(rect.top<card.getBoundingClientRect().bottom||rect.bottom>dir.getBoundingClientRect().bottom-8)
+        dir.scrollTop+=rect.top-dir.getBoundingClientRect().top-dir.clientHeight/2
+    }
+  }
+  const zoom=panZoom(svg,key=>select(key))
+  root.addEventListener('click',e=>{
+    const el=(e.target as Element).closest('button')
+    if(!el)return
+    if(el.dataset.zoom)zoom.adjust(el.dataset.zoom)
+    if(el.id==='print-map')window.print()
+    if(el.id==='unselect')select('')
+    if(el.id==='reveal-lines')root.querySelector('.sheet-overview')?.scrollIntoView()
+    if(el.dataset.trace)select(el.dataset.trace,true)
+  })
+  const track=(e:Event)=>{
+    if(!matchMedia('(hover:hover)').matches)return
+    const row=(e.target as Element).closest<HTMLElement>('.sheet-row')
+    paint(row?.dataset.trace??selected)
+  }
+  const group=root.querySelector('.sheet-columns')!
+  group.addEventListener('pointerover',track)
+  group.addEventListener('pointerleave',()=>paint(selected))
+  document.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey)return
+    if(e.key==='Escape')select('')
+    if(e.key==='+'||e.key==='=')zoom.adjust('in')
+    if(e.key==='-')zoom.adjust('out')
+  })
+  select(query.get('route')||'')
+  document.body.dataset.ready='true'
+}

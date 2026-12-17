@@ -1,0 +1,53 @@
+.pin {
+  position:absolute;
+  top:0;left:0;
+  flex-direction:column;
+  gap:0;align-items:center;justify-content:flex-end;
+  filter:drop-shadow(0 3px 6px #08294734);
+  transition:none;
+  cursor:pointer;
+  pointer-events:auto;
+  --accent:#1167e6;
+}
+.pin span{
+  font-size:13px;font-weight:680;line-height:18px;
+  height:32px;
+  gap:6px;padding:0 12px 0 7px;
+  background:#fffffff7;color:var(--ink);
+  box-shadow:0 1px 2px #18437112,inset 0 0 0 1px #ffffff;
+  border-radius:20px;
+  display:flex;align-items:center;
+  pointer-events:auto;
+  transition:scale .16s;
+}
+.pin i{display:grid;place-items:center;width:22px;height:22px;background:var(--accent);color:white;border-radius:50%}
+.pin.pin-summit{--accent:#173550}
+.pin.pin-HP{--accent:#ed592e}
+.pin small{padding-left:7px;margin-left:2px;font:700 11px/13px Manrope,sans-serif;color:#546e83;border-left:1px solid var(--line)}
+.pin b {background:linear-gradient(#fff,var(--accent));height:var(--stem);width:1.5px;position:relative}
+.pin b::after {content:"";position:absolute;bottom:-4px;left:50%;translate:-50%;width:10px;height:10px;background:var(--accent);box-shadow:0 0 0 3px #ffffff60;border-radius:50%;border:2px solid white}
+.pin-edge span{padding:0 11px;font-size:12px;color:white;background:var(--ink);box-shadow:none;height:26px}
+.pin-edge:last-child span{background:var(--blue)}
+.pin span:hover{scale:1.065}
+@media(max-width:730px),(max-height:570px){
+  .pin span{font-size:10.5px;gap:4px;height:25px;padding:0 8px 0 4px}
+  .pin i {width:18px;height:18px}
+  .pin svg{width:12px;height:12px}
+  .pin small{display:none}
+  .pin-edge span{padding:0 9px}
+  .pin b::after{width:8px;height:8px;bottom:-3px}
+}
+
+#numbers{position:absolute;inset:0;pointer-events:none;z-index:2}
+#numbers button{
+  position:absolute;left:0;top:0;pointer-events:auto;border-radius:7px;
+  font-size:11px;font-weight:800;letter-spacing:-.015em;color:white;
+  background:var(--key);box-shadow:inset 0 0 0 1.3px white,0 2px 5px #15325749;
+  transition:scale .12s;gap:2px;
+}
+#numbers button:hover,#numbers button.lit,#numbers button:focus-visible{scale:1.14;z-index:2;box-shadow:inset 0 0 0 2px white,0 3px 8px #13294e55}
+@media (max-width:730px),(max-height:570px){
+  #numbers button{font-size:10px;border-radius:6px}
+  #numbers button svg{width:10px;height:10px}
+}
+

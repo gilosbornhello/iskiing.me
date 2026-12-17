@@ -1,0 +1,147 @@
+/* Landscape field guide. Each .page is one PDF page. */
+@page { size: 1120px 792px; margin: 0 }
+* { box-sizing: border-box }
+:root {
+  --ink:#10263c; --mid:#476175; --muted:#51697a; --line:#cad8e3;
+  --blue:#075dde; --soft:#ecf4fa; --paper:#f9fbfd;
+}
+body { margin:0; color:var(--ink); background:#d1dae2; font:16px/1.55 "Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact; font-variant-numeric:tabular-nums }
+.page { width:1120px; height:792px; padding:40px 58px 53px;
+  background:white; position:relative; margin:20px auto; overflow:hidden; break-after:page }
+.page:last-of-type { break-after:auto }
+@media print { .page { margin:0 } }
+@media screen { .page { box-shadow:0 8px 24px #12283c1c } }
+.page.ice { background:var(--paper) }
+header,footer,.spread,.brand,.between,.legend { display:flex; align-items:center; justify-content:space-between }
+header { height:29px }
+.brand { gap:8px; font-size:22px; font-weight:800; letter-spacing:-1px; font-style:italic }
+.brand img { width:31px; height:25px }
+.brand em { color:var(--blue); font-style:inherit }
+header aside,.overline { font-size:13.5px; letter-spacing:2px; font-weight:600; color:#42647d }
+header aside span { margin-left:20px; color:var(--blue) }
+header aside b { color:var(--ink); margin-left:12px }
+footer { position:absolute; left:58px; right:58px; bottom:25px; border-top:1px solid var(--line);
+ padding-top:10px; color:#526b7f; font-size:12px; letter-spacing:.1px }
+footer b { color:#0c4d8f }
+footer i { display:inline-block; margin:0 9px; width:3px; height:3px; border-radius:50%; background:#7394b0; vertical-align:middle }
+p,h1,h2,h3,h4,figure,ol,ul { margin:0; padding:0 }
+p { color:var(--mid); text-wrap:pretty }
+h1,h2,h3,b,strong { font-weight:670 }
+h1,h2 { letter-spacing:-.9px; line-height:1.2 }
+h2 { font-size:36px; margin:30px 0 10px }
+h3 { line-height:1.45; font-size:21px; margin:0 0 7px }
+h4 { font-size:16.5px }
+a { color:#0759c4; text-underline-offset:3px; text-decoration-color:#6ca3eb }
+.lead { font-size:17.5px; line-height:1.55 }
+.spread { gap:35px; align-items:flex-start }
+.spread>* { min-width:0 }
+.note,figcaption { font-size:13.5px; color:var(--muted); line-height:1.56 }
+figure img, .shot { display:block; width:100%; object-fit:cover; border-radius:10px }
+figcaption { margin-top:9px }
+.cap { color:var(--blue); font-size:13px; font-weight:700; letter-spacing:.7px }
+.rule { border-top:1px solid var(--line); padding-top:12px }
+.sub { color:var(--mid); font-weight:500 }
+.nums { display:grid; grid-template-columns:repeat(3,1fr); gap:15px }
+.nums div { font-size:14px; color:var(--mid); line-height:1.6 }
+.nums strong { display:block; font-size:31px; color:var(--ink); line-height:1.32; letter-spacing:-.8px }
+.nums strong small { font-size:14px; line-height:1; font-weight:500; letter-spacing:.4px }
+.cover { background:#d9eaf7; isolation:isolate }
+.cover .model { position:absolute; z-index:-2; width:1184px; height:auto; top:45px; left:-32px }
+.cover::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(to bottom,#d8eaf8 0%,#d8eaf830 18%,transparent 32%,transparent 76%,#d9eaf7 94%) }
+.cover .brand { font-size:27px }
+.cover .brand img { height:30px; width:37px }
+.cover h1 { font-size:59px; margin-top:35px; line-height:1.26 }
+.place { color:#234a65; font-size:18px; letter-spacing:3px; font-weight:550; margin-top:10px }
+.cover-tail { position:absolute; bottom:42px; left:58px; right:58px; display:flex; align-items:end; justify-content:space-between }
+.cover-tail strong { display:block; font-size:22px; letter-spacing:.7px }
+.cover-tail p { font-size:15px; color:#335370; margin-top:5px }
+.scale { font-size:38px; line-height:1; color:#0751ad; font-weight:650; letter-spacing:-1.2px }
+.scale span { display:block; text-align:right; color:#30536d; font-size:13px; letter-spacing:2px; margin-top:10px }
+.mission { margin:34px 0 21px; font-size:35px; letter-spacing:-.6px; max-width:1000px }
+.replies { display:grid; grid-template-columns:1fr 1fr; column-gap:49px; row-gap:10px; margin-top:27px }
+.replies article { border-top:1px solid #bdcedc; padding:13px 0 11px 40px; position:relative }
+.replies h3 { font-size:19px; margin-bottom:4px }
+.replies b { position:absolute; left:0; top:14px; font-weight:700; color:var(--blue); font-size:16px }
+.replies p { font-size:16px; line-height:1.62 }
+.map-layout { display:grid; grid-template-columns:596px 1fr; gap:34px; margin-top:24px }
+.map-layout figure img { height:423px; object-fit:cover }
+.legend { justify-content:start; flex-wrap:wrap; gap:15px; margin:16px 0 0; font-size:14.5px; font-weight:550 }
+.legend span { white-space:nowrap }
+i.dot { display:inline-block; width:10px; height:10px; vertical-align:1px; margin-right:8px; background:#162b41 }
+i.dot.easy { background:#009a64; border-radius:50% }
+i.dot.intermediate { background:#136aea }
+i.dot.advanced { transform:rotate(45deg); margin-left:1px; margin-right:7px }
+i.dot.park { background:#e95727; clip-path:polygon(50% 0,100% 100%,0 100%) }
+.map-copy .nums { grid-template-columns:1fr 1fr; margin-bottom:18px }
+.map-copy h3 { font-size:18.5px; margin:15px 0 4px }
+.map-copy p { font-size:15.5px; line-height:1.64 }
+.map-copy .note { margin-top:13px; font-size:13.5px }
+.duo { display:grid; grid-template-columns:1fr 1fr; gap:36px; margin-top:22px }
+table { width:100%; text-align:left; border-collapse:collapse; font-size:15.5px; line-height:1.37; border-top:2px solid #143954 }
+th,td { text-align:right; white-space:nowrap; padding:4px 7px; border-bottom:1px solid #d6e1e9 }
+th { font-weight:600; font-size:13.5px; color:#385b75; background:#e9f3fa; height:32px }
+td:first-child,th:first-child { text-align:left }
+td:last-child,th:last-child { text-align:left; padding-left:16px }
+tr:last-child td { border-color:#aabecf }
+.runs { font-size:15px }
+.runs td { height:27px; padding-top:2px; padding-bottom:2px }
+.runs td:first-child { font-weight:650; width:72px }
+.runs td:nth-child(2),.runs th:nth-child(2) { text-align:left }
+.runs td:last-child { width:92px; font-size:13px; color:#49627a }
+.runs td.watch { color:#99531c; font-weight:600 }
+.runs i { width:9px; height:9px; margin-right:12px }
+.remarks { font-size:13.5px; line-height:1.52; margin-top:12px }
+.sports { display:grid; grid-template-columns:repeat(3,1fr); column-gap:20px; row-gap:20px; margin-top:19px }
+.sports img { height:165px; border-radius:8px }
+.sports h3 { margin:8px 0 1px; font-size:18.5px; display:flex; align-items:center; justify-content:space-between }
+.sports h3 span { font-size:12.5px; font-weight:650; letter-spacing:.7px; color:var(--blue) }
+.sports p { font-size:14.7px; line-height:1.58 }
+.sports a { color:var(--ink); text-decoration-color:#aac9ec; text-decoration-thickness:1px }
+.sports h3 em { font-size:12.5px; font-weight:430; font-style:normal; color:#495e72 }
+.lifts { margin-top:23px; grid-template-columns:540px 1fr; display:grid; gap:29px }
+.lifts .shot { height:337px }
+.lifts h3 { font-size:19px }
+.lifts th,.lifts td { padding:8px 6px; font-size:14.2px; height:37px }
+.lifts th:nth-child(2),.lifts td:nth-child(2) { text-align:left }
+.lifts th:last-child,.lifts td:last-child { text-align:right }
+.lifts .nums { margin:21px 0 0 }
+.lifts p { margin:11px 0 0; font-size:15px }
+.lifts .note {font-size:13.5px; margin:16px 0}
+.lifts .rule { margin-top:20px }
+
+
+.guide { display:grid; grid-template-columns:380px 216px 1fr; gap:29px; margin-top:19px }
+.guide .views { display:grid; gap:12px; align-content:start }
+.guide .views img { height:auto; object-fit:contain; border:1px solid #c6d4df }
+.guide .phone { width:100%; border-radius:18px; box-shadow:0 7px 18px #163d6324; border:2px solid #1c364a }
+.guide section { padding-left:5px }
+.guide section h3 { font-size:18px; margin:0 0 4px }
+.guide section p { font-size:15px; line-height:1.6; margin:0 0 16px }
+.key-strip { display:flex; gap:22px; margin-top:11px; padding-top:13px; border-top:1px solid var(--line);
+  font-size:14px; color:#40586c; align-items:center; justify-content:space-between }
+kbd { font:600 14px "Helvetica Neue",sans-serif; padding:4px 8px; border-radius:5px; margin-right:6px; background:#e3edf7; color:#183957 }
+.reel { display:grid; grid-template-columns:558px 1fr; gap:31px; margin-top:22px }
+.reel .wide { height:304px; object-position:center 52% }
+.reel .frames { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px }
+.reel .frames img { height:154px; object-position:center 50% }
+.reel p { line-height:1.65; font-size:15.4px }
+.reel h3 { font-size:19px }
+.reel .rule { margin-top:17px; padding-top:13px }
+.reel table { margin-top:18px; font-size:14px }
+.reel th,.reel td { height:32px; padding:4px }
+.reel th:nth-child(2),.reel td:nth-child(2){ text-align:left }
+.reel th:last-child,.reel td:last-child { text-align:right }
+.last .lead { color:#385977 }
+.last-content { margin-top:21px; display:grid; grid-template-columns:523px 1fr; gap:35px }
+.last .shot { height:302px }
+.last h3 { font-size:19px; margin-bottom:5px }
+.last article+article { margin-top:15px; padding-top:14px; border-top:1px solid var(--line) }
+.last article p { font-size:15.6px; line-height:1.62 }
+.last article h3 span { color:var(--blue); font:650 15px "Helvetica Neue"; padding-right:9px }
+.last .note { margin-top:13px }
+.last .status { margin:19px 0 6px; font-size:19px }
+.last .action { font-size:15.8px }
+.sources { position:absolute; left:58px; right:58px; bottom:81px; font-size:12.5px; line-height:1.48; color:#526a80 }
+.sources p+p { margin-top:4px }
+

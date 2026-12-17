@@ -1,0 +1,7 @@
+﻿编号或模型代号,名称,类型,座位数,吊具数,资料长度(m),上行模型弧长(m),资料落差(m),索线模型站间落差(m),模型速度(m每秒),核对提示,长度与落差来源,吊具数量与座位来源,OpenStreetMap 线形,署名
+1,1 号索道,吊箱与吊椅混合,6,82,1815.19,1873.83,394.7,391.49,4.8,按参数表配置 41 个吊箱与 41 把吊椅,https://www.secretgardenresorts.com/cp/?lang=zh-cn,https://www.chonglihuaxue.com/info.asp?id=239,https://www.openstreetmap.org/way/469393391,"© OpenStreetMap contributors, ODbL 1.0"
+3,3 号索道,开放式吊椅,4,51,800,771.16,,49.26,4.1,索线弧垂、站台及间距为场景设定,https://www.chonglihuaxue.com/info.asp?id=239,https://www.chonglihuaxue.com/info.asp?id=239,https://www.openstreetmap.org/way/678934779,"© OpenStreetMap contributors, ODbL 1.0"
+5,5 号索道,防风罩吊椅,4,37,562.38,528.91,70.2,62.74,4.1,索线弧垂、站台及间距为场景设定,https://www.secretgardenresorts.com/cp/?lang=zh-cn,https://www.chonglihuaxue.com/info.asp?id=239,https://www.openstreetmap.org/way/469396094,"© OpenStreetMap contributors, ODbL 1.0"
+6,6 号索道,防风罩吊椅,4,78,1156,1135.83,281.7,269.06,4.8,索线弧垂、站台及间距为场景设定,https://www.secretgardenresorts.com/cp/?lang=zh-cn,https://www.chonglihuaxue.com/info.asp?id=239,https://www.openstreetmap.org/way/469393393,"© OpenStreetMap contributors, ODbL 1.0"
+22,22 号索道,防风罩吊椅,6,70,1400,1469.95,,372.51,4.1,索线弧垂、站台及间距为场景设定,https://www.chonglihuaxue.com/info.asp?id=239,https://www.chonglihuaxue.com/info.asp?id=239,https://www.openstreetmap.org/way/678934778,"© OpenStreetMap contributors, ODbL 1.0"
+T,技巧训练索道,开放式吊椅,2,16,,308.43,,120.41,4.1,训练线，座位及吊具数为场景设定,,,https://www.openstreetmap.org/way/956358945,"© OpenStreetMap contributors, ODbL 1.0"

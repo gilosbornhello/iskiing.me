@@ -1,0 +1,125 @@
+"""Check the release artifacts without editing any of them or opening external links."""
+from hashlib import sha256
+from pathlib import Path, PurePosixPath
+from zipfile import ZipFile
+from urllib.parse import urlsplit,unquote
+import argparse
+import posixpath
+import re
+import stat
+
+ROOT=Path(__file__).resolve().parents[1]
+OUT=ROOT/"release"
+PRESENT="云顶本地演示"
+SITE="www.iskiing.me"
+DEMO=PRESENT+".zip"
+SOURCE="iSkiing-Yunding-source.zip"
+PORTABLE="云顶滑雪公园.html"
+FILMS={"云顶一分钟.mp4","云顶Blender展播.mp4"}
+
+
+def digest(stream):
+    h=sha256()
+    while chunk:=stream.read(1024*512):
+        h.update(chunk)
+    return h.hexdigest()
+
+
+def local(path):
+    with path.open("rb") as f:
+        return digest(f)
+
+
+def safe(name):
+    p=PurePosixPath(name)
+    assert name and p.as_posix()==name and not p.is_absolute() and ".." not in p.parts,name
+    assert not any(part in {".git",".venv","node_modules","__pycache__",".ssh",".DS_Store"}
+                   or part.startswith(".env") for part in p.parts),name
+    assert p.suffix.lower() not in {".key",".pem",".p12",".pfx",".pyc",".log",".tmp"},name
+
+
+def manifest(text):
+    entries={}
+    for line in text.splitlines():
+        code,name=line.split("  ",1)
+        safe(name)
+        assert name not in entries and re.fullmatch(r"[0-9a-f]{64}",code),name
+        entries[name]=code
+    return entries
+
+
+def inventory(z,prefix=""):
+    out={}
+    for item in z.infolist():
+        safe(item.filename)
+        assert item.filename.startswith(prefix) and item.file_size>0,item.filename
+        name=item.filename[len(prefix):]
+        assert not item.is_dir() and stat.S_ISREG(item.external_attr>>16),name
+        assert name not in out,name
+        with z.open(item) as f:
+            out[name]=digest(f)
+    return out
+
+
+def check_docs(z,contents):
+    n=0
+    for name in contents:
+        if not (name.endswith(".md") or name=="docs/云顶项目说明.html"):
+            continue
+        raw=z.read("iskiing.me/"+name).decode("utf-8")
+        links=re.findall(r"\]\(([^)]*)\)",raw) if name.endswith(".md") else re.findall(r'(?:href|src)="([^"]+)"',raw)
+        for href in links:
+            url=urlsplit(href)
+            if url.scheme or not url.path:
+                continue
+            target=posixpath.normpath(posixpath.join(posixpath.dirname(name),unquote(url.path)))
+            assert target in contents,(name,target)
+            n+=1
+    print("Source documentation local links",n)
+
+
+def verify(require_movies):
+    hashes=manifest((OUT/"SHA256SUMS").read_text())
+    for name,code in hashes.items():
+        assert local(OUT/name)==code,name
+    for name in [DEMO,SOURCE,PORTABLE,SITE+"-static.zip",SITE+"-tencent.zip","开始演示.html"]:
+        assert name in hashes,name
+    if require_movies:
+        assert FILMS<=set(hashes)
+    with ZipFile(OUT/SOURCE) as z:
+        data=inventory(z,"iskiing.me/")
+        check_docs(z,data)
+        assert {"Yunding-1000.blend","打开云顶模型.command","index.html","public/resorts/yunding/model.glb",
+                "output/pdf/云顶雪道全图.pdf","output/pdf/云顶微缩雪场项目说明.pdf","atelier/data/yunding/runs.csv"}<=set(data)
+        assert z.getinfo("iskiing.me/打开云顶模型.command").external_attr>>(16)&0o111
+        for name,code in data.items():
+            assert not name.startswith(("build/","release/","dist/")) and not name.endswith(".mp4"),name
+            assert code==local(ROOT/name),"Updated since packaging: "+name
+        print("Source files",len(data))
+    with ZipFile(OUT/DEMO) as z:
+        data=inventory(z,PRESENT+"/")
+        checks=manifest(z.read(PRESENT+"/SHA256SUMS").decode("utf-8"))
+        data.pop("SHA256SUMS")
+        assert data==checks
+        for name,code in data.items():
+            assert hashes.get(name)==code,name
+        assert set(data)=={n for n in hashes if not n.endswith(".zip")},set(data)^set(hashes)
+        assert PORTABLE in data and "开始演示.html" in data
+        if require_movies:
+            assert FILMS<=set(data)
+        print("Offline presentation items",len(data))
+    with ZipFile(OUT/(SITE+"-tencent.zip")) as z, ZipFile(OUT/(SITE+"-static.zip")) as flat:
+        payload=inventory(z,SITE+"/")
+        files=inventory(flat)
+        assert files=={n[13:]:digest for n,digest in payload.items() if n.startswith("payload/site/")}
+        assert files=={f.relative_to(ROOT/"dist").as_posix():local(f) for f in (ROOT/"dist").rglob("*")
+                       if f.is_file() and f.name!=".DS_Store"}
+        assert not any(n.endswith((".blend",".mp4",".py",".md",".zip")) for n in files)
+        print("Equivalent site payloads",len(files))
+    print("Verified all",len(hashes),"checksums and four archives")
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--films",action="store_true")
+    verify(parser.parse_args().films)

@@ -1,0 +1,118 @@
+*{box-sizing:border-box}
+html{font:15px/1.5 Manrope,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#132d45;background:white;-webkit-font-smoothing:antialiased}
+body,h1,h2,h3,p,figure{margin:0}
+main{overflow:hidden}
+a{text-decoration:none;color:inherit}
+img,svg,video{display:block}
+h1,h2,h3{letter-spacing:-.028em}
+a:focus-visible{outline:3px solid #1459da;outline-offset:5px}
+.frame{max-width:1352px;width:89%;margin:0 auto}
+.hero{isolation:isolate;background:#dfedf8;background:linear-gradient(153deg,#d2e6f6,#e5f1fb 53%,#d6ebfa);overflow:hidden}
+header,.logo,.feature,.cta,.cta a,.section,.section a,.shots h3,figcaption,figcaption a,.sheets strong,.facts{display:flex;align-items:center}
+header{position:relative;z-index:2;justify-content:space-between;height:80px}
+.logo{font-size:21px;font-weight:800;letter-spacing:-1.2px}
+.logo img{margin-right:8px}
+.logo span{color:#1263d2}
+.collection{font-size:13px;letter-spacing:.1em;font-weight:670}
+.collection i{font-style:normal;margin-inline:10px;color:#7192aa}
+.feature{position:relative;min-height:clamp(400px,32vw,490px);padding-bottom:62px}
+.blurb{position:relative;z-index:2;pointer-events:none}
+.blurb a{pointer-events:auto}
+.eyebrow{font-size:14px;font-weight:640;letter-spacing:.045em;color:#244c6c;margin:0 0 12px}
+h1{font-weight:760;font-size:clamp(42px,4.36vw,66px);line-height:1.25;letter-spacing:-.04em}
+.en{font-weight:800;color:#305c85;letter-spacing:.26em;font-size:clamp(14px,1.31vw,21px);margin-top:7px}
+.facts{gap:15px;font-size:15px;margin:23px 0 32px;font-weight:650}
+.facts i{height:12px;width:1px;background:#91aabd}
+.cta{gap:14px}
+.cta a{padding:0 22px;gap:8px;height:50px;font-size:15px;font-weight:700;border-radius:27px;background:#fff;color:#164167;box-shadow:0 7px 23px #12447112}
+.cta a:hover{box-shadow:0 9px 26px #12447130}
+.cta a span{font-size:12px;color:#43617a}
+.cta a.primary{background:#095fde;color:#fff}
+.cta a.primary:hover{background:#0448bc}
+.scene{position:absolute;left:31%;right:-8%;top:-18%;bottom:-5%;display:grid;place-items:center;mask-image:linear-gradient(90deg,transparent,#000 22%,#000 92%,transparent 100%)}
+.scene img{position:absolute;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;mask-image:linear-gradient(0deg,transparent 3%,#000 19%,#000 84%,transparent 98%)}
+.frame>section:not(.feature){padding:clamp(32px,3.4vw,54px) 0}
+.section,.shots h3,figcaption,.sheets strong{justify-content:space-between}
+.section{margin-bottom:22px}
+h2{font-size:clamp(23px,2vw,33px);line-height:1.3}
+.section a,figcaption a,.section>span{font-size:14px;font-weight:650;gap:6px;color:#0958c6}
+.section>span{color:#60788a;font-weight:550}
+.shots,.sheets,.frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,1.9vw,34px)}
+.image{position:relative;overflow:hidden;background:#deeef9;aspect-ratio:1.78;border-radius:16px}
+.image img{width:100%;height:100%;object-fit:cover}
+.image span{position:absolute;right:10px;bottom:10px;border-radius:7px;padding:3px 7px;color:#fff;background:#102941cd;font-size:12px;font-variant-numeric:tabular-nums;font-weight:680}
+.shots h3{margin:15px 0 2px}
+.shots svg,.sheets svg{color:#376693;transform:rotate(-45deg)}
+h3,.sheets strong{font-size:18px;line-height:1.5;font-weight:700}
+.shots p,.movies p,.sheets span{font-size:14px;color:#4a6680;margin-top:3px;display:block}
+.shots a:hover h3,.sheets a:hover strong{color:#065ddd}
+.hint{font-size:13px;margin-top:26px;color:#506982}
+@media(prefers-reduced-motion:no-preference){
+  .image img{transition:transform .5s}
+  .shots a:hover img{transform:scale(1.055)}
+}
+.movies,.documents,footer{border-top:1px solid #d0e0ed}
+.frames{grid-template-columns:repeat(2,minmax(0,1fr))}
+video{background:#0e2131;aspect-ratio:16/9;width:100%;object-fit:contain;border-radius:18px}
+figcaption{margin-top:15px}
+.documents h2{margin-bottom:22px}
+.sheets a{background:#eff6fb;padding:18px 21px;border-radius:14px}
+.sheets a:hover{background:#e1f0fd}
+.sheets strong{font-size:16px}
+.sheets span{font-size:13px}
+footer{padding:26px 0 44px;font-size:12px;line-height:1.8;color:#506981}
+footer a{font-weight:650;text-decoration:underline;text-underline-offset:.24em;color:#125697}
+footer p:last-child{font-size:11px;margin-top:4px}
+@media(max-width:1100px){
+  .scene{left:32%;right:-9%}
+  .feature{min-height:360px;padding-bottom:40px}
+  .cta a{padding:0 16px;font-size:14px;height:46px}
+  .facts{font-size:14px}
+  .shots h3{font-size:16px}
+  .shots p{font-size:13px}
+}
+@media(max-width:870px){
+  .frame{width:91%}
+  .shots,.sheets{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px}
+  .feature{min-height:311px}
+  .scene{left:38%;right:-10%}
+  .facts{gap:10px;font-size:13px}
+  .cta{gap:9px}
+  .cta a{padding:0 13px}
+  .cta a span{display:none}
+  .frames{grid-template-columns:1fr}
+}
+@media(max-width:690px){
+  header{height:60px}
+  .logo{font-size:18px;letter-spacing:-.7px}
+  .logo img{width:31px;margin-right:5px}
+  .collection{font-size:11px}
+  .feature{display:block;padding-bottom:0}
+  .blurb{text-align:center;padding-top:17px;padding-bottom:calc(55vw + 78px)}
+  h1{font-size:clamp(34px,8.9vw,50px)}
+  .eyebrow{font-size:12px;margin-bottom:6px}
+  .en{font-size:12px;letter-spacing:.19em}
+  .facts{justify-content:center;margin:14px 0 0}
+  .scene{left:-10%;right:-10%;bottom:61px;top:auto;height:61vw;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+  .cta{position:absolute;bottom:25px;left:0;width:100%;justify-content:center;gap:12px}
+  .cta a{padding:0 20px}
+  .frame>section:not(.feature){padding:28px 0}
+  .section{margin-bottom:16px}
+  .section a,figcaption a,.section>span{font-size:12px}
+  .shots,.sheets{gap:19px 12px}
+  .shots h3{font-size:15px;margin-top:9px}
+  .shots p{font-size:12px}
+  .shots h3 svg{width:13px}
+  .image{border-radius:11px;aspect-ratio:1.42}
+  .image span{font-size:10px;padding:2px 5px;right:6px;bottom:6px}
+  .sheets a{padding:14px}
+  .hint{font-size:12px;margin-top:16px}
+  .sheets strong{font-size:15px}
+  .sheets span,.movies p{font-size:12px}
+  .movies h3{font-size:16px}
+}
+@media(max-width:360px){
+  .facts{font-size:12px}
+  .shots h3,.cta a{font-size:13px}
+  .cta a{padding:0 13px}
+}

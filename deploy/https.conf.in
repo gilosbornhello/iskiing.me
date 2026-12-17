@@ -1,0 +1,19 @@
+# Use after a certificate with www.iskiing.me in the SAN is available.
+# Adapt certificate paths to this server's certificate manager.
+server {
+    listen 80;
+    server_name www.iskiing.me;
+    location ^~ /.well-known/acme-challenge/ {
+        root /srv/www.iskiing.me/acme;
+        try_files $uri =404;
+    }
+    location / { return 301 https://www.iskiing.me$request_uri; }
+}
+
+server {
+    listen 443 ssl;
+    ssl_certificate /etc/letsencrypt/live/www.iskiing.me/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/www.iskiing.me/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+{{SITE}}
+}

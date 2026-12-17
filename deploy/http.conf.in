@@ -1,0 +1,5 @@
+# Bootstrap only. Install one configuration for www.iskiing.me.
+server {
+    listen 80;
+{{SITE}}
+}
