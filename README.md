@@ -8,6 +8,8 @@
 
 把 [www.iskiing.me](https://www.iskiing.me/) 发到微信聊天，对方可直接打开网页。网页无需注册、授权或安装客户端。微信中若无法启用 WebGL 2，会自动进入可缩放的平面图。模型加载中也能选「先看平面雪道图」。遇到复制限制，可按住弹窗中的链接手动复制。
 
+首页先显示雪山预览。进度条按已读取的字节和模型装配阶段更新。第一帧可旋转、选道和跟滑，远山、竞技场地、路牌与高清雪面在后台补齐。浏览器允许时会在本机保留两份带版本标记的数据，复用时不需要重新下载。清除站点数据会移除这些缓存。平面图不下载三维包，离线演示仍使用完整模型。
+
 ![云顶总览](docs/plates/home.jpg)
 
 [九页图册](output/pdf/云顶微缩雪场项目说明.pdf)　·　[图册网页版](docs/云顶项目说明.html)　·　[A3 雪道全图](output/pdf/云顶雪道全图.pdf)　·　[总命题与八个子命题](docs/命题与验收.md)　·　[模型依据](docs/数据与来源.md)　·　[验收记录](docs/验收报告.md)
@@ -111,6 +113,7 @@ EYE_NIGHT=1 npm run test:sequence
 
 `npm run model` 包含 Blender 另进程重开核验及核对表生成。`npm run test:browser` 默认使用本机 Chrome。已安装 Playwright 对应浏览器后，可用 `BROWSERS=chrome,webkit,firefox npm run test:browser` 复核三个引擎。生产站点由测试脚本自动在临时回环端口启动。
 
+- `test:stream` 在 Chromium 和 WebKit 分别延迟首屏与高清数据，测试缓存复用、禁用存储、高清加载失败及首包损坏的回退。`test:coldstart` 测量两次访问。可用 `npm run test:coldstart -- --live` 复测线上页面。
 - `test:presets` 连续两轮打开本页的全部本机镜头链接，复核浏览器状态、字体与模型加载。
 - `test:gallery` 临时生成第二个测试条目，检查多雪场切换、按需加载和未知编号回退，正式包内只有云顶。
 - `test:idle` 记录 WebGL 绘制调用，检查暂停后镜头稳定时停止绘图、操作后恢复，以及减少动态效果偏好。

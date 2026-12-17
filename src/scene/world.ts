@@ -10,6 +10,9 @@ import { asset } from '../data/assets'
 import { HeightField, clamp, ease } from './field'
 import { groom } from './snow'
 import { Forest } from './forest'
+import { loading } from '../loading'
+import { openStarter, provisionalSnow } from '../data/stream'
+import type { GLTF } from 'three/addons/loaders/GLTFLoader.js'
 
 export type TimeOfDay = 'day' | 'sunset' | 'night'
 export type Kits = Map<string,BufferGeometry>
@@ -78,9 +81,14 @@ export class Mountain {
   forest!: Forest
   atlas!: Atlas
 
+  private detail?:()=>Promise<ArrayBuffer>
   async load(progress: (n:number)=>void) {
     const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-    const [bytes,atlas,trees,shade,lighting]=await Promise.all([
+    const launch=resort.id==='yunding'?window.snowLaunch:undefined
+    const fast=launch?.first?await openStarter(launch).catch(()=>{launch.clear();return undefined}):undefined
+    if(launch)launch.first=null
+    this.detail=fast?.detail
+    const [bytes,atlas,trees,shade,lighting]=fast?.files??await Promise.all([
       modelBytes(progress),
       request('atlas.json').then(r=>r.json()) as Promise<Atlas>,
       request('forest.bin').then(r=>r.arrayBuffer()),
@@ -89,6 +97,7 @@ export class Mountain {
     ])
     if (atlas.version!==1 || !atlas.routes.length) throw Error('雪场数据不完整')
     this.atlas=atlas
+    loading(.81,'正在装配山体与索道',atlas.routes.length+' 条滑行线路 · '+atlas.lifts.filter(l=>l.id!=='T').length+' 条主索道')
     const gltf=await loader.parseAsync(bytes,'')
     progress(.86)
     groom(this.model,this.night,lighting)
@@ -116,13 +125,51 @@ export class Mountain {
         outgoingLight += lit * uNight * vec3(1.4,.79,.21);
         #include <opaque_fragment>`)
     }
+    this.addMeshes(gltf)
+    loading(.89,'正在铺开林地与岩石','准备滑手与吊箱')
+    if (!this.snow || (!this.detail&&!this.ridges) || !this.kits.has('Gondola')) throw Error('模型缺少山体或索道')
+    this.forest=new Forest(this.scene,this.kits,new Uint16Array(trees))
+    this.sun.castShadow=true
+    this.sun.target.position.set(0,260,0)
+    const shadow=this.sun.shadow
+    const size=matchMedia('(pointer:coarse)').matches?2048:4096
+    shadow.mapSize.set(size,size)
+    shadow.normalBias=.84
+    shadow.bias=-.00014
+    shadow.radius=1.4
+    Object.assign(shadow.camera,{left:-1980,right:1980,bottom:-1750,top:1750,near:290,far:6750})
+    shadow.camera.updateProjectionMatrix()
+    this.scene.add(this.sun,this.sun.target,this.sky)
+    shade.colorSpace=SRGBColorSpace
+    this.shadow.map=shade
+    const floor=new Mesh(new PlaneGeometry(4800,4800),this.shadow)
+    floor.rotation.x=-Math.PI/2
+    floor.position.set(12,-21,-3)
+    floor.renderOrder=-3
+    this.scene.add(floor)
+    this.scene.fog=this.environment
+    this.light(1,4800)
+    progress(.96)
+  }
+
+  private addMeshes(gltf:GLTF){
     gltf.scene.updateMatrixWorld(true)
     gltf.scene.traverse(obj=>{
       if (!(obj instanceof Mesh)) return
       const g=bake(obj)
       if (obj.name==='Snowfield') {
+        if(!g.getAttribute('uv'))provisionalSnow(g)
+        const previous=this.model.map
         this.model.map=(obj.material as MeshStandardMaterial).map
         if (this.model.map) this.model.map.anisotropy=4
+        if(this.snow){
+          // The new geometry shares the *same* positions and indices. Keep
+          // HeightField, the camera and every animation on their current turn.
+          this.snow.geometry.dispose()
+          this.snow.geometry=g
+          previous?.dispose()
+          return
+        }
         this.field=new HeightField(g)
         this.snow=new Mesh(g,this.model)
         this.snow.name=obj.name
@@ -152,29 +199,27 @@ export class Mountain {
         this.scene.add(m)
       } else this.kits.set(obj.name,g)
     })
-    if (!this.snow || !this.ridges || !this.kits.has('Gondola')) throw Error('模型缺少山体或索道')
-    this.forest=new Forest(this.scene,this.kits,new Uint16Array(trees))
-    this.sun.castShadow=true
-    this.sun.target.position.set(0,260,0)
-    const shadow=this.sun.shadow
-    const size=matchMedia('(pointer:coarse)').matches?2048:4096
-    shadow.mapSize.set(size,size)
-    shadow.normalBias=.84
-    shadow.bias=-.00014
-    shadow.radius=1.4
-    Object.assign(shadow.camera,{left:-1980,right:1980,bottom:-1750,top:1750,near:290,far:6750})
-    shadow.camera.updateProjectionMatrix()
-    this.scene.add(this.sun,this.sun.target,this.sky)
-    shade.colorSpace=SRGBColorSpace
-    this.shadow.map=shade
-    const floor=new Mesh(new PlaneGeometry(4800,4800),this.shadow)
-    floor.rotation.x=-Math.PI/2
-    floor.position.set(12,-21,-3)
-    floor.renderOrder=-3
-    this.scene.add(floor)
-    this.scene.fog=this.environment
-    this.light(1,4800)
-    progress(.96)
+  }
+
+  /** Optional second pass, completely outside the path to the first input. */
+  sharpen(redraw:()=>void){
+    if(!this.detail)return
+    const more=this.detail
+    this.detail=undefined
+    const data=document.body.dataset
+    data.sharpening='true'
+    requestAnimationFrame(()=>requestAnimationFrame(async()=>{
+      try{
+        const bytes=await more()
+        const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes,'')
+        this.addMeshes(gltf)
+        data.quality='full'
+        redraw()
+      }catch{
+        data.quality='standard'
+        // Keep the functioning base model on network loss or a memory warning.
+      }finally{delete data.sharpening}
+    }))
   }
 
   light(k:number,distance:number) {
@@ -192,8 +237,10 @@ export class Mountain {
     const close=1-ease((distance-360)/650)
     this.environment.far=this.environment.near+1910+clamp(distance/3800)*7530+close*1020
     this.shadow.opacity=(.44+this.night.value*.26)*(1-close)
-    this.ridges.visible=close>.002
-    this.ridges.material.opacity=close
+    if(this.ridges){
+      this.ridges.visible=close>.002
+      this.ridges.material.opacity=close
+    }
     this.figures.emissive.setScalar(this.night.value*.046)
   }
 

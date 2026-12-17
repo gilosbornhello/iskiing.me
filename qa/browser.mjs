@@ -725,11 +725,17 @@ async function responsive(browser){
 async function fallback(context){
   const p=await context.newPage()
   watch(p,'missing GLB',true)
+  await p.addInitScript(()=>{
+    // Force the cold path so this still tests a missing model after warm visits.
+    localStorage.removeItem('iskiing.saved.starter')
+  })
+  await p.route('**/assets/mountain-*.bin',r=>r.fulfill({status:404,body:'missing'}))
   await p.route('**/model.glb',r=>r.fulfill({status:404,body:'missing'}))
   await p.goto(local.url)
   await ensure(p,'.error img')
   assert(await p.locator('.error img').evaluate(el=>el.complete&&el.naturalWidth>400))
   await p.unroute('**/model.glb')
+  await p.unroute('**/assets/mountain-*.bin')
   await p.getByText('重新加载',{exact:true}).click()
   await ensure(p,'body[data-ready=true]')
   await p.close()

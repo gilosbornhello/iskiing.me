@@ -1,13 +1,13 @@
 {
   "name": "iskiing-me",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Miniature ski resorts in the browser, starting with Yunding Snow Park.",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "check": "tsc --noEmit",
-    "build": "npm run check && vite build",
+    "build": "npm run check && vite build && node deploy/accelerate.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "test": "node --import tsx --test qa/*.test.mjs",
     "test:blender": "bash qa/blender.sh",
@@ -33,7 +33,9 @@
     "brief": "node qa/brief.mjs",
     "trailmap": "node qa/trailmap.mjs",
     "package": "bash deploy/package.sh",
-    "handoff": "python3 deploy/complete.py"
+    "handoff": "python3 deploy/complete.py",
+    "test:coldstart": "node qa/coldstart.mjs --both",
+    "test:stream": "node qa/stream.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "5.3.2",
@@ -50,6 +52,7 @@
     "playwright": "1.66.0",
     "tsx": "4.23.16",
     "typescript": "6.0.3",
-    "vite": "8.4.4"
+    "vite": "8.4.4",
+    "sharp": "0.35.6"
   }
 }

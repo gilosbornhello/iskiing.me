@@ -1,5 +1,6 @@
 import { inWechat } from './mobile'
 import './styles/base.css'
+import { loading } from './loading'
 import { asset } from './data/assets'
 import { resort } from './data/resorts'
 import { WebGLRenderer, PCFShadowMap } from 'three'
@@ -14,7 +15,7 @@ import { Wake } from './scene/wake'
 
 const canvas = document.querySelector<HTMLCanvasElement>('#stage')!
 const loader=document.querySelector<HTMLElement>('#loader')!
-const progress=loader.querySelector('progress')!
+
 
 async function boot() {
   document.title=resort.name+' · '+resort.region.split(' · ').at(-1)+' | iSkiing 微缩雪场'
@@ -30,7 +31,8 @@ async function boot() {
   renderer.shadowMap.autoUpdate=false
   renderer.shadowMap.needsUpdate=true
   const world=new Mountain()
-  await world.load(n=>progress.value=n)
+  await world.load(n=>loading(n))
+  loading(.96,'滑手就位，正在绘制首帧','进入雪场后即可转动和缩放')
   const rig=new CameraRig(world.snow,world.field)
   // Dissolve between distant close-ups. Draw a single still of the outgoing
   // pose inside the render callback, so WebGL never has to preserve every frame.
@@ -135,7 +137,7 @@ async function boot() {
     if(remaining<=0)suspend()
   }
   draw(0)
-  progress.value=1
+  loading(1,'雪场已就绪','')
   loader.hidden=true
   document.body.dataset.ready='true'
   // A GPU reset and a background tab can overlap. Restart only when all
@@ -148,6 +150,10 @@ async function boot() {
     else suspend()
   }
   activity()
+  world.sharpen(()=>{
+    renderer.shadowMap.needsUpdate=true
+    invalidate(undefined,.12)
+  })
   for(const type of ['pointerdown','pointermove','pointerup','pointercancel','pointerover',
     'pointerout','keydown','click','input','change','wheel','focusin','focusout','close']){
     document.addEventListener(type,invalidate,{capture:true,passive:true})

@@ -42,13 +42,19 @@ try{
   assert.match(await p.locator('.journey-title').innerText(),/U 型场地/)
   const t=await p.locator('#journey-progress').inputValue()
   await p.waitForFunction(v=>document.querySelector('#journey-progress').value!==v,t)
-  assert.equal(resources.get('/resorts/yunding/model.glb')['content-type'],'model/gltf-binary')
-  assert.equal(resources.get('/resorts/yunding/atlas.json')['content-encoding'],'gzip')
-  assert.equal(resources.get('/resorts/yunding/model.glb')['content-encoding'],'gzip')
+  await p.locator('body[data-quality=full]').waitFor()
+  for(const key of ['mountain','detail']){
+    const name=[...resources.keys()].find(k=>k.startsWith('/assets/'+key+'-'))
+    assert(name)
+    assert.equal(resources.get(name)['content-type'],'application/octet-stream')
+    assert.equal(resources.get(name)['content-encoding'],'gzip')
+    assert.match(resources.get(name)['cache-control'],/max-age=31536000/)
+  }
   const sizes=await p.evaluate(()=>performance.getEntriesByType('resource')
-    .filter(v=>v.name.endsWith('/model.glb')).map(v=>[v.encodedBodySize,v.decodedBodySize]))
-  assert(sizes.some(([gz,plain])=>gz>0&&gz<plain*.74))
-  console.log('Chrome model encoded and decoded sizes',sizes)
+    .filter(v=>/\/(mountain|detail)-.*\.bin$/.test(v.name)).map(v=>[v.encodedBodySize,v.decodedBodySize]))
+  assert.equal(sizes.length,2)
+  assert(sizes.every(([gz,plain])=>gz>0&&gz<plain*.8))
+  console.log('Chrome base and detail bytes',sizes)
   assert.deepEqual(await p.evaluate(()=>window.cspViolations),[])
   await p.locator('button[data-action=index]:visible').first().click()
   await p.locator('.sheet-access').click()
@@ -86,13 +92,13 @@ try{
         const entries=[...performance.getEntriesByType('navigation'),...performance.getEntriesByType('resource')]
           .filter(e=>e.name.startsWith(location.origin+'/'))
         return {ms,bytes:entries.reduce((total,e)=>total+e.transferSize,0),
-          glb:entries.find(e=>e.name.endsWith('/model.glb'))?.transferSize,files:entries.length}
+          base:entries.find(e=>e.name.includes('/assets/mountain-'))?.transferSize??0,files:entries.length}
       })
       console.log('Emulated 10 Mbit/s 100 ms',cache,result)
       stats.push(result)
     }
-    assert(stats[0].glb>3000000&&stats[0].bytes<5000000)
-    assert(stats[1].glb!==undefined&&stats[1].glb<2048)
+    assert(stats[0].base>0&&stats[0].base<1700000&&stats[0].bytes<2100000)
+    assert(stats[1].base<2048)
     assert(stats[1].bytes<stats[0].bytes/10)
     assert.deepEqual(errors,[])
     await q.close()

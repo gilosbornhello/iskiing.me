@@ -16,7 +16,8 @@ const allFiles=path=>readdirSync(join(dir,path),{withFileTypes:true}).sort((a,b)
   .flatMap(d=>d.isDirectory()?allFiles(path+'/'+d.name):[path+'/'+d.name])
 
 let html=read('/index.html').toString('utf8')
-const expected=allFiles('/assets').filter(k=>k.endsWith('.js'))
+html=html.replace(/<script defer data-loader[^>]+><\/script>/,'')
+const expected=allFiles('/assets').filter(k=>k.endsWith('.js')&&!k.includes('/launch-'))
 assert.equal(expected.length,1,'The offline edition expects a single bundled entry.')
 assert(!html.includes('modulepreload'),'External imports would break file://.')
 html=html.replace(/<link rel="stylesheet"[^>]+href="([^"]+)"[^>]*>/g,(_,href)=>{

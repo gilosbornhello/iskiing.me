@@ -42,13 +42,7 @@ body {background:#dfedf9;color:var(--ink)}
 #stage.hot {cursor:pointer}
 #markers,#interface {position:absolute;inset:0;pointer-events:none;z-index:2}
 #interface {z-index:3}
-#loader,.error {position:absolute;inset:0;z-index:7;display:grid;place-items:center;align-content:center;gap:16px;background:#e2eef8;transition:opacity .45s ease}
-#loader[hidden]{opacity:0;display:grid;pointer-events:none}
-#loader strong {font-size:14px;font-weight:600;letter-spacing:.15em}
-#loader progress{appearance:none;display:block;height:3px;border:0;border-radius:8px;background:#cadde9;overflow:hidden}
-progress::-webkit-progress-bar {background:#cadde9}
-progress::-webkit-progress-value {background:var(--blue);transition:width .25s}
-progress::-moz-progress-bar {background:var(--blue)}
+.error {position:absolute;inset:0;z-index:7;display:grid;place-items:center;align-content:center;gap:16px;background:#e2eef8}
 button,input,a {font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;pointer-events:auto}
 button {display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;background:none;border:0;margin:0;padding:0;line-height:1.2;white-space:nowrap}
 button svg,span svg,a svg {display:block;flex-shrink:0}
@@ -68,8 +62,6 @@ h1,h2,h3,h4,p{margin:0}
 }
 
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-#loader .light-map{font-size:13px;line-height:42px;letter-spacing:.04em;color:#285273;text-underline-offset:4px}
-#loader[hidden] .light-map{display:none}
 #stage,#interface button{-webkit-touch-callout:none;-webkit-user-select:none}
 .manual-copy input{-webkit-user-select:text;user-select:text}
 #modal.basic-dialog:not([open]){display:none}
