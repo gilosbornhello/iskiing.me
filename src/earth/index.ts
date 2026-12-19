@@ -1,10 +1,13 @@
+import { byCountry } from '../data/series'
+import { countryName, lang, localize, register, t } from '../i18n/core'
+import { loadTable } from '../i18n/tables'
 import completed from '../data/completed.json'
 import { productTitle } from '../brand'
 import './style.css'
 import { enableMusic, getMusic, stamps, readLocal, toggleMusic, writeLocal } from '../account'
 import { loading } from '../loading'
 import { Orbit } from './orbit'
-import { featured, fmt, home, plain, preset, resolve, url, journeyStops, type Geo, type Area } from './geo'
+import { continent, display, featured, fmt, home, plain, preset, resolve, url, journeyStops, type Geo, type Area } from './geo'
 import { brand, icon, type SymbolName } from './symbols'
 
 export interface Portal {
@@ -27,6 +30,14 @@ const tileData=[
 function tool(act:string,svg:SymbolName,title:string){
   return `<button class="e-btn" data-action="${act}" type="button" title="${title}" aria-label="${title}">${icon(svg,21)}</button>`
 }
+const heading={
+  zh:'<em>爱</em>滑雪么',en:'<em>Ski</em> the world',ja:'<em>世界</em>を滑ろう',
+  es:'<em>Esquía</em> por el mundo',ar:'<em>تزلّج</em> حول العالم'
+}
+const regionLinks=[['中国','CN'],['日本','JP'],['欧洲','EU','欧洲'],['北美','NA','北美洲'],['新西兰','NZ']].map(([label,code,group])=>{
+  const count=group?Array.from(byCountry).reduce((n,[c,ids])=>n+(continent(c)===group?ids.length:0),0):byCountry.get(code)?.length||0
+  return `<a href="?view=world&amp;${group?'region':'country'}=${code}">${label}<small>${count}</small></a>`
+}).join('')
 function welcomePage(){
   return `<div class="e-page">
     <section class="e-hero" aria-label="地球与雪场">
@@ -42,6 +53,7 @@ function welcomePage(){
           <button data-section="cinema">雪景影厅</button>
         </nav>
         <div class="e-tools">
+          <div data-lang-slot></div>
           <button data-section="search" class="e-search" aria-label="搜索雪场">${icon('search',19)}<span>搜索雪场</span><kbd>/</kbd></button>
           <button data-section="map" aria-label="全球雪场地图" class="e-btn e-map-short">${icon('layers',21)}</button>
           ${tool('audio','music','背景音乐')}
@@ -49,13 +61,13 @@ function welcomePage(){
         </div>
       </header>
       <div class="e-copy e-wrap">
-        <div class="e-heading"><div class="e-sup"><i></i>SKI THE WORLD</div>
-          <h1><em>爱</em>滑雪么</h1>
-          <div class="e-facts" aria-label="已完成的独立雪场">
+        <div class="e-heading"><div class="e-sup"><i></i>${lang==='en'?'ISKIING.ME':'SKI THE WORLD'}</div>
+          <h1>${heading[lang]}</h1>
+          <a href="?view=world" class="e-facts" aria-description="已完成的独立雪场">
             <span><b>${completed.countries}</b> 国家和地区</span>
             <span><b>${fmt(completed.total)}</b> 座可玩雪场</span>
             <span><b>${fmt(completed.runs)}</b> 段雪道</span>
-          </div>
+          </a>
         </div>
         <div class="e-start">
           <div class="e-choice">
@@ -78,13 +90,11 @@ function welcomePage(){
     <section class="e-discover e-wrap" aria-label="更多玩法">
       <div class="e-subhead">
         <h2>更多玩法</h2>
-        <a class="e-china-entry" href="?view=china">${icon('mountain',18)}雪场精选</a>
+        <a class="e-china-entry" href="?view=world">${icon('mountain',18)}可玩雪场</a>
         <button class="e-screen" data-section="cinema">${icon('film',17)}雪景影厅</button>
         <button data-section="guide">${icon('help',17)}玩法指南</button>
       </div>
-      <nav class="e-regions" aria-label="按地区看雪场精选">
-        ${[['中国','51','china'],['日本','30','JP'],['欧洲','10','EU'],['北美','20','NA'],['新西兰','21','NZ']].map(([label,count,code])=>`<a href="${code==='china'?'?view=china':'?view=featured&amp;zone='+code}">${label}<small>${count}</small></a>`).join('')}
-      </nav>
+      <nav class="e-regions" aria-label="按地区看可玩雪场">${regionLinks}</nav>
       <div class="e-tiles">
         ${tileData.map(([id,label,desc,symbol,src])=>`
           <a class="e-tile e-${src}" ${id==='planner'?'data-go="planner"':'data-section="'+id+'" href="?view='+id+'"'}>
@@ -97,6 +107,7 @@ function welcomePage(){
     <footer class="e-footer e-wrap">
       <a href="/global/credits.html">© OpenStreetMap 贡献者 · OpenSkiMap</a><span>·</span><a href="/planet/credits.txt">NASA 地球影像</a>
       <button data-section="guide" data-part="data">资料与说明</button>
+      <a href="?view=china">雪场精选</a>
       <a href="?view=resort&amp;resort=yunding">云顶微缩模型 ${icon('external',13)}</a>
     </footer>
     <div id="e-toast" role="status"></div>
@@ -114,7 +125,7 @@ export async function welcome(view:string){
   if(preferred==='board'||preferred==='skis')writeLocal('gear',preferred)
   const sky=initial.get('snow')==='1'?'snow':initial.get('time')
   if(sky&&['day','sunset','snow','night'].includes(sky))writeLocal('weather',sky)
-  const title=productTitle
+  const title=localize(productTitle)
   const orig=document.getElementById('loader')!
   if(view==='earth')loading(.8,'正在准备雪场入口',window.snowLaunch?.saving?'已切换轻量图层':'可随时选择雪场，高清图层会在后台更新')
   document.body.dataset.app='earth'
@@ -170,12 +181,12 @@ export async function welcome(view:string){
     refresh(){
       const a=this.area
       const pick=root.querySelector<HTMLElement>('.e-pick span')!
-      pick.innerHTML='<span>'+plain(a.country)+' · </span>'+plain(a.name)
-      pick.title=a.name
+      pick.innerHTML='<span>'+plain(countryName(a.code,a.country))+' · </span><bdi>'+plain(display(a))+'</bdi>'
+      pick.title=display(a)
       root.querySelector<HTMLAnchorElement>('[data-go=ski]')!.href=this.launch(readLocal('mode')==='race'?'race':'play')
       root.querySelector<HTMLAnchorElement>('[data-go=planner]')!.href=url('mountain',a.id,{gear:this.gear(),planner:1})
       const completed=stamps()
-      root.querySelector('.e-tour small')!.textContent=journeyStops.filter(r=>completed.has(r.id)).length+' / '+journeyStops.length+' 站已打卡'
+      root.querySelector('.e-tour small')!.textContent=t('{n} 站已打卡',{n:journeyStops.filter(r=>completed.has(r.id)).length+' / '+journeyStops.length})
       for(const music of root.querySelectorAll<HTMLButtonElement>('[data-action=audio]')){
       music.setAttribute('aria-pressed',String(getMusic()))
       music.title=getMusic()?'关闭背景音乐':'开启背景音乐'
@@ -205,6 +216,7 @@ export async function welcome(view:string){
     opener?.focus({preventScroll:true})
     opener=null
   }
+  let guideLoaded=false
   async function show(page:string){
     if(page==='earth'){closeLayer();return}
     if(!layer&&!opener)opener=document.activeElement as HTMLElement
@@ -218,7 +230,9 @@ export async function welcome(view:string){
     const node=root.querySelector<HTMLElement>('#e-layer')!
     node.innerHTML='<div class="e-wait" role="status">正在打开…</div>'
     try{
-      const {showPanel}=await import('./panel')
+      const [{showPanel},guide]=await Promise.all([import('./panel'),
+        page==='guide'&&lang!=='zh'&&!guideLoaded?loadTable('guide',lang):undefined])
+      if(guide&&!guideLoaded){register(guide);guideLoaded=true}
       if(token!==menu)return
       layer=showPanel(node,page,portal)
       portal.refresh()

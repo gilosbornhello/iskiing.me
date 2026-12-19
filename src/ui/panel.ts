@@ -1,9 +1,11 @@
-import { resort, itemKey, keyOf, itemLevel, isLift, levels, quality, liftType, type Category,
+import { resort, itemKey, itemLevel, isLift, levels, quality, liftType, type Category,
   type Item, type Level, type Vector } from '../data/resorts'
 import { $, action, mark } from './chrome'
 import { icon } from './icons'
 import { Way, clamp } from '../scene/field'
 import { groups, matching } from '../data/lineup'
+import { lang, t as tr } from '../i18n/core'
+import { display, lineTitle, escapeText, searchKey, fold, trailNote } from './labels'
 
 const categories:Category[]=['all',...groups]
 const fmt=(d:number)=>Math.round(d).toLocaleString('en-US')
@@ -20,8 +22,8 @@ function profile(raw:Vector[],datum:number,color:string) {
   const curve=series.map(([x,y])=>x.toFixed(2)+','+y.toFixed(2)).join(' ')
   const from=fmt(elevation[0]),to=fmt(elevation.at(-1)!)
   return `<div class="profile">
-    <div class="profile-ends"><span>${from} m</span><span>${to} m</span></div>
-    <svg viewBox="0 0 280 77" preserveAspectRatio="none" aria-label="海拔从 ${from} 米到 ${to} 米" role="img">
+    <div class="profile-ends" dir="ltr"><span>${from} m</span><span>${to} m</span></div>
+    <svg viewBox="0 0 280 77" preserveAspectRatio="none" direction="ltr" aria-label="${tr('海拔从 {from} 米到 {to} 米',{from,to})}" role="img">
       <defs><linearGradient id="fade-alt" x2="0" y2="1"><stop stop-color="${color}" stop-opacity=".24"/><stop offset="1" stop-color="${color}" stop-opacity=".025"/></linearGradient></defs>
       <path d="M5 8H275 M5 38H275 M5 68H275" stroke="#668098" opacity=".3" stroke-width=".8" stroke-dasharray="3 4"/>
       <polygon fill="url(#fade-alt)" points="5,75 ${curve} 275,75"/>
@@ -32,8 +34,8 @@ function profile(raw:Vector[],datum:number,color:string) {
       </g>
       ${[series[0],series.at(-1)!].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="${color}" stroke="white" stroke-width="1.5"/>`).join('')}
     </svg>
-    <input type="range" id="scrub" aria-label="沿路线移动观察点" min="0" max="1000" value="0">
-    <div class="ends"><span>起点</span><span id="scrub-readout">拖动查看沿途</span><span>终点</span></div>
+    <input type="range" dir="ltr" id="scrub" aria-label="沿路线移动观察点" min="0" max="1000" value="0">
+    <div class="ends" dir="ltr"><span>起点</span><span id="scrub-readout">拖动查看沿途</span><span>终点</span></div>
   </div>`
 }
 
@@ -45,27 +47,27 @@ function detail(item:Item,datum:number) {
   const points=lift?item.loop.slice(0,item.upSamples):item.points
   const stats=lift?[
     [item.flight?'模拟航程':'资料长度',fmt(item.length!)+' m'],
-    [item.flight?'爬升高度':'站间落差',item.drop?item.drop+' m':'约 '+fmt(points.at(-1)![1]-points[0][1])+' m'],
-    resort.id==='yunding'?['座位',item.seats+' 人']:['模拟速度',item.cabinSpeed.toFixed(1)+' m/s'],
+    [item.flight?'爬升高度':'站间落差',item.drop?item.drop+' m':tr('约 {n} m',{n:fmt(points.at(-1)![1]-points[0][1])})],
+    resort.id==='yunding'?['座位',lang==='zh'?item.seats+' 人':String(item.seats)]:['模拟速度',item.cabinSpeed.toFixed(1)+' m/s'],
   ]:[
     ['模型长度',fmt(item.modelLength)+' m'],['模型落差',fmt(item.top-item.bottom)+' m'],
-    ...(resort.id!=='yunding'?[['模拟宽度',fmt(item.corridor)+' m']]:item.width?[[park?'场地宽度':'参考宽度',item.width+' m']]:[['分区',item.id.replace(/[A-Z]+$/,'')+' 区']]),
+    ...(resort.id!=='yunding'?[['模拟宽度',fmt(item.corridor)+' m']]:item.width?[[park?'场地宽度':'参考宽度',item.width+' m']]:[['分区',item.id.replace(/[A-Z]+$/,'')+(lang==='zh'?' 区':'')]]),
   ]
   if(!lift&&!item.width&&(park||item.source==='practice'))stats.splice(2,1)
-  const detailLine=lift?liftType(item):park?(item.length?'赛时参考长度 '+fmt(item.length)+' m'+(item.angle?' · '+item.angle+'°':''):'比赛场地模拟'):item.source==='practice'?'地图补充 · 雪包练习坡':`资料长度 ${fmt(item.length!)} m${item.angle?' · 参考坡度 '+item.angle+'°':''}`
+  const detailLine=lift?liftType(item):park?(item.length?tr('赛时参考长度 {n} m',{n:fmt(item.length)})+(item.angle?' · '+item.angle+'°':''):'比赛场地模拟'):item.source==='practice'?'地图补充 · 雪包练习坡':tr('资料长度 {n} m',{n:fmt(item.length!)})+(item.angle?' · '+tr('参考坡度 {angle}°',{angle:item.angle}):'')
   return `<div class="panel-head">
       <button class="back" data-action="back">${icon('left',18)}雪道索引</button>
       <div class="inline-tools">${action('copy',location.protocol==='file:'?'复制线路名称':'复制线路链接','copy','',17)}${action('dismiss','关闭详情','close')}</div>
     </div>
     <div class="detail-title">
       <p>${mark(level)}${lift&&item.flight?'直升机':levels[level].title}${park||lift?'':'道'}<span>·</span>${lift?(item.flight?'模拟飞行':resort.id==='yunding'?'主索道':'上山线'):resort.simulation?'模拟滑线':quality[item.source]}</p>
-      <h2>${keyOf(item)}</h2>
+      <h2>${escapeText(lineTitle(item))}</h2>
     </div>
     <div class="detail-numbers">${stats.map(([title,value])=>`<div><small>${title}</small><strong>${value}</strong></div>`).join('')}</div>
     ${profile(points,datum,color)}
     <div class="detail-copy">
       <p>${detailLine}</p>
-      <p>${lift?(item.flight?'航线和起降点均为游戏模拟，请勿用于导航。':resort.id==='yunding'?'按资料吊具数双向循环，运行速度为模拟值。':'上山线路来自公开地图，吊具数量、站房和运行速度均为模拟。'):item.note||'公开线形经地形拟合，起止点和资料长度可能不同。'}</p>
+      <p>${lift?(item.flight?'航线和起降点均为游戏模拟，请勿用于导航。':resort.id==='yunding'?'按资料吊具数双向循环，运行速度为模拟值。':'上山线路来自公开地图，吊具数量、站房和运行速度均为模拟。'):escapeText(trailNote(item.note||'公开线形经地形拟合，起止点和资料长度可能不同。'))}</p>
     </div>
     <div class="actions"><button class="primary" data-action="follow">${icon(lift?'cable':'skier',20)}${lift?(item.flight?'乘直升机':item.surface?'地面上山':'搭乘索道'):'跟随滑手'}${icon('arrow',17)}</button></div>`
 }
@@ -77,7 +79,7 @@ function listRow(r:Item){
   const id=!isLift(r)&&r.source==='practice'?'练习':r.id
   return `<button class="result" data-item="${itemKey(r)}">
     <span>${mark(level)}<strong>${id}</strong></span>
-    <b>${r.name}</b><small>${label}</small>${icon('right',14)}</button>`
+    <b>${display(r.name)}</b><small>${display(label)}</small>${icon('right',14)}</button>`
 }
 
 export class Panel {
@@ -162,12 +164,13 @@ export class Panel {
 
   private drawList(){
     const selected=this.category
-    const found=matching(this.items,selected,this.query)
+    const q=lang==='zh'?'':fold(this.query)
+    const found=q?matching(this.items,selected).filter(item=>searchKey(item).includes(q)):matching(this.items,selected,this.query)
     this.playOrder=found.map(itemKey)
     const play=this.el.querySelector<HTMLButtonElement>('.sequence-start')!
     play.hidden=!found.length
-    play.querySelector('span')!.textContent='连播 '+found.length
-    play.setAttribute('aria-label','连播 '+found.length+' 条线路')
+    play.querySelector('span')!.textContent=tr('连播 {n}',{n:found.length})
+    play.setAttribute('aria-label',tr('连播 {n} 条线路',{n:found.length}))
     this.el.querySelectorAll<HTMLButtonElement>('[data-category]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===selected)))
     const list=$('#matches')
     list.innerHTML=categories.slice(1).map(k=>{

@@ -1,0 +1,112 @@
+import { test } from 'node:test'
+import { strict as assert } from 'node:assert'
+import { newTrip, riders, shortlist } from '../src/buddy/trip.ts'
+
+for(const locale of ['zh','en','ja','es','ar']){
+  test('Fictional ski partners are scoped to the selected trip · '+locale,()=>{
+    const trip=newTrip(locale)
+    const pool=shortlist(trip,new Set())
+    assert.equal(pool.length,3)
+    const first=pool[0]
+    assert.deepEqual(first.shared,['carving','photos'])
+    assert(first.sameLevel)
+    for(const {person,shared} of pool){
+      assert(person.languages.includes(locale))
+      assert(person.slots.includes(trip.slot))
+      assert.equal(person.resort,trip.resort)
+      assert(shared.length>0)
+    }
+    assert.equal(shortlist(trip,new Set([first.person.id])).length,2)
+    assert(!shortlist({...trip,slot:'sunPM',level:'beginner'},new Set()).length)
+    assert(!shortlist({...trip,slot:'sunPM',interests:['coffee']},new Set()).length)
+    assert.deepEqual(shortlist({...trip,slot:'satPM',interests:['coffee']},new Set()).map(x=>x.person.theme),['cafe'])
+  })
+}
+test('No duplicate profile IDs or real contact fields',()=>{
+  assert.equal(new Set(riders.map(p=>p.id)).size,riders.length)
+  assert(!riders.some(p=>'phone' in p||'handle' in p))
+})
+
+import { BuddyDemo } from '../src/buddy/model.ts'
+test('An agent can shortlist after explicit consent. Changes revoke the delegation.',()=>{
+  const session=new BuddyDemo('zh')
+  session.authorize()
+  assert.equal(session.mode,'manual')
+  session.delegate()
+  assert.equal(session.suggestions.length,0)
+  session.authorize()
+  assert.equal(session.mode,'agent')
+  const id=session.suggestions[0].person.id
+  session.confirmInvite(id,false)
+  assert(!session.pair)
+  session.edit({...session.trip,resort:'whistler'})
+  assert.equal(session.mode,'manual')
+  session.confirmInvite(id,true)
+  assert(!session.pair)
+})
+test('A payment never implies a contact grant, and a declined grant stays closed',()=>{
+  const s=new BuddyDemo('zh')
+  const id=s.suggestions[0].person.id
+  s.delegate()
+  s.authorize()
+  s.confirmInvite(id,true)
+  assert.equal(s.mode,'manual')
+  assert(!s.suggestions.length)
+  s.unlock()
+  assert.equal(s.pair.profile,'locked')
+  s.propose('wechat',true)
+  assert.equal(s.pair.exchange.status,'off')
+  s.respond(true)
+  s.unlock()
+  assert.equal(s.pair.profile,'available')
+  s.propose('wechat',false)
+  assert.equal(s.pair.exchange.status,'off')
+  s.propose('wechat',true)
+  s.answer(false)
+  s.propose('whatsapp',true)
+  assert.equal(s.pair.exchange.status,'refused')
+  s.withdrawProfile()
+  s.unlock()
+  assert.equal(s.pair.profile,'withdrawn')
+})
+test('Mutual contact requires the same channel. Either party can revoke, independently of payment.',()=>{
+  const s=new BuddyDemo('es')
+  const id=s.suggestions.find(row=>row.person.theme==='fast').person.id
+  s.confirmInvite(id,true)
+  s.respond(true)
+  s.propose('wechat',true)
+  assert.equal(s.pair.exchange.status,'off')
+  s.propose('whatsapp',true)
+  s.withdraw()
+  s.answer(true)
+  assert.equal(s.pair.exchange.status,'off')
+  s.propose('whatsapp',true)
+  s.answer(true)
+  assert.deepEqual(s.pair.exchange,{status:'open',channel:'whatsapp'})
+  assert.equal(s.pair.profile,'locked')
+  s.withdraw()
+  assert.deepEqual(s.pair.exchange,{status:'withdrawn'})
+  s.block(id,'spam')
+  assert(!s.pair)
+  assert.equal(s.reports.get(id),'spam')
+  s.restore()
+  assert(!s.suggestions.some(row=>row.person.id===id))
+})
+test('A rider can opt out of paid details. Skip can be undone, rejection cannot.',()=>{
+  const s=new BuddyDemo('ja')
+  s.edit({...s.trip,slot:'satPM',interests:['coffee']})
+  const id=s.suggestions[0].person.id
+  s.skip(id)
+  assert.equal(s.suggestions.length,0)
+  s.restore()
+  s.confirmInvite(id,true)
+  s.respond(true)
+  s.unlock()
+  assert.equal(s.pair.profile,'locked')
+  s.end()
+  assert.equal(s.suggestions.length,0)
+  const alt=new BuddyDemo('ja')
+  alt.confirmInvite(alt.suggestions[0].person.id,true)
+  alt.respond(false)
+  assert.equal(alt.suggestions.length,2)
+})

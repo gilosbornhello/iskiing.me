@@ -1,3 +1,4 @@
+import { localize } from '../i18n/core'
 import { createElement, type IconNode, Heart, Share2, Utensils, Coffee, Hotel, Ticket, Phone, Footprints,
   Earth, Compass, PanelLeftClose, PanelLeftOpen, ArrowUpDown, ArrowDownRight, ArrowUpRight,
   FlagTriangleRight, ExternalLink, Waypoints, Crosshair, BusFront, Bookmark, BookOpen, Crown,
@@ -47,12 +48,14 @@ export const data = (action: string, value?: string) =>
 export function tool(action: string, title: string, name: SymbolName, opts: {
   text?: string, value?: string, size?: number, on?: boolean, cls?: string, more?: string,
 } = {}) {
+  title = localize(title)
+  const text = opts.text && localize(opts.text)
   return `<button type="button" class="lod-tool ${opts.text ? 'lod-labeled' : ''} ${opts.cls ?? ''}" ${data(action,opts.value)}
-    title="${esc(title)}" aria-label="${esc(accessible(title,opts.text))}" ${opts.on === undefined ? '' : pressed(opts.on)} ${opts.more ?? ''}>
-    ${glyph(name,opts.size)}${opts.text ? '<span>'+esc(opts.text)+'</span>' : ''}</button>`
+    title="${esc(title)}" aria-label="${esc(accessible(title,text))}" ${opts.on === undefined ? '' : pressed(opts.on)} ${opts.more ?? ''}>
+    ${glyph(name,opts.size)}${text ? '<span>'+esc(text)+'</span>' : ''}</button>`
 }
 export function external(url: string, title: string, cls = 'lod-link') {
-  return `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)}${glyph('out',13)}</a>`
+  return `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(localize(title))}${glyph('out',13)}</a>`
 }
 export function citations(refs: Source[], osm?: string) {
   return `<div class="lod-links">${refs.map(ref => {
@@ -62,15 +65,15 @@ export function citations(refs: Source[], osm?: string) {
     ${osm ? external('https://www.openstreetmap.org/'+osm,'OSM · 地图位置') : ''}</div>`
 }
 export function sign(level: Line['difficulty'], title = false) {
-  const text = difficulties[level]
+  const text = localize(difficulties[level])
   const shape = level === 'lift' ? glyph('cable',16) : '<i></i>'
   return `<span data-grade="${level}" class="lod-sign" aria-label="${text}" role="img">${shape}${title ? text : ''}</span>`
 }
 export function option(value: string, title: string, active: boolean) {
-  return `<option value="${esc(value)}" ${active ? 'selected' : ''}>${esc(title)}</option>`
+  return `<option value="${esc(value)}" ${active ? 'selected' : ''}>${esc(localize(title))}</option>`
 }
 export function meter(count: string, label: string) {
-  return `<div><b>${esc(count)}</b><span>${esc(label)}</span></div>`
+  return `<div><b>${esc(count)}</b><span>${esc(localize(label))}</span></div>`
 }
 
 /** Sample by the same clock used for gameplay so the point under a finger

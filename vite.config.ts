@@ -4,10 +4,12 @@ import { cpSync, mkdirSync } from 'node:fs'
 
 // The offline edition ships the original, single-file Yunding exhibit. The web
 // edition loads the globe, atlas, lodge and ride code only for the chosen view.
-export default defineConfig(({mode})=>{
+export default defineConfig(async ({mode,command})=>{
   const standalone=mode==='miniature'
+  // The dev server must not restart every time a translator edits a row.
+  const languages=new URL('./deploy/locales.ts',import.meta.url).href
   return {
-    plugins:[{
+    plugins:[!standalone&&command==='build'&&(await import(languages)).dictionaries(),{
       name:'site-brand',
       transformIndexHtml:{order:'pre',handler:html=>html.replace('<!-- wordmark -->',wordmark())}
     },standalone&&{

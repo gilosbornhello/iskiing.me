@@ -1,4 +1,5 @@
 import { pageTitle } from './brand'
+import { explicitLanguage,localize,t } from './i18n/core'
 import { inWechat } from './mobile'
 import { hasModel, modelId, villageIds } from './data/series'
 import './styles/base.css'
@@ -27,13 +28,14 @@ const requested=modelId(query.get('resort'))
 const miniature=globalApp&&!playing&&view!=='mountain'&&hasModel(requested)
 const area=globalApp&&(playing||view==='mountain'||miniature)?(requested||(playing?'yunding':'chongli')):'yunding'
 async function boot() {
-  document.title=pageTitle(resort.name+' · '+resort.region.split(' · ').at(-1))
-  document.getElementById('exhibit')?.setAttribute('aria-label',resort.name+'三维微缩沙盘')
+  document.title=pageTitle(localize(resort.name)+' · '+localize(resort.region.split(' · ').at(-1)||''))
+  document.getElementById('exhibit')?.setAttribute('aria-label',localize(resort.name)+' · '+t('三维微缩沙盘'))
   let gl:WebGL2RenderingContext|null=null
   try{gl=canvas.getContext('webgl2',{alpha:true,antialias:true})}catch{/* An embedded browser may deny the graphics context. */}
   if(!gl||typeof WebAssembly==='undefined'){
     if(import.meta.env.MODE!=='miniature'&&area!=='yunding'){
       const fallback=miniature?new URLSearchParams({view:'plan',resort:area,compat:'1'}):new URLSearchParams({view:'map',resort:area,preview:'1',compat:'1'})
+      if(explicitLanguage)fallback.set('lang',explicitLanguage)
       location.replace('?'+fallback)
       return
     }
@@ -51,15 +53,16 @@ async function boot() {
     if(!/^[a-z0-9][a-z0-9-]{0,47}$/.test(area))throw Error('未知雪场')
     const {loadGlobal}=await import('./global/model')
     window.snowLaunch?.engine?.()
-    const shots=miniature ? import('./global/exhibit') : undefined
-    const model=await loadGlobal(world,area,n=>{
+    const programme=miniature?Promise.all([import('./global/exhibit'),
+      import('./data/world-program').then(m=>m.ensureProgram(area))]):undefined
+    const [shots,model]=await Promise.all([programme,loadGlobal(world,area,n=>{
       if(window.snowLaunch?.engine&&n<.48)return
       const step=n<.29?'读取雪道与索道资料':n<.38?'正在展开高程网格':n<.48?'正在装配索道和滑手':n<.67?'正在铺设山地与雪道':n<.79?'正在连接沿途岔路':n<.88?'正在搭建上山设施':'正在绘制林线'
       loading(.12+.82*n,step,n>=.48?'按所选雪场的轨迹和地形实时生成':undefined)
-    })
-    useResort(shots?(await shots).prepareExhibit(model,world.atlas):model)
-    document.title=pageTitle(resort.name)
-    document.getElementById('exhibit')?.setAttribute('aria-label',resort.name+'三维雪场')
+    })])
+    useResort(shots?shots[0].prepareExhibit(model,world.atlas):model)
+    document.title=pageTitle(localize(resort.name))
+    document.getElementById('exhibit')?.setAttribute('aria-label',localize(resort.name)+' · '+t('三维雪场'))
   }else await world.load(n=>loading(n))
   loading(.96,'滑手就位，正在绘制首帧','进入雪场后即可转动和缩放')
   if(import.meta.env.MODE!=='miniature'&&playing){

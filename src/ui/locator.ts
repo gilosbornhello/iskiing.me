@@ -1,6 +1,8 @@
 import { versioned } from '../loading'
 import { asset } from '../data/assets'
-import { itemLevel, levels, resort, keyOf, isLift, type Item, type Atlas } from '../data/resorts'
+import { itemLevel, levels, resort, isLift, type Item, type Atlas } from '../data/resorts'
+import { t as tr } from '../i18n/core'
+import { lineTitle, escapeText } from './labels'
 import { RoutePlan, pathOf } from '../scene/plan'
 import type { Guest } from '../scene/traffic'
 
@@ -22,7 +24,7 @@ export class Locator {
     const plan=this.plan=new RoutePlan(item,companion)
     el.innerHTML=`
       <div class="map-paper" title="轻点线路调整位置">
-        <canvas width="${3*width}" height="${3*height}" role="img" aria-label="${keyOf(item)}位置图，正北朝上。可用上方进度条调整位置。"></canvas>
+        <canvas width="${3*width}" height="${3*height}" role="img" aria-label="${escapeText(tr('{line}位置图，正北朝上。可用上方进度条调整位置。',{line:lineTitle(item)}))}"></canvas>
         <span class="map-north" aria-hidden="true">N</span>
         <span class="map-pointer" aria-hidden="true"></span>
       </div>

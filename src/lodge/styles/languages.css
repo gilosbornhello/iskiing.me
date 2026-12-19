@@ -1,0 +1,90 @@
+/* The panel has the same fixed footprint in every language. The controls
+   inside it follow text direction. Pins, camera coordinates and profiles
+   remain in the drawing space used by the renderer. */
+.lod-info-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lod-info-title h3{margin:0}
+.lod-dialog-content bdi{white-space:nowrap}
+.lod-scale,.lod-north,.lod-profile,.lod-diagram,.lod-coords>div:nth-child(-n+2) b{direction:ltr}
+.lod [data-lang-slot] select{font-size:16px}
+html:not(:lang(zh)) .lod .lod-pin{max-width:clamp(138px,45vw,188px)}
+html:not(:lang(zh)) .lod .lod-pin.cross{max-width:clamp(145px,48vw,192px)}
+html:not(:lang(zh)) .lod-switch button:last-child::before{display:none}
+html:not(:lang(zh)) .lod-switch button{letter-spacing:0}
+html:not(:lang(zh)) .lod-tabs button{flex:1 0 auto;padding-inline:2px;gap:3px;font-size:13px}
+html:not(:lang(zh)) .lod .lod-panel-head h2{font-size:15px;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+html:not(:lang(zh)) .lod .lod-panel-head .lod-tool{font-size:12px}
+html:not(:lang(zh)) .lod .lod-panel-head .lod-labeled{padding-inline:8px}
+html:not(:lang(zh)) .lod .lod-guide-prompt button,
+html:not(:lang(zh)) .lod .lod-guide-prompt a{min-width:0;padding:6px;text-align:center;font-size:12px;line-height:1.35;white-space:normal;overflow-wrap:break-word}
+html:not(:lang(zh)) .lod .lod-gate>button:first-child{white-space:normal;line-height:1.4}
+html:not(:lang(zh)) .lod .lod-gate span{min-width:0}
+html:not(:lang(zh)) .lod .lod-brief-action small{white-space:normal;font-size:11px;line-height:1.4}
+html:not(:lang(zh)) .lod .lod-brief-action .lod-tool{padding-inline:8px;font-size:12px}
+html:not(:lang(zh)) .lod .lod-brief-action .lod-tool:not(.lod-go){gap:4px}
+html:not(:lang(zh)) .lod .lod-launch .lod-tool{font-size:13px;padding-inline:11px}
+html:not(:lang(zh)) .lod .lod-field span{width:62px}
+html:not(:lang(zh)) .lod .lod-title{overflow-wrap:anywhere;flex-wrap:wrap}
+html:not(:lang(zh)) .lod .lod-choice button{white-space:normal;line-height:1.25;min-height:36px;height:auto;padding-block:5px}
+html:not(:lang(zh)) .lod .lod-check{line-height:1.35}
+html:not(:lang(zh)) .lod .lod-pick select{text-overflow:ellipsis}
+html:not(:lang(zh)) .lod .lod-plan-head{min-width:0}
+html:not(:lang(zh)) .lod .lod-identity h1{letter-spacing:0}
+html:not(:lang(zh)) .lod .lod-address{overflow-wrap:anywhere}
+
+html[dir=rtl] .lod :is(.lod-row-body,.lod-identity h1 button,.lod-gate>button:first-child,.lod-guide button,.lod-steps li button,.lod-proposals span,.lod-manual>.lod-tool){text-align:start}
+html[dir=rtl] .lod .lod-identity{padding-left:0;padding-right:5px}
+html[dir=rtl] .lod .lod-search label:first-child svg{left:auto;right:11px}
+html[dir=rtl] .lod .lod-search input{padding:2px 34px 2px 9px}
+html[dir=rtl] .lod .lod-search .lod-pick select{padding-inline:10px 26px}
+html[dir=rtl] .lod .lod-search .lod-pick svg,html[dir=rtl] .lod-field svg{right:auto;left:9px}
+html[dir=rtl] .lod [data-lod=back]>svg,
+html[dir=rtl] .lod [data-lod=earth]>svg,
+html[dir=rtl] .lod .lod-brief-name>svg:last-child,
+html[dir=rtl] .lod :is(.lod-gate,.lod-steps,.lod-feature,.lod-picks,.lod-inline-list) button>svg:last-child,
+html[dir=rtl] .lod .lod-proposals button[aria-pressed=false]>svg:last-child{transform:scaleX(-1)}
+html[dir=rtl] .lod .lod-steps li{padding:0 29px 0 0}
+html[dir=rtl] .lod .lod-steps li::before{left:auto;right:0}
+html[dir=rtl] .lod .lod-steps li:not(:last-child)::after{left:auto;right:10px}
+html[dir=rtl] .lod .lod-steps li button>span span{margin-right:0;margin-left:6px}
+html[dir=rtl] .lod .lod-trip-map>div b{text-align:end}
+html[dir=rtl] .lod .lod-gate>.lod-tool{margin-right:0;margin-left:6px}
+html[dir=rtl] .lod .lod-sign[data-grade=expert] i{margin-right:1px;margin-left:7px;box-shadow:-4px 4px currentColor}
+html[dir=rtl] .lod-dialog-content textarea{direction:ltr;text-align:left}
+html[dir=rtl] .lod .lod-pin b{line-height:1.35}
+
+@media (max-width:1160px),(orientation:landscape) and (max-height:570px){
+  html:not(:lang(zh)) .lod .lod-tabs{padding-inline:5px;gap:1px}
+  html:not(:lang(zh)) .lod .lod-tabs button{font-size:12px}
+  html:not(:lang(zh)) .lod .lod-search .lod-pick{max-width:34%}
+  html:not(:lang(zh)) .lod .lod-switch button{padding-inline:7px}
+  html:not(:lang(zh)) .lod .lod-brief-action .lod-tool{padding-inline:7px}
+  html:not(:lang(zh)) .lod .lod-selection{max-width:calc(100% - var(--left) - var(--right))}
+}
+@media (max-width:730px) and (orientation:portrait){
+  html:not(:lang(zh)) .lod .lod-switch{max-width:312px;gap:0}
+  html:not(:lang(zh)) .lod .lod-switch button{padding-inline:2px;font-size:11px;flex:1 0 auto}
+  html:not(:lang(zh)) .lod .lod-top>.lod-tool{padding-inline:7px;gap:4px}
+  html:not(:lang(zh)) .lod .lod-top>:is(.lod-map-tab,.lod-sky){padding:0}
+}
+@media (max-width:410px) and (orientation:portrait){
+  html:not(:lang(zh)) .lod .lod-top{gap:4px}
+  html:not(:lang(zh)) .lod .lod-top:has(.lod-switch) .lod-route{padding:0;min-width:var(--bar)}
+  html:not(:lang(zh)) .lod .lod-top:has(.lod-switch) .lod-route span{display:none}
+}
+@media (max-width:360px),(min-width:731px) and (max-width:1000px),(orientation:landscape) and (max-height:570px){
+  html:not(:lang(zh)) .lod .lod-choice button{font-size:11px;padding-inline:5px}
+  html:not(:lang(zh)) .lod .lod-tabs small{font-size:10px}
+  html:not(:lang(zh)) .lod .lod-tabs button{font-size:11px}
+  html:not(:lang(zh)) .lod .lod-meters span{font-size:10px;line-height:1.3}
+  html:not(:lang(zh)) .lod .lod-stats{gap:6px}
+  html:not(:lang(zh)) .lod .lod-launch .lod-tool{font-size:12px;padding-inline:7px}
+  html:not(:lang(zh)) .lod .lod-search .lod-pick select{font-size:11px}
+  html:not(:lang(zh)) .lod .lod-brief-action .lod-tool:not(.lod-go) svg{display:none}
+}
+@media (orientation:landscape) and (max-width:755px){
+  html:not(:lang(zh)) .lod .lod-top{gap:4px}
+  html:not(:lang(zh)) .lod .lod-top .lod-tool{padding-inline:4px;font-size:11px}
+  html:not(:lang(zh)) .lod .lod-switch button{padding-inline:3px;font-size:11px}
+  html:not(:lang(zh)) .lod .lod-top:has(.lod-switch) .lod-route span{display:none}
+  html:not(:lang(zh)) .lod .lod-brief-name .lod-sign{font-size:0;gap:0}
+}

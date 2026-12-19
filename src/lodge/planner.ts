@@ -2,6 +2,7 @@ import { km, meters, type Line, type Directory } from './domain'
 import { describe, maxLegs, recommend, type Crossing, type Itinerary, type LevelLimit, type Request } from './itinerary'
 import { data, diagram, esc, glyph, option, pressed, sign, tool } from './widgets'
 import { clamp } from '../scene/field'
+import { direction, t } from '../i18n/core'
 
 type Mode = 'guided' | 'custom' | 'free'
 const modes = {guided:'推荐路线', custom:'逐段规划', free:'自由探索'}
@@ -9,12 +10,12 @@ const levelNames = ['','初级','中级','高级','竞技 / 专家']
 function title(trip: Itinerary, dir: Directory) {
   const first = dir.lines.get(trip.legs[0].key)!, last = dir.lines.get(trip.legs.at(-1)!.key)!
   const crossings = dir.id === 'chongli' ? trip.legs.filter(l => l.key === 'WY' || l.key === 'YW') : []
-  if (crossings.length>1) return '双场往返 · '+last.short
-  if (crossings[0]?.key === 'WY') return '万龙 → 云顶 · '+last.short
-  if (crossings[0]?.key === 'YW') return '云顶 → 万龙 · '+last.short
+  if (crossings.length>1) return t('双场往返')+' · '+last.short
+  if (crossings[0]?.key === 'WY') return t('万龙 → 云顶')+' · '+last.short
+  if (crossings[0]?.key === 'YW') return t('云顶 → 万龙')+' · '+last.short
   if (trip.legs.length === 1) return first.short
   const lift = trip.pieces.find(p => 'loop' in p.item)
-  return (lift ? dir.lines.get(lift.key)!.short : first.short)+' → '+last.short
+  return (lift ? dir.lines.get(lift.key)!.short : first.short)+(direction==='rtl' ? ' ← ' : ' → ')+last.short
 }
 function heading(trip: Itinerary, dir: Directory, options: Itinerary[]) {
   const base = title(trip,dir)
@@ -204,7 +205,7 @@ export class Planner {
         ${sign(n===1 ? 'easy' : n===2 ? 'intermediate' : n===3 ? 'advanced' : 'expert')}${levelNames[n]}</button>`).join('')}</div>`}
       <p class="lod-hint">${minimum>4 ? '本站缺少难度记录，可在自由探索中自行选择雪道。' :
         free ? '滑行中可转入岔道或坐缆车。点准星在地图上选起点。' :
-        '最高难度为'+levelNames[limit]+'。点准星在地图上选点。'}</p>
+        t('最高难度为{level}。点准星在地图上选点。',{level:t(levelNames[limit])})}</p>
       ${this.field('起点','from',(guided ? option('','自动选择',!start) : '')+
         choices.map(l => option(l.key,l.label+(at && l.key===start ? ' · '+Math.round(100*at)+'%' : ''),l.key===start)).join(''))}
       ${guided && this.dir.id === 'chongli' && limit > 1 ? this.field('联滑口','via',
@@ -213,7 +214,7 @@ export class Planner {
       ${guided ? this.field('终点','to',option('','自动选择',!end)+this.dir.runs.filter(valid)
         .map(l => option(l.key,l.label,l.key===end)).join('')) : ''}
       ${guided && end ? `<label class="lod-until"><span>滑至</span>
-        <input aria-label="终点在雪道上的位置" type="range" min="1" max="100" step="1" data-field="until"
+        <input aria-label="终点在雪道上的位置" type="range" dir="ltr" min="1" max="100" step="1" data-field="until"
           value="${Math.round((until ?? 1)*100)}"><b data-until>${until ? Math.round(until*100)+'%' : '道尾'}</b></label>` : ''}`
   }
 
@@ -221,12 +222,12 @@ export class Planner {
     const custom = this.mode === 'custom', next = this.exits()
     return `<div class="lod-trip-map">${diagram(this.dir,trip)}
       <div><span>● 起点</span><span>○ 终点</span><span>┄ 上山</span>
-      <b>${this.dir.indoor ? '模拟下降' : '累计下降'} ${meters(trip.drop)}</b></div></div>
+      <b>${t(this.dir.indoor ? '模拟下降 {height}' : '累计下降 {height}',{height:meters(trip.drop)})}</b></div></div>
       <ol class="lod-steps">${trip.pieces.map((p,i) => {
         const line = this.dir.lines.get(p.key)!
         return `<li><button ${data('step',String(i))}>
           <span>${sign(line.difficulty)}${esc(line.short)}${i===trip.pieces.length-1 && p.end<1 ? ' · '+Math.round(p.end*100)+'%' : ''}</span><b>${km(p.length)}</b>${glyph('right',14)}</button>
-          ${p.gap >= 8 ? '<small>'+glyph('walk',13)+'站间接续约 '+meters(p.gap)+'</small>' : ''}</li>`
+          ${p.gap >= 8 ? '<small>'+glyph('walk',13)+t('站间接续约 {distance}',{distance:meters(p.gap)})+'</small>' : ''}</li>`
       }).join('')}</ol>
       ${custom ? `<div class="lod-manual" data-next><h3>接下一段
         ${trip.legs.length > 1 ? tool('remove','撤回上一段','undo',{text:'撤回'}) : ''}</h3>
@@ -246,7 +247,7 @@ export class Planner {
       ${guided ? `<div class="lod-proposals">${this.options.map((p,i) =>
         `<button ${data('trip',String(i))} ${pressed(this.index===i)}>
           <b>0${i+1}</b><span><strong>${esc(heading(p,this.dir,this.options))}</strong>
-          <small>${km(p.distance)} · ${p.runs} 段下滑 · ${p.lifts} 次上山</small></span>
+          <small>${km(p.distance)} · ${t('{n} 段下滑',{n:p.runs})} · ${t('{n} 次上山',{n:p.lifts})}</small></span>
           ${glyph(this.index === i ? 'check' : 'right',16)}</button>`).join('')}</div>` : ''}
       ${trip ? this.steps(trip) : `<div class="lod-empty">${glyph('route',28)}
         <b>未找到符合条件的路线</b><p>可调整起终点、难度或联滑方向，或在自由探索中自行转向。</p>

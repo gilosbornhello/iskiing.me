@@ -1,4 +1,5 @@
 import { Vector3 } from 'three'
+import { localize, t as tr } from '../i18n/core'
 import type { CameraRig } from '../scene/camera'
 import type { Vector } from '../data/resorts'
 import type { Directory, Line } from './domain'
@@ -18,7 +19,7 @@ export function linePins(lines: Line[], dir: Directory, bridges = false) {
   return lines.map(line => {
     const at = dir.resort.anchors?.[line.key] ?? .5
     const cross = dir.id === 'chongli' && (line.key === 'WY' || line.key === 'YW')
-    const label = cross ? (line.key === 'WY' ? '万龙 → 云顶' : '云顶 → 万龙') : line.short
+    const label = cross ? tr(line.key === 'WY' ? '万龙 → 云顶' : '云顶 → 万龙') : line.short
     const points = cross && bridges ? [0,.45,1] : [at,.32,.7,.18,.83]
     return {id:line.key,action:'pick',title:line.label,position:points.map(f => line.point(f)),
       text:(cross ? glyph('swap',14) : sign(line.difficulty))+'<b>'+esc(label)+'</b>',
@@ -39,16 +40,16 @@ export function placePins(list: Place[]) {
     const anchor: Vector = [...p.position!]
     if (p.roof) anchor[1] = p.roof.peak+1
     return {id:p.id,action:'place',position:[anchor],title:group.map(e => e.title).join(' · '),
-      text:glyph(placeGlyph[p.kind],14)+'<b>'+esc(p.title)+'</b>'+count,cls:'place '+p.kind}
+      text:glyph(placeGlyph[p.kind],14)+'<b>'+esc(localize(p.title))+'</b>'+count,cls:'place '+p.kind}
   })
 }
 export function endPins(line: Line, t: number) {
   const lift = line.level === 'lift'
   return [
-    {id:line.key,action:'start',position:[line.point(t)],title:'调整'+line.label+'出发点',
-      text:glyph('flag',14)+(lift ? (t === 0 ? '下站' : '乘坐点') : '起滑点'),cls:'start'},
-    {id:line.key,action:'end',position:[line.point(1)],title:line.label+(lift ? '上站' : '终点'),
-      text:glyph('finish',14)+(lift ? '上站' : '终点'),cls:'finish'},
+    {id:line.key,action:'start',position:[line.point(t)],title:tr('调整{line}出发点',{line:line.label}),
+      text:glyph('flag',14)+tr(lift ? (t === 0 ? '下站' : '乘坐点') : '起滑点'),cls:'start'},
+    {id:line.key,action:'end',position:[line.point(1)],title:tr(lift ? '{line}上站' : '{line}终点',{line:line.label}),
+      text:glyph('finish',14)+tr(lift ? '上站' : '终点'),cls:'finish'},
   ]
 }
 export function planPins(trip: Itinerary, dir: Directory) {
@@ -83,9 +84,9 @@ export class Pins {
       el.type = 'button'
       el.dataset.lod = marker.action
       el.dataset.value = marker.id
-      el.title = marker.title
+      el.title = localize(marker.title)
       el.innerHTML = marker.text
-      el.setAttribute('aria-label',accessible(marker.title,el.textContent || undefined))
+      el.setAttribute('aria-label',accessible(el.title,el.textContent || undefined))
       fragment.append(el)
       return {marker,el,width:0,height:0}
     })

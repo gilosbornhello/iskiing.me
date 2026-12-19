@@ -1,4 +1,5 @@
 import type { TimeOfDay } from '../scene/world'
+import { t as tr } from '../i18n/core'
 import { clamp } from '../scene/field'
 import { Directory, km, meters, type Line } from './domain'
 import { Listing, connections, startPanel, summary } from './list'
@@ -121,7 +122,7 @@ export class Panel {
     if (prev?.classList.contains('lod-results')) this.listTop = scrollTop
     if (prev?.dataset.guide) {
       const topics = new Map<string,boolean>()
-      prev.querySelectorAll('details').forEach(d => topics.set(d.querySelector('summary')!.textContent!,d.open))
+      prev.querySelectorAll('details').forEach(d => topics.set(d.dataset.topic!,d.open))
       this.guideStates.set(prev.dataset.guide,{scroll:scrollTop,topics})
     }
     const use = this.plan.active ? 'plan' : detail && line ? 'detail' : place ? 'place' : 'list'
@@ -144,7 +145,7 @@ export class Panel {
     const guide = scroll?.dataset.guide && this.guideStates.get(scroll.dataset.guide)
     if (scroll && guide) {
       scroll.querySelectorAll('details').forEach(d => {
-        const open = guide.topics.get(d.querySelector('summary')!.textContent!)
+        const open = guide.topics.get(d.dataset.topic!)
         if (open !== undefined) d.open = open
       })
       scroll.scrollTop = guide.scroll
@@ -163,9 +164,9 @@ export class Panel {
     slider.value = String(x)
     const height = meters(line.point(at)[1]+this.dir.atlas.datum)
     const left = km(line.remaining(at))
-    slider.setAttribute('aria-valuetext',Math.round(at*100)+'%，海拔 '+height+'，剩余 '+left)
-    this.body.querySelector('[data-height]')!.textContent = (line.indoor ? '模拟海拔 ' : '海拔 ')+height
-    this.body.querySelector('[data-remain]')!.textContent = '剩余 '+left
+    slider.setAttribute('aria-valuetext',tr('{n}%，海拔 {height}，剩余 {left}',{n:Math.round(at*100),height,left}))
+    this.body.querySelector('[data-height]')!.textContent = tr(line.indoor ? '模拟海拔 {height}' : '海拔 {height}',{height})
+    this.body.querySelector('[data-remain]')!.textContent = tr('剩余 {left}',{left})
     this.body.querySelector('[data-elevation]')!.innerHTML = profile(line,at)
     this.body.querySelector('[data-connections]')!.innerHTML = connections(line,this.dir,at)
   }

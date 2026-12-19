@@ -1,3 +1,4 @@
+import { localize } from '../i18n/core'
 import { pageTitle } from '../brand'
 import './china.css'
 import { stories } from '../data/stories'
@@ -71,7 +72,7 @@ function matches(id:string,key:string){
 function notes(){
   if(zone==='NZ')return `24 座雪场按 <a target="_blank" rel="noopener" href="${ranking}">Skiresort 雪道里程</a> 排列，卡片标注名录里程。其中汉默温泉、图基诺、阿瓦基诺保留拖牵线路，滑线依山体设计。末尾 6 处为独立的模拟直升机滑雪区，不参与里程排名。`
   if(zone==='CN')return '保留首批 13 座，新增 38 座。万龙与密苑云顶也可切换为一张联滑图，统计只计算单场。'
-  return '按本站收录的下坡线总里程选取并排序，采用地图分段，交叠线可能重复计算。'+(zone==='EU'?'包含大型联票区，区域内各山谷未必能直接滑通。':'')+'顺序仅用于站内浏览。'
+  return localize('按本站收录的下坡线总里程选取并排序，采用地图分段，交叠线可能重复计算。')+(zone==='EU'?localize('包含大型联票区，区域内各山谷未必能直接滑通。'):'')+localize('顺序仅用于站内浏览。')
 }
 
 function renderGallery(root:HTMLElement){
@@ -83,14 +84,14 @@ function renderGallery(root:HTMLElement){
   root.innerHTML=`<nav class="c-regions" aria-label="精选地区">${Object.entries(sections).map(([key,[title]])=>`<a href="${gallery(key)}" ${key===zone?'aria-current="page"':''}>${title}<small>${collections[key].length}</small></a>`).join('')}</nav>
   <section class="c-cover">
     <img alt="" src="${photo(cover)}" fetchpriority="high" width="720" height="450">
-    <div><div class="c-kicker"><i></i> 爱滑雪么 &nbsp; / &nbsp; ${english.toUpperCase()}</div>
+    <div><div class="c-kicker"><i></i> <span>爱滑雪么</span> &nbsp; / &nbsp; ${english.toUpperCase()}</div>
       <h1>${heading}</h1><p>${zone==='NZ'?'24 座雪场　6 处模拟直升机滑雪区':ids.length+' 座雪场　'+total('runs')+' 段雪道　'+total('lifts')+' 条上山线'}</p>
       <div class="c-hero-actions"><a class="c-tour" href="${relayLink(zone).replaceAll('&','&amp;')}">${icon('play',15)} ${region}连播</a>
       ${zone==='CN'?`<a href="${url('show','chongli')}">万龙 × 云顶 ${icon('next',16)}</a>`:`<a href="${cruise(ids[0])}">从${stories[ids[0]].name}开滑 ${icon('next',16)}</a>`}</div>
     </div>
   </section>
   <div class="c-select">
-  <div class="c-pills" role="group" aria-label="按雪区筛选">${groups.map(name=>`<button data-area-filter="${name}">${name}<small>${group(name).length}</small></button>`).join('')}</div>
+  <div class="c-pills" role="group" aria-label="按雪区筛选">${groups.map(name=>`<button data-area-filter="${name}">${name==='东北'?'东北地区':name}<small>${group(name).length}</small></button>`).join('')}</div>
   <label>${icon('search',17)}<input type="search" placeholder="搜${region}雪场、地区或外文名" aria-label="搜索${region}精选雪场"></label></div>
   <div class="c-guide"><h2>选一座雪场</h2><p>点封面看 18 个镜头。环游自动上下山，连滑和单板刻滑可随时接管。</p>
     <a class="c-print" href="/featured.pdf">${icon('map',16)} 141 站图鉴 · PDF</a></div>
@@ -112,7 +113,7 @@ function renderGallery(root:HTMLElement){
     const term=normalize(input.value).replace(/(?:滑雪场|滑雪度假区)$/,'')
     const list=group(current).filter(id=>{
       const {name,english,title,region}=stories[id]
-      return !term||normalize([id,name,english,title,region,exhibits[id].search].join(' ')).includes(term)
+      return !term||normalize([id,name,english,title,region,localize(name),localize(title),localize(region),exhibits[id].search].join(' ')).includes(term)
     })
     shelf.innerHTML=list.map(card).join('')
     empty.hidden=list.length>0
@@ -132,12 +133,13 @@ function renderGallery(root:HTMLElement){
   filter()
 }
 
-export async function collection(running:boolean){
+export async function collection(view:string){
+  const running=view==='running', world=view==='world'
   const root=document.getElementById('exhibit')!,loader=document.getElementById('loader')!
-  const title=running?'自运行雪场名单':heading
+  const title=world?'全球可玩雪场':running?'自运行雪场名单':heading
   document.title=pageTitle(title)
   document.body.dataset.app='collection'
-  document.body.dataset.view=running?'running':zone==='CN'?'china':'featured'
+  document.body.dataset.view=view
   document.querySelector('meta[name=theme-color]')?.setAttribute('content','#071524')
   root.setAttribute('aria-label',title)
   const hub=document.createElement('div')
@@ -145,13 +147,17 @@ export async function collection(running:boolean){
   for(const el of Array.from(root.children))if(el!==loader)el.remove()
   root.append(hub)
   hub.innerHTML=`<header class="c-top"><a href="?view=earth" aria-label="iskiing.me，返回爱滑雪么首页">${brand()}</a>
-    <nav aria-label="雪场图鉴"><a href="${gallery(zone)}" ${running?'':'aria-current="page"'}>雪场精选</a><a href="?view=running" ${running?'aria-current="page"':''}>全球名单</a></nav>
+    <nav aria-label="雪场图鉴"><a href="?view=world" ${world?'aria-current="page"':''}>可玩雪场</a><a href="${gallery(zone)}" ${running||world?'':'aria-current="page"'}>雪场精选</a><a href="?view=running" ${running?'aria-current="page"':''}>地图名录</a></nav>
+    <div data-lang-slot></div>
   </header><div class="c-body"></div>
   <footer>模拟运行，不代表现场开放状态。地图和模拟线路不能用于实地导航。<br>
     ${snapshot} 线路快照　<a href="/global/credits.html">OpenSkiData · © OpenStreetMap 贡献者</a>
   </footer>`
   const body=hub.querySelector<HTMLElement>('.c-body')!
-  if(running){
+  if(world){
+    const {renderWorld}=await import('./world')
+    await renderWorld(body)
+  }else if(running){
     const { renderList }=await import('./running')
     await renderList(body,cruise)
   }else renderGallery(body)

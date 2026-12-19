@@ -1,4 +1,6 @@
 import './mobile'
+import { setupLanguage } from './i18n/start'
+import { explicitLanguage, lang } from './i18n/core'
 import { hasModel,modelId } from './data/series'
 import { loading } from './loading'
 
@@ -21,15 +23,23 @@ if(!window.snowLaunch&&(gate||params.get('resort')!=='yunding'&&['play','race','
 }
 if(!window.snowLaunch)loading(.08,gate?'正在展开地球':'正在准备雪场',gate?'先加载地表预览，选定雪场再下载地形':'优先复用本机已保存的资源')
 async function start(){
+  await setupLanguage(view)
+  if(view==='buddy'){
+    const {openBuddy}=await import('./buddy')
+    await openBuddy()
+    return
+  }
   const area=modelId(params.get('resort'))||(view==='mountain'?'chongli':'yunding')
-  if(view==='china'||view==='featured'||view==='running'){
+  if(view==='china'||view==='featured'||view==='running'||view==='world'){
     const {collection}=await import('./earth/china')
-    await collection(view==='running')
+    await collection(view)
     return
   }
   if((['play','race','mountain'].includes(view)||hasModel(area)&&!gate&&view!=='plan')&&area!=='yunding'&&
     (typeof WebGL2RenderingContext==='undefined'||typeof WebAssembly==='undefined')){
-    location.replace('?'+(!['play','race','mountain'].includes(view)&&hasModel(area)?new URLSearchParams({view:'plan',resort:area,compat:'1'}):new URLSearchParams({view:'map',resort:area,preview:'1',compat:'1'})))
+    const fallback=!['play','race','mountain'].includes(view)&&hasModel(area)?new URLSearchParams({view:'plan',resort:area,compat:'1'}):new URLSearchParams({view:'map',resort:area,preview:'1',compat:'1'})
+    if(explicitLanguage)fallback.set('lang',explicitLanguage)
+    location.replace('?'+fallback)
     return
   }
   if(view==='plan'){
@@ -44,6 +54,14 @@ start().catch(()=>{
   const err=document.createElement('section')
   err.className='error'
   err.style.cssText='position:fixed;inset:0;z-index:91;display:grid;align-content:center;text-align:center;padding:26px;background:#e0eff9;color:#102e4b;font:16px/1.8 sans-serif'
-  err.innerHTML='<h2>暂时未能打开雪场</h2><p>请检查网络连接后重试。</p><div><a href="">重试</a>　<a href="?view=plan&amp;resort=yunding">云顶平面图</a></div>'
+  // This also runs if the chosen language bundle itself cannot be fetched.
+  const [notice,retry,plan]={
+    zh:['暂时未能打开雪场，请检查网络。','重试','云顶平面图'],
+    en:['Check your connection and try again.','Try again','Genting trail map'],
+    ja:['接続を確認して再試行してください。','再試行','雲頂の平面図'],
+    es:['Comprueba tu conexión e inténtalo de nuevo.','Reintentar','Plano de Genting'],
+    ar:['تحقق من اتصالك وحاول مجددًا.','إعادة المحاولة','خريطة جنتنغ']
+  }[lang]
+  err.innerHTML=`<h2>${notice}</h2><div><a href="">${retry}</a>　<a href="?view=plan&amp;resort=yunding${explicitLanguage?'&amp;lang='+lang:''}">${plan}</a></div>`
   document.body.append(err)
 })

@@ -1,9 +1,12 @@
-import { collections,galleryLink,regionOf } from '../data/series'
+import { galleryLink,relayStations } from '../data/series'
 import { supportDialog } from '../mobile'
 import '../styles/chrome.css'
 import '../styles/markers.css'
 import '../styles/panels.css'
-import { publicItems, itemKey, keyOf, isLift, itemLevel, resort, findResort, type Item, type Category, type CircuitLeg } from '../data/resorts'
+import '../styles/viewer-locales.css'
+import { publicItems, itemKey, isLift, itemLevel, resort, findResort, type Item, type Category, type CircuitLeg } from '../data/resorts'
+import { lang, localize, t as tr } from '../i18n/core'
+import { lineTitle, escapeText, keepLanguage } from './labels'
 import type { Mountain, TimeOfDay } from '../scene/world'
 import type { CameraRig } from '../scene/camera'
 import type { Guest, Traffic } from '../scene/traffic'
@@ -91,10 +94,10 @@ export class Interface {
   }
 
   private item(key:string){return this.items.find(r=>itemKey(r)===key)}
-  private announce(text:string){$('#announce').textContent=text}
+  private announce(text:string){$('#announce').textContent=localize(text)}
   private hint(text:string) {
     const el=$('#hint')
-    el.textContent=text
+    el.textContent=localize(text)
     el.hidden=false
     clearTimeout(this.toastTimer)
     this.toastTimer=window.setTimeout(()=>el.hidden=true,2400)
@@ -115,15 +118,17 @@ export class Interface {
     if(speedSteps.includes(speed))this.speed=speed
     const at=Number(q.get('at'))
     const progress=q.has('at')&&Number.isFinite(at)?Math.max(0,Math.min(1,at)):undefined
-    const zone=regionOf(resort.id)
-    if(import.meta.env.MODE!=='miniature'&&q.get('view')==='show'&&q.get('relay')===zone&&collections[zone].includes(resort.id)){
-      const ids=collections[zone],i=ids.indexOf(resort.id)
+    const zone=q.get('relay')||''
+    const ids=relayStations(zone)
+    if(import.meta.env.MODE!=='miniature'&&q.get('view')==='show'&&ids?.includes(resort.id)){
+      const i=ids.indexOf(resort.id)
+      const gallery=zone==='world'?'?view=world':zone.startsWith('world-')?'?view=world&country='+zone.slice(6):galleryLink(resort.id)
       this.relay={zone,ids,i}
       const menu=document.createElement('nav')
       menu.className='relay-control glass'
       menu.setAttribute('aria-label','雪场连播')
-      menu.innerHTML=`<a href="${galleryLink(resort.id)}">${icon('left',16)} 选站</a>
-        <span>连播 ${i+1} / ${ids.length}</span>
+      menu.innerHTML=`<a href="${gallery}">${icon('left',16)} 选站</a>
+        <span>${tr('连播 {n} / {count}',{n:i+1,count:ids.length})}</span>
         ${action('relay-prev','上一座雪场','left')}
         ${action('relay-play','暂停连播','pause')}
         ${action('relay-next','下一座雪场','right')}`
@@ -219,7 +224,7 @@ export class Interface {
     if(view!=='follow'&&view!=='tour')this.journey.close()
     if(view!=='detail')this.lines.selected=''
     if(view!=='tour'&&view!=='follow')this.traffic.hero=null
-    if(view==='focus')this.hint('拖动环视'+resort.summit.name+'，点击全景返回')
+    if(view==='focus')this.hint(tr('拖动环视{name}，点击全景返回',{name:localize(resort.summit.name)}))
   }
 
   private filter(category:Category|null) {
@@ -235,8 +240,8 @@ export class Interface {
     label.innerHTML='<span></span>'+icon('down',14)
     const list=document.createElement('select')
     list.setAttribute('aria-label','选择上山线附近的片区')
-    list.add(new Option('全区总览','0'))
-    sectors.forEach(({title},i)=>list.add(new Option((i+1)+' · '+title,String(i+1))))
+    list.add(new Option(tr('全区总览'),'0'))
+    sectors.forEach(({title},i)=>list.add(new Option((i+1)+' · '+localize(title),String(i+1))))
     label.append(list)
     $('.open-index').append(label)
     list.onchange=()=>this.home(list.selectedIndex)
@@ -255,8 +260,8 @@ export class Interface {
     this.lines.sector=n>0
     document.body.dataset.sector=String(n>0)
     const sector=resort.sectors?.[n-1]
-    menu.title=sector?.title||'选择片区'
-    $('.sector-menu span').textContent=sector?'片区 '+n+'/'+resort.sectors!.length:'选片区'
+    menu.title=localize(sector?.title||'选择片区')
+    $('.sector-menu span').textContent=sector?tr('片区 {n}/{count}',{n,count:resort.sectors!.length}):tr('选片区')
     this.markers.viewSector(n)
   }
 
@@ -269,7 +274,7 @@ export class Interface {
     this.updateSector(sector)
     if(resort.sectors)this.rig.cutToNext()
     this.rig.home(true,sector)
-    this.announce(sector?'已切换到 '+resort.sectors![sector-1].title+' 周边':'已回到全景')
+    this.announce(sector?tr('已切换到 {name} 周边',{name:localize(resort.sectors![sector-1].title)}):'已回到全景')
   }
 
   private index(category:Category='all',restore=false) {
@@ -292,7 +297,7 @@ export class Interface {
     this.lines.selected=key
     this.panel.show(item)
     this.rig.detail(item)
-    this.announce(keyOf(item)+'，已定位到线路')
+    this.announce(tr('{line}，已定位到线路',{line:lineTitle(item)}))
   }
 
   private playSequence(state:Lineup,at=0){
@@ -343,7 +348,7 @@ export class Interface {
     this.switchEye(this.rig.eyeView)
     this.playing=true
     this.transport()
-    this.announce((lineup?'连播第 '+(lineup.index+1)+' 条，':circuit?(isLift(item)?'环游上山，搭乘':'环游下滑，跟随'):'跟随 ')+keyOf(item))
+    this.announce(tr(lineup?'连播第 {n} 条，{line}':circuit?(isLift(item)?'环游上山，搭乘{line}':'环游下滑，跟随{line}'):'跟随 {line}',{n:(lineup?.index??0)+1,line:lineTitle(item)}))
   }
 
   private seek(t:number) {
@@ -373,11 +378,11 @@ export class Interface {
     this.boards.place(parent,hero,gear)
     if(show){
       const shot=resort.show[this.shot]
-      let detail=shot.detail
+      let detail=localize(shot.detail)
       if(hero instanceof Rider && gear!=='auto'){
-        const label=(hero.cross?'四人':'')+gearLabel[gear]
-        const text=detail.replace(/^(四人)?(双板|单板)　\/　/,'')
-        detail=label+(hero.run.level==='park'&&hero.board!==hero.defaultBoard?'体验':'')+'　/　'+text
+        const label=localize((hero.cross?'四人':'')+gearLabel[gear])
+        const text=localize(shot.detail.replace(/^(四人)?(双板|单板)　\/　/,''))
+        detail=(hero.run.level==='park'&&hero.board!==hero.defaultBoard?tr('{gear}体验',{gear:label}):label)+'　/　'+text
       }
       $('.story-detail').textContent=detail
     }
@@ -389,8 +394,8 @@ export class Interface {
     this.traffic.gear=value
     this.syncGear()
     if(hero instanceof Rider){
-      this.announce((value==='auto'?'已恢复线路预设，当前为':'已切换为')+(hero.board?'单板':'双板'))
-    }else this.hint(value==='auto'?'已恢复线路预设':'下个滑行镜头使用'+gearLabel[value])
+      this.announce(tr(value==='auto'?'已恢复线路预设，当前为{gear}':'已切换为{gear}',{gear:tr(hero.board?'单板':'双板')}))
+    }else this.hint(value==='auto'?'已恢复线路预设':tr('下个滑行镜头使用{gear}',{gear:tr(gearLabel[value])}))
   }
 
   private changeStation(direction:number){
@@ -401,7 +406,7 @@ export class Interface {
     const query=new URLSearchParams({view:'show',resort:next,relay:zone,speed:String(this.speed),
       paused:this.playing?'0':'1',gear:this.traffic.gear})
     // Keep Back useful, even after visiting every mountain in a region.
-    location.replace('?'+query)
+    location.replace('?'+keepLanguage(query))
   }
 
   private showcase(n:number) {
@@ -422,11 +427,14 @@ export class Interface {
     }else if(shot.point)this.rig.focus(shot.point,shot.radius!,shot.yaw)
     else {this.rig.home(true,resort.sectors&&n===0?1:0);this.rig.spinning=true}
     $('#story').hidden=false
-    $('#chapter').textContent=this.relay?resort.name+' · '+(highlights.indexOf(this.shot)+1||1)+' / '+highlights.length:
+    const count=document.createElement('bdi')
+    count.dir='ltr'
+    count.textContent=this.relay?(highlights.indexOf(this.shot)+1||1)+' / '+highlights.length:
       String(this.shot+1).padStart(2,'0')+' / '+resort.show.length
-    $('.story-title').textContent=shot.title
+    $('#chapter').replaceChildren(this.relay?localize(resort.name)+' · ':'',count)
+    $('.story-title').textContent=localize(shot.title)
     this.syncGear()
-    this.announce(shot.title+'，'+$('.story-detail').textContent)
+    this.announce(localize(shot.title)+(lang==='zh'||lang==='ja'?'，':lang==='ar'?'، ':', ')+$('.story-detail').textContent)
     this.playing=true
     this.transport()
   }
@@ -480,11 +488,11 @@ export class Interface {
   }
 
   private transport() {
-    const desc=this.playing?'暂停动画':'播放动画'
+    const desc=tr(this.playing?'暂停动画':'播放动画')
     if(this.relay){
       const toggle=button('relay-play')
       toggle.innerHTML=icon(this.playing?'pause':'play',16)
-      toggle.setAttribute('aria-label',toggle.title=this.playing?'暂停连播':'继续连播')
+      toggle.setAttribute('aria-label',toggle.title=tr(this.playing?'暂停连播':'继续连播'))
     }
     const play=button('play')
     play.innerHTML=icon(this.playing?'pause':'play',17)
@@ -492,15 +500,15 @@ export class Interface {
     play.setAttribute('aria-label',desc)
     const speed=button('speed')
     speed.textContent=this.speed+'×'
-    speed.setAttribute('aria-label','模拟速度 '+this.speed+' 倍，点击切换')
+    speed.setAttribute('aria-label',tr('模拟速度 {speed} 倍，点击切换',{speed:this.speed}))
     this.sound.setLevel(this.active&&this.playing)
   }
 
   private setTime(time:TimeOfDay) {
     this.world.day=time
     document.body.dataset.time=time
-    button('weather').setAttribute('aria-label',times[time][0]+'，切换光照与天气')
-    button('weather').innerHTML=icon(times[time][1],19)+'<span>'+times[time][0]+'</span>'+icon('down',15)
+    button('weather').setAttribute('aria-label',tr('{time}，切换光照与天气',{time:tr(times[time][0])}))
+    button('weather').innerHTML=icon(times[time][1],19)+'<span>'+tr(times[time][0])+'</span>'+icon('down',15)
     document.querySelector('meta[name=theme-color]')?.setAttribute('content',time==='night'?'#142f50':time==='sunset'?'#f5dbc7':'#e0eff9')
   }
 
@@ -520,7 +528,7 @@ export class Interface {
       const on=this.sound.enabled
       this.sound.setLevel(this.active&&this.playing)
       b.innerHTML=icon(on?'audio':'mute')
-      b.setAttribute('aria-label',on?'关闭环境音':'开启环境音')
+      b.setAttribute('aria-label',tr(on?'关闭环境音':'开启环境音'))
       b.title=b.getAttribute('aria-label')!
     } catch {this.hint('当前浏览器暂不支持环境音')}
   }
@@ -529,7 +537,7 @@ export class Interface {
     if(!this.current)return
     const link=new URL(location.href)
     link.search=link.hash=''
-    const q=link.searchParams
+    const q=keepLanguage(link.searchParams)
     q.set('resort',resort.id)
     q.set('route',itemKey(this.current))
     if(this.world.day!=='day')q.set('time',this.world.day)
@@ -555,11 +563,11 @@ export class Interface {
       q.set('paused',this.playing?'0':'1')
     }
     const local=location.protocol==='file:'
-    const label=local?'线路名称':moment?'跟拍链接':'线路链接'
-    const content=local?keyOf(this.current):link.href
+    const label=tr(local?'线路名称':moment?'跟拍链接':'线路链接')
+    const content=local?lineTitle(this.current):link.href
     try {
       await navigator.clipboard.writeText(content)
-      this.hint('已复制'+label)
+      this.hint(tr('已复制{label}',{label}))
     } catch {
       this.modal.innerHTML=`<div class="panel-head"><h2 id="modalHeading">${label}</h2>${action('modal-close','关闭窗口','close')}</div>
         <div class="manual-copy"><p>浏览器未允许自动复制，可在下方手动复制。</p><input readonly aria-label="${label}"></div>`
@@ -575,7 +583,7 @@ export class Interface {
     const b=button('full')
     const enabled=!!document.fullscreenElement
     b.innerHTML=icon(enabled?'exit':'expand',19)
-    b.title=enabled?'退出全屏':'进入全屏'
+    b.title=tr(enabled?'退出全屏':'进入全屏')
     b.setAttribute('aria-label',b.title)
   }
 
@@ -654,7 +662,7 @@ export class Interface {
         const selected=data.resort===resort.id?resort:findResort(data.resort)
         this.modal.close()
         if(selected===resort)this.home()
-        else location.assign('?resort='+encodeURIComponent(selected.id))
+        else location.assign('?'+keepLanguage(new URLSearchParams({resort:selected.id})))
       }
       if(data.action)this.command(data.action)
       if(data.timeChoice){this.setTime(data.timeChoice as TimeOfDay);this.popup.close(true)}
@@ -678,7 +686,7 @@ export class Interface {
       if(!el.closest('#popup,[data-action=layers],[data-action=weather]'))this.popup.close()
     })
     document.addEventListener('keydown',e=>{
-      if(this.modal.open||e.metaKey||e.ctrlKey||e.altKey)return
+      if(this.modal.open||e.metaKey||e.ctrlKey||e.altKey||e.target instanceof HTMLSelectElement)return
       if(e.key==='Escape'){
         if(this.cinema)this.cinemaMode()
         else if(this.popup.active)this.popup.close(true)
@@ -737,8 +745,8 @@ export class Interface {
     tip.hidden=!item
     this.canvas.classList.toggle('hot',!!item)
     if(!item)return
-    const verb=guest?(guest instanceof Rider?'跟滑':guest.cabin?'乘吊箱':'乘吊椅')+' · ':''
-    tip.innerHTML=mark(itemLevel(item))+verb+keyOf(item)
+    const verb=guest?tr(guest instanceof Rider?'跟滑':guest.cabin?'乘吊箱':'乘吊椅')+' · ':''
+    tip.innerHTML=mark(itemLevel(item))+verb+escapeText(lineTitle(item))
     tip.style.transform=`translate(${Math.min(innerWidth-(guest?222:170),x+16)}px,${Math.max(9,y-42)}px)`
   }
   hover(x:number,y:number){
@@ -809,7 +817,7 @@ export class Interface {
     const spin=button('spin')
     if(spin.getAttribute('aria-pressed')!==String(this.rig.spinning)){
       spin.setAttribute('aria-pressed',String(this.rig.spinning))
-      spin.title=this.rig.spinning?'停止旋转':'自动旋转'
+      spin.title=tr(this.rig.spinning?'停止旋转':'自动旋转')
       spin.setAttribute('aria-label',spin.title)
     }
   }

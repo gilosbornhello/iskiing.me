@@ -1,4 +1,5 @@
 import { pageTitle } from '../brand'
+import { localize, register, type Lexicon } from '../i18n/core'
 import { itemKey, resort } from '../data/resorts'
 import { getGlobal } from '../global/site'
 import { hasModel, villageFile } from '../data/series'
@@ -32,7 +33,7 @@ export class Board {
     this.traffic = traffic
     this.playing = !rig.reduced
     const dir = new Directory(world.atlas,resort,getGlobal(world.atlas))
-    document.title = pageTitle(dir.name+' · 雪场地图')
+    document.title = localize(pageTitle(dir.name+' · 雪场地图'))
     const panel = this.panel = new Panel(dir,places(dir,world.field),account,() => this.refresh(true))
     const stage = this.stage = new Stage(panel.root,world,rig,dir)
     this.actions = new Actions(panel,stage,(keep,frame) => this.refresh(keep,frame),
@@ -65,7 +66,7 @@ export class Board {
     if(panel.plan.active)return
     if(list.tab==='guide')this.refresh(true,false)
     if(list.tab==='places'){
-      const filters=panel.body.querySelector('.lod-filter[aria-label="地点类别"]')
+      const filters=panel.body.querySelector('[data-place-filter]')
       if(filters)filters.innerHTML=list.placeFilters()
       panel.results()
       this.stage.marks(list,panel.selection,panel.plan)
@@ -95,10 +96,13 @@ export class Board {
 
   private readGuide(world: Mountain) {
     const panel=this.panel,{dir,selection:initial}=panel
-    const guides=import.meta.glob<{default:Stop}>('./stops/*.ts')
+    const guides=import.meta.glob<{default:Stop,translations:Lexicon}>('./stops/*.ts')
     const load=guides['./stops/'+dir.id+'.ts']
     if(!load)return
-    void load().then(({default:stop})=>{
+    void load().then(({default:stop,translations})=>{
+      // The source names stay intact for searches and lift matching. Only
+      // this resort's editorial copy travels with its optional guide.
+      register(translations)
       panel.list.stop=stop
       this.addPlaces(featuredPlaces(dir,world.field,stop),initial,true)
     }).catch(()=>{
@@ -111,7 +115,7 @@ export class Board {
     const {list,dir,plan,selection}=this.panel
     if(list.tab!=='guide'||list.spotlight||this.openingGuide||plan.active||selection.place||!hasModel(dir.id))return
     this.openingGuide=true
-    void import('./spotlight').then(({spotlight})=>{
+    void Promise.all([import('./spotlight'),import('../data/world-program').then(m=>m.ensureProgram(dir.id))]).then(([{spotlight}])=>{
       list.spotlight=spotlight
       if(list.tab==='guide'&&!plan.active&&!this.panel.selection.place)this.refresh(true,false)
     }).catch(()=>{/* Basic map guide is available even if the optional chunk fails. */})

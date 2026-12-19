@@ -1,3 +1,4 @@
+import { localize, t } from '../i18n/core'
 import { pageTitle } from '../brand'
 import './ride.css'
 import type { WebGLRenderer } from 'three'
@@ -131,8 +132,8 @@ class Ride implements Display {
     }
     this.clean=this.photo || q.get('cinema')==='1'
     if (this.photo) this.arrows=q.get('arrows')==='1'
-    canvas.setAttribute('aria-label','滑雪。方向键转向、加速或刹车，空格腾空，Esc 暂停。')
-    document.getElementById('exhibit')?.setAttribute('aria-label',resort.name+'滑行模拟')
+    canvas.setAttribute('aria-label',t('滑雪。方向键转向、加速或刹车，空格腾空，Esc 暂停。'))
+    document.getElementById('exhibit')?.setAttribute('aria-label',t('{resort}滑行模拟',{resort:localize(resort.name)}))
     this.resize()
     this.render(0)
     this.loader.querySelector('progress')!.value=1
@@ -164,11 +165,11 @@ class Ride implements Display {
     const s=this.session
     const race=s.skier?.race
     if (race && s.guide.key!==options.route) {
-      this.hud.note('原道较短，改在 '+titleOf(s.item)+' 出发')
+      this.hud.note(t('原道较短，改在 {route} 出发',{route:titleOf(s.item)}))
     } else if (s.skier?.pipe) this.hud.note('持续转向上壁 · 巡航可示范')
     else this.hud.note('')
     this.sound.setLevel(false)
-    document.title=pageTitle(modes[s.mode]+' · '+resort.name)
+    document.title=pageTitle(t(modes[s.mode])+' · '+localize(resort.name))
     if (write) this.reflect()
   }
 
@@ -340,7 +341,7 @@ class Ride implements Display {
       history.replaceState(history.state,'',url)
     } catch { /* URLs in embedded viewers can be read-only. */ }
     if (this.menu) this.panel()
-    else this.hud.cue('已换上'+gearNames[gear])
+    else this.hud.cue(t('已换上{gear}',{gear:t(gearNames[gear])}))
   }
   private toggleSound() {
     void this.sound.toggle(this.moving).then(()=>{
@@ -368,7 +369,7 @@ class Ride implements Display {
     try {
       await navigator.clipboard.writeText(url)
       const b=this.dialog.querySelector<HTMLButtonElement>('[data-do="share"] span')
-      if (b) b.textContent='已复制'
+      if (b) b.textContent=t('已复制')
     } catch {
       const field=this.dialog.querySelector<HTMLElement>('#rd-share')
       if (field) {
@@ -442,7 +443,7 @@ class Ride implements Display {
         this.close()
         this.begin()
         this.reflect()
-        this.hud.cue((skill?techniques[skill].title:'巡航')+' · 转向接管')
+        this.hud.cue(t(skill?techniques[skill].title:'巡航')+' · '+t('转向接管'))
         break
       }
       case 'leave-lesson':
@@ -455,7 +456,7 @@ class Ride implements Display {
       case 'cycle':case 'camera':
         this.lens.set(action==='cycle'?this.lens.number+1:Number(value))
         if (this.menu) this.close()
-        this.hud.cue('镜头 '+(this.lens.number+1)+' · '+this.lens.name)
+        this.hud.cue(t('镜头 {number}',{number:this.lens.number+1})+' · '+t(this.lens.name))
         break
       case 'orbit': this.lens.rotate(Number(value)); break
       case 'zoom': this.lens.scale(Number(value)); break
@@ -487,7 +488,7 @@ class Ride implements Display {
         }
         if (this.menu) this.close()
         if (planned && !guide.leg) this.reflect()
-        this.hud.cue(chosen?'预选 '+titleOf(guide.net.items.get(chosen.to)!):'继续当前路线')
+        this.hud.cue(chosen?t('预选 {route}',{route:titleOf(guide.net.items.get(chosen.to)!)}):'继续当前路线')
         break
       }
       case 'pause':
@@ -750,7 +751,7 @@ class Ride implements Display {
       this.lost=true
       this.visibility()
       this.loader.hidden=false
-      this.loader.querySelector('strong')!.textContent='正在恢复滑行画面'
+      this.loader.querySelector('strong')!.textContent=t('正在恢复滑行画面')
     })
     canvas.addEventListener('webglcontextrestored',()=>{
       this.lost=false

@@ -270,3 +270,60 @@ body[data-app=earth] #exhibit{width:100%;overflow:clip}
  .e-discover .e-subhead h2{margin-right:0;font-size:15px}
 }
 @media(max-width:343px){.e-subhead [data-section=guide] svg{display:none}}
+
+/* Geographic numbers use the verified directory, and open that exact list. */
+.e-facts{pointer-events:auto;max-width:100%;border-radius:6px}
+.e-facts:hover b,.e-facts:focus-visible b{color:#8ee0ff}
+.e-footer{flex-wrap:wrap;row-gap:8px}
+.e-header .e-tools{flex-shrink:0}
+.e-hero .e-sup,.orbits,.o-controls,.o-hint{direction:ltr}
+:lang(ar) :is(.o-label,.o-minor span,.o-hint){direction:rtl}
+html[dir=rtl] :is(.e-nav,.e-subhead h2){margin-left:auto;margin-right:0}
+html[dir=rtl] .e-header .e-tools{margin-right:0}
+html[dir=rtl] .e-search kbd{margin-right:auto;margin-left:0}
+html[dir=rtl] .e-facts b{unicode-bidi:isolate;direction:ltr}
+html[dir=rtl] .e-copy{direction:ltr}
+html[dir=rtl] :is(.e-start,.e-heading){direction:rtl}
+html[dir=rtl] .e-heading h1{line-height:1.42}
+html[lang=en] .e-heading h1{font-size:clamp(46px,min(5.4vw,10vh),112px);letter-spacing:-.055em}
+html[lang=ja] .e-heading h1{font-size:clamp(44px,min(5.3vw,10vh),102px)}
+html[lang=es] .e-heading h1{font-size:clamp(40px,min(4.15vw,9vh),88px);letter-spacing:-.054em}
+html[lang=ar] .e-heading h1{font-size:clamp(42px,min(5.2vw,10vh),98px)}
+@media(min-width:761px) and (max-width:1180px){
+ .e-header .e-nav{display:none}
+ .e-tools .e-map-short,.e-screen{display:inline-flex!important}
+ .e-sup{font-size:11px}
+ html[lang=es] .e-heading h1{font-size:4.25vw}
+}
+@media(min-width:761px) and (max-width:940px){
+ html[dir=rtl] .e-facts span+span{padding:0 12px 0 0;margin:0 12px 0 0}
+ html[dir=rtl] .e-facts span+span:before{right:0;left:auto}
+}
+@media(max-width:760px){
+ html[lang=en] .e-heading h1{font-size:min(12vw,6.4svh,63px)}
+ html[lang=es] .e-heading h1{font-size:min(8.9vw,5.6svh,56px)}
+ html[lang=ar] .e-heading h1{font-size:min(10vw,6.1svh,64px)}
+ html[lang=ja] .e-heading h1{font-size:min(10.9vw,6.5svh,60px)}
+ html[dir=rtl] .e-header .e-tools{margin-left:-8px}
+ html[dir=rtl] .e-footer a:last-child{margin:0}
+ html:not(:lang(zh)) .e-facts{font-size:clamp(9.5px,2.75vw,14px)}
+ html:not(:lang(zh)) .e-facts span+span:before{margin-inline:clamp(4px,1.4vw,9px) 1.2vw}
+ html:not(:lang(zh)) .e-regions a{font-size:clamp(10px,2.74vw,14px);line-height:1.1;text-align:center;overflow-wrap:anywhere}
+ html:not(:lang(zh)) .e-discover .e-subhead{flex-wrap:wrap;gap:6px 10px}
+ html:not(:lang(zh)) .e-discover .e-subhead h2{font-size:clamp(14px,3.7vw,18px)}
+ html:not(:lang(zh)) .e-caption small{line-height:1.3;white-space:normal}
+}
+@media(max-width:440px){
+ html:not(:lang(zh)) .e-discover .e-subhead h2{width:100%;font-size:18px;margin-top:6px}
+ html:not(:lang(zh)) .e-discover .e-subhead{justify-content:space-between}
+ html:not(:lang(zh)) .e-discover .e-subhead :is(a,button){font-size:12px}
+ .e-header .e-tools [data-lang-slot] .locale-switch{height:43px}
+}
+@media(max-width:350px){
+ .e-header .is-mark b{font-size:21px}
+ .e-header .e-tools{gap:0}
+ .e-hero .e-header .e-tools :is(.e-btn,.e-search,.e-account){width:34px}
+ html:not(:lang(zh)) .e-caption b{font-size:13px}
+ html:not(:lang(zh)) .e-caption small{font-size:10px}
+ html[lang=es] .e-facts span{gap:2px}
+}

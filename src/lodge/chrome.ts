@@ -1,4 +1,5 @@
 import type { TimeOfDay } from '../scene/world'
+import { localize, t } from '../i18n/core'
 import { galleryLink, hasModel } from '../data/series'
 import { supportDialog } from '../mobile'
 import type { Directory, Gear } from './domain'
@@ -30,9 +31,9 @@ export function shell(dir: Directory) {
 export function mast(dir: Directory, liked: boolean, music: boolean) {
   return `${tool('earth','返回地球','return',{size:20})}
     <div class="lod-identity">
-      <h1><button ${data('about')} title="${esc(dir.name)} · 雪场档案" aria-label="${esc(dir.name)}，查看雪场档案">
-        <span>${esc(dir.name)}</span>${glyph('info',14)}</button></h1>
-      <p>${dir.site?.area.simulation==='air'?'模拟飞行与雪线 · ':dir.site?.area.simulation?'模拟雪线 · ':dir.indoor ? '室内模拟 · ' : ''}${esc(dir.region || '爱滑雪么')}</p>
+      <h1><button ${data('about')} title="${esc(localize(dir.name))} · ${t('雪场档案')}" aria-label="${esc(t('{name}，查看雪场档案',{name:localize(dir.name)}))}">
+        <span>${esc(localize(dir.name))}</span>${glyph('info',14)}</button></h1>
+      <p>${dir.site?.area.simulation==='air'?t('模拟飞行与雪线')+' · ':dir.site?.area.simulation?t('模拟雪线')+' · ':dir.indoor ? t('室内模拟')+' · ' : ''}${esc(localize(dir.region || '爱滑雪么'))}</p>
     </div>
     ${tool('favorite',liked ? '取消收藏雪场' : '收藏雪场','heart',{on:liked})}
     ${tool('share','分享雪场','share')}
@@ -82,7 +83,8 @@ export function weather(time: TimeOfDay, snow: boolean, labels: boolean, color: 
     ${tool('close','完成设置','check',{text:'完成',cls:'lod-wide'})}`
 }
 export function information(dir: Directory) {
-  return `<h3>${esc(dir.name)}</h3><p>${esc(dir.region)} · ${dir.indoor ? '图上海拔 ' : ''}${Math.round(dir.low)}–${Math.round(dir.high)} m</p>
+  return `<div class="lod-info-title"><h3>${esc(localize(dir.name))}</h3><div data-lang-slot></div></div>
+    <p>${esc(localize(dir.region))} · ${dir.indoor ? t('图上海拔')+' ' : ''}<bdi dir="ltr">${Math.round(dir.low)}–${Math.round(dir.high)} m</bdi></p>
     ${dir.indoor ? '<p>室内场馆采用模拟坡面。高差、均坡与剖面取自模型，地图记录的地表高程另列。</p>' : ''}
     <p>拖动旋转，双指移动和缩放。电脑可用 Shift 加拖动平移，方向键旋转，Home 复位。</p>
     <p>点名称或雪道查看剖面。选择起点后可分享位置，也可从这里开始一条联滑路线。</p>
@@ -115,7 +117,7 @@ export class Popups {
     if (this.dialog.classList.contains('basic-dialog')) {
       this.dialog.addEventListener('keydown',e => {
         if (e.key !== 'Tab') return
-        const items = [...this.dialog.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],textarea,summary')]
+        const items = [...this.dialog.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],textarea,summary,select:not(:disabled)')]
           .filter(el => el.offsetWidth > 0)
         const from = items.indexOf(document.activeElement as HTMLElement)
         if (from !== (e.shiftKey ? 0 : items.length-1)) return
@@ -159,7 +161,7 @@ export class Popups {
   }
   close() { if (this.dialog.open) this.dialog.close() }
   say(text: string) {
-    this.message.textContent = text
+    this.message.textContent = localize(text)
     this.message.hidden = false
     window.clearTimeout(this.timer)
     this.timer = window.setTimeout(() => this.message.hidden = true,2800)

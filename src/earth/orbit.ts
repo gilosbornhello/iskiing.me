@@ -1,4 +1,5 @@
-import { clamp, deg, featured, plain, project, unproject, wrap, type Area, type Geo } from './geo'
+import { countryName, localize, t } from '../i18n/core'
+import { display, clamp, deg, featured, plain, project, unproject, wrap, type Area, type Geo } from './geo'
 import { Sky, type Frame } from './sky'
 import { icon } from './symbols'
 
@@ -78,8 +79,8 @@ export class Orbit {
       const button=document.createElement('button')
       button.className='o-minor'
       button.type='button'
-      button.setAttribute('aria-label',(short[key]||a.name)+'，飞往'+a.name)
-      button.innerHTML='<b></b><span>'+plain(short[key]||a.name)+'</span>'
+      button.setAttribute('aria-label',t('{short}，飞往{name}',{short:localize(short[key]||display(a)),name:display(a)}))
+      button.innerHTML='<b></b><span>'+plain(localize(short[key]||display(a)))+'</span>'
       button.addEventListener('click',()=>this.onPick(a))
       this.root.append(button)
       this.spots.push({button,area:a,width:button.lastElementChild!.clientWidth||58})
@@ -115,9 +116,9 @@ export class Orbit {
   private updateText(){
     const a=this.focus
     this.pin.innerHTML=`<span class="o-cross"><i></i></span>
-      <span class="o-label"><span><strong>${plain(a.name)}</strong>
-        <small>${plain(a.country)} · ${a.runs.toLocaleString('en-US')} 条雪道</small></span>${icon('next',16)}</span>`
-    this.pin.title='进入'+a.name+'三维地图'
+      <span class="o-label"><span><strong>${plain(display(a))}</strong>
+        <small>${plain(countryName(a.code,a.country))} · ${t('{n} 条雪道',{n:a.runs.toLocaleString('en-US')})}</small></span>${icon('next',16)}</span>`
+    this.pin.title=t('进入{name}三维地图',{name:display(a)})
   }
   private paint(){
     const f={...this.frame,r:this.frame.r*this.zoom}

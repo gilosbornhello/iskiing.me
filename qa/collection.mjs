@@ -3,12 +3,17 @@
 import {chromium,webkit} from 'playwright'
 import {preview,workspace} from './service.mjs'
 import {strict as assert} from 'node:assert'
+import {readFileSync} from 'node:fs'
+import {catalog} from './global-harness.mjs'
 import {stories} from '../src/data/stories.ts'
 import {carveLink} from '../src/data/featured.ts'
-import {modelIds,villageIds,collections,galleryLink,placeLink} from '../src/data/series.ts'
+import {modelIds,villageIds,collections,galleryLink,placeLink,byCountry} from '../src/data/series.ts'
 import {exhibits} from '../src/data/exhibits.generated.ts'
 
 const live=process.argv.includes('--live')
+const motion=JSON.parse(readFileSync('public/lodge/motion.json')).rows
+const china=new Set(byCountry.get('CN'))
+const paired=catalog.areas.filter(a=>a.code==='CN'&&motion[a.id]?.[1]&&(motion[a.id][5]||china.has(a.id))).length
 const service=live?{url:'https://www.iskiing.me/',close:async()=>{}}:await preview(process.env.EXHIBIT_ROOT)
 const out=workspace('collection-test')
 console.log(out)
@@ -115,8 +120,8 @@ try{
    await visit('?view=running&country=CN','running')
    await fits()
    assert.match(await read('.c-result-title [role=status]'),/174/)
-   const country=p.locator('select').first(),ability=p.locator('select').last()
-   for(const [filter,expected] of [['aerial','103'],['paired','62'],['exhibit','51'],['large','1']]){
+   const country=p.locator('.c-filters select').first(),ability=p.locator('.c-filters select').last()
+   for(const [filter,expected] of [['aerial','103'],['paired',paired],['exhibit',china.size],['large','1']]){
      await ability.selectOption(filter)
      assert((await read('.c-result-title [role=status]')).includes('共 '+expected+' 个'),filter+' '+await read('.c-result-title [role=status]'))
    }

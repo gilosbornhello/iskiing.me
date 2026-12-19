@@ -7,6 +7,7 @@
     types {
         text/html html;
         text/plain txt;
+        text/csv csv;
         text/css css;
         application/javascript js;
         application/json json;
@@ -42,6 +43,20 @@
         try_files $uri =404;
     }
     location ~ /\. { return 404; }
+    # Entry HTML is selected on every visit. The URLs stay the same, so do
+    # not validate a previous region's HTML with a timestamp or size-based ETag.
+    # Older releases have no variants and safely serve the neutral document.
+    location = /index.html {
+        etag off;
+        if_modified_since off;
+        try_files /index.$iskiing_language.html /index.html =404;
+    }
+    location = /carve/index.html {
+        etag off;
+        if_modified_since off;
+        try_files /carve/index.$iskiing_language.html /carve/index.html =404;
+    }
+    location ~ ^/(carve/)?index\.[a-z][a-z]\.html(\.gz)?$ { return 404; }
     # Previously open tabs may request a lazy chunk during a release.
     # Only fingerprinted assets can fall through to the previous build.
     location /assets/ {

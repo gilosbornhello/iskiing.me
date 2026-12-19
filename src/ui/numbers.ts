@@ -1,5 +1,7 @@
 import { Vector3 } from 'three'
-import { isLift, itemKey, itemLevel, keyOf, levels, resort, type Item, type Category } from '../data/resorts'
+import { isLift, itemKey, itemLevel, levels, resort, type Item, type Category } from '../data/resorts'
+import { localize } from '../i18n/core'
+import { lineTitle } from './labels'
 import { Way,clamp } from '../scene/field'
 import type { CameraRig } from '../scene/camera'
 import { $ } from './chrome'
@@ -31,8 +33,8 @@ export class Numbers {
       el.dataset.landmark=id
       const level=itemLevel(item)
       const estimated=!isLift(item)&&item.source==='estimated'
-      const label=keyOf(item)
-      const txt=(label.startsWith(item.id)?'':item.id+' ')+label+' · '+levels[level].title+(estimated?' · 走向推定':'')
+      const label=lineTitle(item)
+      const txt=(label.startsWith(item.id)?'':item.id+' ')+label+' · '+localize(levels[level].title)+(estimated?' · '+localize('走向推定'):'')
       el.setAttribute('aria-label',txt)
       el.title=txt
       el.style.setProperty('--key',colors[level])

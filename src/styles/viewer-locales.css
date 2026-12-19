@@ -1,0 +1,128 @@
+/* Viewer menus have to fit touch screens with long labels. Physical map,
+   profile and playback axes keep their original left-to-right coordinate space. */
+#flat-map,.map-paper,#journey-progress,#scrub,.tour-line,.bearing,#scale,.story-brand .is-mark,
+.mast .is-mark,.sheet-brand .is-mark,.setting b,.speed,#numbers button{direction:ltr}
+#modal .panel-head [data-lang-slot]{margin-inline-start:auto;margin-inline-end:8px}
+#modal .panel-head h2{min-width:0;line-height:1.3}
+#modal .catalog-global{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#modal .catalog-global a{padding:6px;line-height:1.35;text-align:center;overflow-wrap:anywhere;font-size:13px}
+#modal .loop-button{flex-wrap:wrap;line-height:1.4;gap:5px 10px;padding-block:8px;text-align:center}
+#modal .loop-button span{overflow-wrap:anywhere;max-width:100%;line-height:1.35}
+#modal .source-text p{overflow-wrap:anywhere}
+#modal .manual-copy input{direction:ltr}
+#popup .setting{white-space:normal;line-height:1.25;text-align:start}
+#popup .setting b{flex:none}
+html:not(:lang(zh)) #popup{width:min(286px,calc(100% - 28px));max-height:calc(100svh - 28px);overflow-y:auto}
+html:not(:lang(zh)) #popup p{max-width:none}
+#peek.index .sheet-access{display:inline-flex;align-items:center;gap:4px;text-decoration:none;color:var(--blue);white-space:nowrap}
+#peek.index .sheet-access:focus-visible{outline:2px solid currentColor}
+html:not(:lang(zh)) #peek .category-row{display:flex;flex-wrap:wrap;gap:2px 3px;padding-inline:10px}
+html:not(:lang(zh)) #peek .category-row button{flex:1 0 auto;min-width:27%;padding-inline:3px;font-size:12px}
+html:not(:lang(zh)) #peek .panel-head{gap:4px}
+html:not(:lang(zh)) #peek .detail-title h2{overflow-wrap:anywhere}
+html:not(:lang(zh)) #peek .detail-numbers small{white-space:normal;line-height:1.35}
+html:not(:lang(zh)) #peek .detail-numbers strong{white-space:nowrap;font-size:16px}
+html:not(:lang(zh)) #follow{width:min(334px,calc(100% - var(--space) * 2))}
+html:not(:lang(zh)) #follow .journey-head>span{white-space:normal;line-height:1.3;min-width:0}
+html:not(:lang(zh)) #follow .journey-title{height:auto;min-height:35px;padding-block:5px;line-height:1.25;overflow-wrap:anywhere;text-align:start;min-width:0}
+html:not(:lang(zh)) #follow .vehicle{flex:none}
+html:not(:lang(zh)) #follow .camera-modes>button:not(.icon-button){line-height:1.2;font-size:12px;gap:4px;white-space:normal}
+html:lang(es) #follow .camera-modes>button:not(.icon-button)>svg{display:none}
+html:not(:lang(zh)) #follow .readout{gap:4px;line-height:1.3}
+html:not(:lang(zh)) #follow #gear button{flex:1 0 auto;gap:4px;font-size:12px}
+html:not(:lang(zh)) #follow #gear [data-action=auto-gear]{font-size:11px}
+html:not(:lang(zh)) #story .story-title,html:not(:lang(zh)) #story .story-detail{overflow-wrap:anywhere;white-space:normal}
+html:not(:lang(zh)) #story .story-detail{line-height:1.3;letter-spacing:0}
+html:not(:lang(zh)) .intro{max-width:min(42vw,620px)}
+html:not(:lang(zh)) .intro h1{font-size:clamp(26px,2.6vw,44px);line-height:1.15;overflow-wrap:anywhere}
+html:not(:lang(zh)) .intro .location,html:not(:lang(zh)) .intro .english{letter-spacing:.025em;line-height:1.3}
+html:not(:lang(zh)) .intro .facts{gap:10px;letter-spacing:0}
+html:not(:lang(zh)) .intro .facts span{white-space:nowrap}
+html:not(:lang(zh)) .intro .english[hidden]{display:none}
+html:not(:lang(zh)) .pin span{max-width:min(176px,56vw);overflow-wrap:anywhere}
+html:not(:lang(zh)) .sheet-head h1{min-width:0;overflow-wrap:anywhere}
+html:not(:lang(zh)) .sheet-head h1 span{letter-spacing:0}
+
+html[dir=rtl] .journey-title>svg{margin-left:0;margin-right:auto}
+html[dir=rtl] .journey-head{margin-right:0;margin-left:-6px}
+html[dir=rtl] .setting b,html[dir=rtl] .sheet-row i{margin-right:auto;margin-left:0}
+html[dir=rtl] .sheet-row b{text-align:right}
+html[dir=rtl] .sheet-row.is-current{box-shadow:inset -3px 0 var(--ink-route)}
+html[dir=rtl] .sheet-row.is-current b{padding-left:0;padding-right:3px}
+html[dir=rtl] .result b{margin-right:0;margin-left:auto}
+html[dir=rtl] #chapter{border-left:none;border-right:1px solid #ffffff82;padding:0 1.05em 0 0;margin:0 .65em 0 0;letter-spacing:0}
+html[dir=rtl] #story{--story-side:right}
+html[dir=rtl] .relay-control span{border-left:none;border-right:1px solid #829ab4}
+html[dir=rtl] #peek.index .panel-head h2{margin-right:0;margin-left:auto}
+html[dir=rtl] :is(.detail-title,.journey,.source-text,.catalog,.setting,.sheet-row,#matches button,.intro){text-align:start}
+html[dir=rtl] :is([data-action=prev],[data-action=next],[data-action=back],[data-action=relay-prev],[data-action=relay-next],.flat-jumps a,.relay-control a,.catalog-global a,.loop-button span)>svg,
+html[dir=rtl] :is(.source-link,.catalog strong,#matches button)>svg:last-child{transform:scaleX(-1)}
+html[dir=rtl] .open-index button+button::before,html[dir=rtl] .sector-menu::before{left:auto;right:0}
+html[dir=rtl] .sheet-head h1 span{border-left:none;padding-left:0}
+html[dir=rtl] #modal .guide p,html[dir=rtl] #modal .source-text p{line-height:1.7}
+html[dir=rtl] .location,html[dir=rtl] .facts,html[dir=rtl] .sheet-head h1 span{letter-spacing:normal}
+
+@media (min-width:731px) and (max-width:1240px){
+  html:not(:lang(zh)) .legend{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;bottom:var(--bottom)}
+  html:not(:lang(zh)) .legend button{height:27px;justify-content:start;font-size:11px}
+}
+@media (min-width:731px) and (max-width:980px){
+  html:not(:lang(zh)) .legend,body:not([data-cinema=true]) .caption{bottom:calc(var(--bottom) + 72px)}
+  html:not(:lang(zh)) .intro{max-width:58vw}
+}
+@media(max-width:730px) and (min-height:571px), (max-width:730px) and (orientation:portrait){
+  html:not(:lang(zh)) .dock .mode{width:auto;flex:1 0 auto}
+}
+@media(max-width:730px),(max-height:570px){
+  html:not(:lang(zh)) #follow{width:min(292px,calc(100% - 2 * var(--space)));padding-inline:11px}
+  html:not(:lang(zh)) #follow .journey-title{font-size:15px;min-height:29px}
+  html:not(:lang(zh)) #follow .camera-modes>button:not(.icon-button){font-size:11px;padding-inline:3px}
+  html:not(:lang(zh)) #follow .camera-modes>button:not(.icon-button)>svg{display:none}
+  html:not(:lang(zh)) #follow .readout{font-size:11px}
+  html:not(:lang(zh)) .intro{max-width:calc(100% - 2 * var(--space))}
+  html:not(:lang(zh)) .intro h1{font-size:clamp(22px,6.8vw,30px)}
+  html:not(:lang(zh)) .intro :is(.location,h1,.english){max-width:calc(100vw - 2 * var(--space) - 50px)}
+  html:not(:lang(zh)) .intro .facts{font-size:11px;gap:8px}
+  html:not(:lang(zh)) .intro .facts strong{font-size:13px}
+  html:not(:lang(zh)) .legend{gap:0 8px}
+  html:not(:lang(zh)) .legend button{font-size:11px;gap:4px}
+  html:not(:lang(zh)) #modal .panel-head h2{font-size:17px}
+  html:not(:lang(zh)) #modal .catalog strong{line-height:1.3;overflow-wrap:anywhere}
+}
+@media(max-width:400px){
+  html:not(:lang(zh)) .dock .mode{font-size:10.5px}
+  html:not(:lang(zh)) .legend button{font-size:10.5px}
+  html:not(:lang(zh)) .intro .facts{gap:6px}
+  html:not(:lang(zh)) #peek.index .panel-head h2{font-size:15px}
+  html:not(:lang(zh)) #peek.index .sheet-access{margin:0;padding-inline:4px}
+  html:not(:lang(zh)) #modal .panel-head h2{font-size:15px}
+  html:not(:lang(zh)) #modal .catalog-global a{font-size:12px}
+  .sheet-tools [data-lang-slot] .locale-switch{border:0;font-size:11px;padding-inline:4px;gap:2px}
+}
+@media(max-width:355px){
+  .sheet-tools [data-lang-slot] .locale-switch{flex-direction:column;min-width:34px}
+  html:not(:lang(zh)) .intro .facts span{white-space:normal}
+  html:not(:lang(zh)) .intro .facts span:last-child{white-space:nowrap}
+  html:not(:lang(zh)) .intro .facts{font-size:10.5px}
+  html:not(:lang(zh)) .legend{gap:0 4px}
+  html:not(:lang(zh)) .legend button{font-size:10px}
+  html:not(:lang(zh)) #peek.index .sheet-access svg{display:none}
+  html:not(:lang(zh)) #follow #gear button{font-size:11px}
+}
+@media(max-height:570px) and (orientation:landscape){
+  html:not(:lang(zh)) .legend{display:none}
+  html:not(:lang(zh)) .intro{max-width:60vw}
+  html:not(:lang(zh)) .intro h1{font-size:22px}
+  #peek{max-height:calc(100svh - 132px)}
+  #follow .journey-controls{max-height:calc(100svh - 146px);overflow-y:auto}
+  #follow .journey-head{margin:0}
+  html:not(:lang(zh)) #peek .category-row button{height:27px}
+  html:lang(ja) #peek.index .sheet-access svg{display:none}
+}
+@media(min-height:501px) and (max-height:570px) and (orientation:landscape){
+  #follow{max-height:calc(100svh - 132px);overflow-y:auto}
+}
+@media(max-height:570px) and (max-width:800px) and (orientation:landscape){
+  body:not([data-cinema=true]) .caption{bottom:0;right:50%;transform:translateX(50%);padding:0 6px}
+  body:not([data-cinema=true]) .dock{bottom:18px}
+}

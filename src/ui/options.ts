@@ -1,4 +1,6 @@
 import { versioned } from '../loading'
+import { t, direction, lang } from '../i18n/core'
+import { display } from './labels'
 import { villageIds, galleryLink, placeLink } from '../data/series'
 import { asset } from '../data/assets'
 import { icon, type Glyph } from './icons'
@@ -9,21 +11,37 @@ import type { TimeOfDay } from '../scene/world'
 export const times: Record<TimeOfDay, [string, Glyph]> = {
   day: ['日间','sun'], sunset: ['黄昏','sunset'], night: ['夜场','moon'],
 }
+
+/** Keep the source links from the resort definition, including PDF page
+ * numbers. Translators can move a link with the words it refers to. */
+function sources(){
+  if(lang==='zh')return resort.sources
+  return resort.sources.replace(/<p>(.*?)<\/p>/g,(_,body:string)=>{
+    const links:Record<string,string>={}
+    let n=0
+    const key=body.replace(/<a [^>]+>[^<]+<\/a>/g,(link:string)=>{
+      const slot='a'+(++n)
+      links[slot]=link
+      return '{'+slot+'}'
+    })
+    return '<p>'+t(key,links)+'</p>'
+  })
+}
 const about=()=>resort.id!=='yunding'?`
   <section class="source-text">
-    <h3>${resort.name} · 线路与地形</h3>
+    <h3>${display(resort.name)} · ${t('线路与地形')}</h3>
     ${resort.sources}
     <h3>三维沙盘</h3>
-    <p>按 1∶${resort.scale} 展示。远景会放大人物与吊具，可在图层中恢复原比例。林木、夜景、滑手和上山设施均为模拟。
-    ${villageIds.includes(resort.id)?'部分建筑按公开地图轮廓绘制，高度与外观为示意。':'未匹配到足够的建筑轮廓，站房和山屋为示意。'}</p>
+    <p>${t('按 1∶{scale} 展示。远景会放大人物与吊具，可在图层中恢复原比例。林木、夜景、滑手和上山设施均为模拟。',{scale:resort.scale})}
+    ${t(villageIds.includes(resort.id)?'部分建筑按公开地图轮廓绘制，高度与外观为示意。':'未匹配到足够的建筑轮廓，站房和山屋为示意。')}</p>
     <p>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a> · ODbL 1.0　　
     <a href="${versioned(asset(resort.base+'/atlas.json'))}" download="${resort.id}-atlas.json">模型线路数据</a></p>
   </section>`:`
   <section class="source-text">
     <h3>模型比例</h3>
-    <p>山体的长、宽、高按 1∶${resort.scale} 等比制作。实地 ${resort.scale} 米缩为 1 米。远景会适当放大人物与吊具，可在图层里切换至原比例。建筑、林木与雪上设施采用艺术复原。</p>
+    <p>${t('山体的长、宽、高按 1∶{scale} 等比制作。实地 {scale} 米缩为 1 米。远景会适当放大人物与吊具，可在图层里切换至原比例。建筑、林木与雪上设施采用艺术复原。',{scale:resort.scale})}</p>
     <h3>线路与赛场</h3>
-    ${resort.sources}
+    ${sources()}
     <h3>使用边界</h3>
     <p>独立微缩作品，展示模拟运行状态。实际雪道、索道和活动安排请以雪场当日公告为准。请勿用于实地导航。</p>
     <h3>地理数据</h3>
@@ -43,7 +61,7 @@ export function openDialog(kind:string,atlas:Atlas) {
   const el=$<HTMLDialogElement>('#modal')
   const catalog=kind==='library'
   const title=catalog?'雪场图鉴':kind==='info'?'浏览指南':'数据与比例'
-  el.innerHTML=`<div class="panel-head"><h2 id="modalHeading">${title}</h2>${action('modal-close','关闭窗口','close')}</div>
+  el.innerHTML=`<div class="panel-head"><h2 id="modalHeading">${t(title)}</h2>${import.meta.env.MODE==='miniature'?'':'<div data-lang-slot></div>'}${action('modal-close','关闭窗口','close')}</div>
     <div class="modal-body">
       ${catalog?(resorts.includes(resort)?resorts:[resort]).map((entry,i)=>{
         const active=entry===resort
@@ -52,19 +70,19 @@ export function openDialog(kind:string,atlas:Atlas) {
           :entry.counts
         return `<button class="catalog" data-resort="${entry.id}" aria-current="${active}">
           <img src="${versioned(asset(entry.cover))}" alt="" width="400" height="230">
-          <span class="eyebrow">${String(i+1).padStart(2,'0')}　/　${entry.region}</span>
-          <strong>${entry.name} ${icon('arrow')}</strong>
-          <span>${entry.id==='yunding'?`${runs} 条编号雪道　·　${lifts} 条主索道　·　${events} 项竞技场地`:`${runs} 段雪道　·　${lifts} 条上山线`}</span>
+          <span class="eyebrow">${String(i+1).padStart(2,'0')}　/　${display(entry.region)}</span>
+          <strong>${display(entry.name)} ${icon('arrow')}</strong>
+          <span>${t(entry.id==='yunding'?'{runs} 条编号雪道　·　{lifts} 条主索道　·　{events} 项竞技场地':'{runs} 段雪道　·　{lifts} 条上山线',{runs,lifts,events})}</span>
         </button>`
       }).join('')+`<button class="primary show-button" data-action="showcase">${icon('video',19)} 开始自动展播</button>
-      <button class="loop-button" data-action="loop">${icon('route',18)} 上山再滑一圈 <span>${resort.cycle&&resort.cycle.length>2?resort.cycle.map(([key])=>key).join(' → '):(resort.id==='yunding'?resort.lift+' 号索道':atlas.lifts.find(l=>l.id===resort.lift)?.name)+' '+icon('arrow',14)+' '+resort.hero}</span></button>
+      <button class="loop-button" data-action="loop">${icon('route',18)} 上山再滑一圈 <span>${resort.cycle&&resort.cycle.length>2?resort.cycle.map(([key])=>key).join(direction==='rtl'?' ← ':' → '):display(resort.id==='yunding'?resort.lift+' 号索道':atlas.lifts.find(l=>l.id===resort.lift)?.name??'')+' '+icon('arrow',14)+' '+resort.hero}</span></button>
       ${import.meta.env.MODE==='miniature'?'':`<div class="catalog-global">
         <a href="${galleryLink(resort.id)}">雪场精选 ${icon('map',15)}</a>
         <a href="${placeLink(resort.id==='yunding'?'genting':resort.id).replaceAll('&','&amp;')}">雪场地点 ${icon('map',15)}</a>
         <a href="?view=earth&amp;resort=${resort.id==='yunding'?'chongli':resort.id}">爱滑雪么首页 ${icon('arrow',15)}</a>
         <a href="?view=mountain&amp;resort=${resort.id==='yunding'?'chongli':resort.id}&amp;planner=1">全山连滑 ${icon('route',16)}</a>
       </div>`}
-      <p class="catalog-note">展播从日间到夜场，循环播放 ${resort.show.length} 个镜头。环游到站后自动切换，换乘为模拟转场。按 Esc 退出。</p>`:
+      <p class="catalog-note">${t('展播从日间到夜场，循环播放 {count} 个镜头。环游到站后自动切换，换乘为模拟转场。按 Esc 退出。',{count:resort.show.length})}</p>`:
       kind==='info'?guide+`<button class="source-link" data-action="data">数据与比例 ${icon('right',16)}</button>`:about()}
     </div>`
   if(!el.open)el.showModal()
@@ -73,7 +91,7 @@ export function openDialog(kind:string,atlas:Atlas) {
 
 function toggle(key:string,title:string,cur:boolean,glyph:Glyph) {
   return `<button class="setting" role="switch" data-action="${key}" aria-checked="${cur}">
-    ${icon(glyph,18)}<span>${title}</span><b></b>
+    ${icon(glyph,18)}<span>${display(title)}</span><b></b>
     </button>`
 }
 
@@ -93,8 +111,8 @@ export class Popover {
     if(!this.active)return
     const b=button(this.active).getBoundingClientRect()
     const w=this.el.offsetWidth,h=this.el.offsetHeight
-    const side=this.active==='layers'&&innerWidth>730
-    const x=side?b.left-w-13:Math.min(innerWidth-14-w,Math.max(14,b.right-w+36))
+    const side=this.active==='layers'&&(innerWidth>730||innerHeight<=570&&innerWidth>innerHeight)
+    const x=Math.min(innerWidth-14-w,Math.max(14,side?b.left-w-13:b.right-w+36))
     const y=side?b.top-h*.58:this.active==='layers'?b.top-h-12:b.bottom+10
     this.el.style.left=x+'px'
     this.el.style.top=Math.max(10,Math.min(innerHeight-h-12,y))+'px'
@@ -105,14 +123,14 @@ export class Popover {
     this.active=kind
     this.el.hidden=false
     this.el.innerHTML=kind==='weather'?
-      `<h3>光照与天气</h3>
-        <div class="times">${Object.entries(times).map(([key,[label,glyph]])=>`<button data-time-choice="${key}" aria-pressed="${time===key}">${icon(glyph,20)}${label}</button>`).join('')}</div>
+      `<h3>${t('光照与天气')}</h3>
+        <div class="times">${Object.entries(times).map(([key,[label,glyph]])=>`<button data-time-choice="${key}" aria-pressed="${time===key}">${icon(glyph,20)}${t(label)}</button>`).join('')}</div>
         ${toggle('snow','飘雪',snow,'snow')}`:
-      `<h3>图层与比例</h3>
+      `<h3>${t('图层与比例')}</h3>
         ${toggle('tags','地标和线路编号',tags,'pin')}${toggle('color','按难度着色',colored,'route')}
         ${toggle('exact','人物与吊具原比例',exact,'ruler')}
-        <p>着色后可点编号查路线，虚线表示推定走向。关闭原比例时，远景会放大人物与吊具。</p>
-        <button class="clean-action" data-action="cinema">${icon('scan',17)}隐藏控件观看</button>`
+        <p>${t('着色后可点编号查路线，虚线表示推定走向。关闭原比例时，远景会放大人物与吊具。')}</p>
+        <button class="clean-action" data-action="cinema">${icon('scan',17)}${t('隐藏控件观看')}</button>`
     button(kind).setAttribute('aria-expanded','true')
     this.position()
     if(button(kind).matches(':focus-visible'))this.el.querySelector('button')?.focus()

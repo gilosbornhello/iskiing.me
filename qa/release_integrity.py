@@ -135,7 +135,20 @@ def verify(require_movies):
         assert flat.read("featured.pdf").startswith(b"%PDF-")
         assert files["featured.pdf"]==local(ROOT/"public/featured.pdf")
         exhibits={k.split("/")[1] for k in files if k.startswith("resorts/") and k.endswith("/thumb.webp")}
-        assert len(exhibits)==141 and "chongli" not in exhibits
+        completed=json.loads((ROOT/"src/data/completed.json").read_text())
+        world=json.loads(flat.read("lodge/world.json"))["rows"]
+        assert len(world)==completed["total"] and len(exhibits)==len(world)+9 and "chongli" not in exhibits
+        assert {a["id"] for a in world}=={id for id in exhibits if not id.startswith("nz-")}
+        assert files["lodge/resorts.csv"]==local(ROOT/"public/lodge/resorts.csv")
+        for base in ("index","carve/index"):
+            entry=flat.read(base+".html")
+            for lang in ("zh","en","ja","es","ar"):
+                path=base+"."+lang+".html"
+                assert flat.read(path)==entry.replace(b'<html ',('<html data-region-lang="'+lang+'" ').encode(),1)
+                assert flat.getinfo(path+".gz").file_size<15360
+        for id in json.loads((ROOT/"atelier/world/verified.json").read_text()):
+            path="resorts/"+id+"/program.json"
+            assert files[path]==local(ROOT/"public"/path)
         maps={}
         for key in exhibits:
             name="lodge/"+key+".json"

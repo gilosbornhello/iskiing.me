@@ -1,4 +1,5 @@
 import { fieldLinks } from '../data/field-links'
+import { lang, localize } from '../i18n/core'
 import { stories, circuits } from '../data/stories'
 import { difficulties, km, meters, type Directory, type Line } from './domain'
 import type { Place } from './places'
@@ -41,7 +42,7 @@ export function spotlight(dir:Directory,places:Place[]) {
   const note=flight?'这里的飞行接驳和雪线均为模拟，不代表实际航线或可滑范围。':
     dir.site?.area.simulation==='tow'?'站点来自拖牵轨迹，雪线按山形模拟。':''
   return `<section class="lod-spotlight" aria-label="本场环游">
-    <h3>${esc(story.english)}</h3><p>${esc(story.title)}。${note}</p>
+    <h3>${esc(story.english)}</h3><p>${esc(localize(story.title))}${lang==='zh'||lang==='ja'?'。':'. '}${localize(note)}</p>
     <div class="lod-picks">${legs.map(line=>lineButton(line,flight)).join('')}</div>
     <div class="lod-links">
       <a class="lod-link lod-circuit" href="?view=loop&amp;resort=${esc(dir.id)}&amp;paused=0">${glyph('play',14)}看自动环游</a>

@@ -30,6 +30,7 @@ function requests(name){
   return [...files].map(n=>'/'+n)
 }
 const preloads={
+  world:requests('earth/world'),buddy:requests('buddy/index'),
   collection:requests('earth/china'),running:requests('earth/running'),exhibitData:requests('global/exhibit'),
   plan:requests('plan'),main:requests('main'),exhibit:requests('ui/interface'),model:requests('global/model'),lodge:requests('lodge/index'),ride:requests('ride/index'),
   earth:requests('earth/index'),panel:requests('earth/panel'),directory:requests('earth/directory'),map:requests('earth/map'),
@@ -63,7 +64,7 @@ const artwork=await sharp(read('public/preview.jpg')).resize(212).webp({quality:
 const image='data:image/webp;base64,'+artwork.toString('base64')
 const icon='data:image/svg+xml;base64,'+read('public/mountain.svg').toString('base64')
 const attr=v=>JSON.stringify(v).replaceAll('&','&amp;').replaceAll("'","&#39;").replaceAll('<','&lt;')
-const script=`<script data-loader data-rev="${revision(rawLaunch)}" data-starter="${baseURL}" data-starter-size="${starter.length}" data-detail="${hdURL}" data-detail-size="${detail.length}" data-models="${models.join(',')}" data-files='${attr(preloads)}' data-layers='${attr(layers)}'>${launch}</script>`
+const script=`<script data-loader data-rev="${revision(rawLaunch)}" data-starter="${baseURL}" data-starter-size="${starter.length}" data-detail="${hdURL}" data-detail-size="${detail.length}" data-files='${attr(preloads)}' data-layers='${attr(layers)}'>${launch}</script>`
 let html=read(root+'/index.html','utf8')
 assert(!html.includes('data-loader'),'Run a fresh Vite build first')
 // Listen for entry-script failures before the module tag can report them.
@@ -82,7 +83,7 @@ const demo='view=play&resort=chongli&route=8C&look=ponytail&gear=board&skill=ext
 const tagline='在崇礼云顶，跟着单板滑手沿 8C 向日葵连续刻滑。转向就能接手。'
 // Keep the response below the home page's compressed size. Use the
 // actual turn from the home page without another request on a cold phone.
-const still=await sharp(read('src/earth/media/tour.webp')).resize(240).webp({quality:28,effort:6}).toBuffer()
+const still=await sharp(read('src/earth/media/tour.webp')).resize(214).webp({quality:27,effort:6}).toBuffer()
 const turn='data:image/webp;base64,'+still.toString('base64')
 const teaser=`<div class="load-peak" role="img" aria-label="云顶 8C 向日葵单板刻滑示范">
   <b>8C 向日葵<small>单板刻滑</small></b></div>`
@@ -106,17 +107,31 @@ const card=html.replace('data-loader data-rev=', 'data-loader data-demo="'+demo.
   .replace('rel="canonical" href="https://www.iskiing.me/"','rel="canonical" href="https://www.iskiing.me/carve/"')
 assert(card.includes('data-demo=')&&card.includes('/carve/cover.jpg')&&card.includes(launch))
 assert(card.includes(teaser)&&card.includes(turn)&&!card.includes(image)&&!card.includes(attr(preloads)))
+console.log('gzip start pages · home',bytes(html),'carve',bytes(card))
 assert(bytes(card)<=bytes(html),'Carve page budget exceeded')
 write(root+'/carve/index.html',card)
+// The server sends one precompressed document. The language hint is inert
+// data only: neither the inline JS hash nor any resource URL changes.
+const entries=['index.html','carve/index.html']
+for(const [prefix,page] of [['',html],['carve/',card]]){
+  for(const hint of ['zh','en','es','ja','ar']){
+    const path=prefix+'index.'+hint+'.html'
+    const localized=page.replace('<html ', '<html data-region-lang="'+hint+'" ')
+    assert(localized!==page&&bytes(localized)<15360,path+' startup budget')
+    write(root+'/'+path,localized)
+    entries.push(path)
+  }
+}
 rmSync(root+'/.vite',{recursive:true})
 console.log('gzip bytes (level 2) · HTML',bytes(html),'base',bytes(starter),'HD additions',bytes(detail))
 assert(bytes(html)<15360,'Critical HTML budget exceeded')
 assert(bytes(starter)<1700000,'First mountain budget exceeded')
 // gzip_static serves the same files without spending CPU on each request.
 // Never compress the already zipped, per-resort binary payloads a second time.
-const packed=['index.html','carve/index.html','global/kits.glb','global/cabins.glb','resorts/yunding/atlas.json','resorts/yunding/model.glb',
+const packed=[...entries,'global/kits.glb','global/cabins.glb','resorts/yunding/atlas.json','resorts/yunding/model.glb',
   ...models.map(id=>'resorts/'+id+'/atlas.json'),
-  ...readdirSync(root+'/lodge').filter(n=>n.endsWith('.json')).map(n=>'lodge/'+n),
+  ...models.filter(id=>readdirSync(root+'/resorts/'+id).includes('program.json')).map(id=>'resorts/'+id+'/program.json'),
+  ...readdirSync(root+'/lodge').filter(n=>/\.(?:json|csv)$/.test(n)).map(n=>'lodge/'+n),
   ...readdirSync(root+'/assets').filter(n=>/\.(?:js|css|bin)$/.test(n)).map(n=>'assets/'+n)]
 let saved=0
 for(const path of packed){

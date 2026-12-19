@@ -1,6 +1,7 @@
 import { Rider, type Gear } from '../scene/motion'
 import type { Guest } from '../scene/traffic'
 import { icon } from './icons'
+import { t } from '../i18n/core'
 
 export const gearLabel = {board:'单板',skis:'双板',auto:'线路预设'} as const
 
@@ -30,11 +31,11 @@ export class GearSelector {
     if(this.el.parentElement!==parent)parent.append(this.el)
     const riding=subject instanceof Rider
     const current=riding?(subject.board?'board':'skis'):preference
-    const when=riding?'切换为':'下个滑行镜头使用'
-    this.el.setAttribute('aria-label',riding?'切换滑雪板':'选择下个滑行镜头的雪板')
+    const when=riding?'切换为{gear}（B 切换）':'下个滑行镜头使用{gear}（B 切换）'
+    this.el.setAttribute('aria-label',t(riding?'切换滑雪板':'选择下个滑行镜头的雪板'))
     for(const [key,b] of [['board',this.board],['skis',this.skis]] as const){
       b.setAttribute('aria-pressed',String(current===key))
-      b.title=when+gearLabel[key]+'（B 切换）'
+      b.title=t(when,{gear:t(gearLabel[key])})
     }
     this.reset.disabled=preference==='auto'
   }

@@ -4,6 +4,7 @@ import {
   Play, Radio, RefreshCw, Route, Shirt, SkipForward, SlidersHorizontal, Sparkles,
   Timer, Trophy, TrendingDown, Undo2, type IconNode,
 } from 'lucide'
+import { explicitLanguage, lang, localize, t } from '../i18n/core'
 import { icon, type Glyph } from '../ui/icons'
 import { isLift, type Item } from '../data/resorts'
 import type { TimeOfDay } from '../scene/world'
@@ -50,8 +51,14 @@ export function art(name:SymbolName,size=19) {
 }
 
 export const safe=(v:string)=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]!)
-export const titleOf=(item:Item)=>isLift(item)?item.name:item.name===item.id?item.name:item.id+' '+item.name
+export function titleOf(item:Item) {
+  const name=localize(item.name)
+  return isLift(item)||item.name===item.id?name:item.id+' '+name
+}
+// Unicode isolates keep a distance and its Latin unit together inside Arabic.
+export const metric=(value:string)=>lang==='ar'?'\u2066'+value+'\u2069':value
 export const short=(n:number)=>n>=1000?(n/1000).toFixed(2)+' km':Math.max(0,Math.round(n))+' m'
+export const distance=(n:number)=>metric(short(n))
 export function clock(n:number,detail=false) {
   const t=Math.max(0,n)
   const seconds=String(Math.floor(t%60)).padStart(2,'0')
@@ -62,7 +69,10 @@ export function text(node:HTMLElement,value:string) {
   if (node.textContent!==value) node.textContent=value
 }
 export function button(action:string,label:string,name:SymbolName,caption='',value='',className='') {
-  const accessible=caption && !label.includes(caption)?caption+'，'+label:label
+  label=t(label)
+  caption=t(caption)
+  const separator=lang==='zh'||lang==='ja'?'，':lang==='ar'?'، ':' · '
+  const accessible=caption && !label.includes(caption)?caption+separator+label:label
   return '<button type="button" data-do="'+action+'" data-value="'+safe(value)+'" aria-label="'+
     safe(accessible)+'" title="'+safe(label)+'" class="'+className+'">'+art(name)+(caption?'<span>'+safe(caption)+'</span>':'')+'</button>'
 }
@@ -71,7 +81,9 @@ export function target(view:string,s:Session,key=s.guide.key) {
   const u=new URLSearchParams({view,resort:s.options.resort})
   if (key) u.set('route',key)
   if (view==='play'||view==='race') u.set('gear',s.options.gear)
-  const tour=new URLSearchParams(location.search).get('tour')
+  const current=new URLSearchParams(location.search)
+  if (explicitLanguage) u.set('lang',lang)
+  const tour=current.get('tour')
   if (tour) u.set('tour',tour)
   return '?'+u.toString()
 }

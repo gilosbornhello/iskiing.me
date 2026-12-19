@@ -45,17 +45,25 @@ body:is([data-view=play],[data-view=race]) #stage:focus {outline:0}
   background:var(--rd-bg);box-shadow:0 5px 18px #0d2e4517,0 1px 3px #00142a21;
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
 }
-#ride .rd-play,#ride .rd-video {position:absolute;inset:0}
+/* Coordinates, control order, meters and replay time always run left to right.
+   Arabic still reads right to left inside labels and throughout the dialogs. */
+#ride .rd-play,#ride .rd-video {position:absolute;inset:0;direction:ltr}
+#ride:lang(ar) :is(.rd-route>span:nth-child(2),.rd-next button span,.rd-start small,.rd-stance,
+  #rd-leg,#rd-combo,#rd-score,#rd-aim,#rd-ghost) {direction:rtl}
+#ride:lang(ar) .rd-route {text-align:right}
+#ride:lang(ar) {letter-spacing:normal}
 #ride .rd-title,#ride .rd-tools {top:var(--rd-top);height:var(--rd-bar);padding:5px}
 #ride .rd-title {left:var(--rd-left);max-width:min(365px,calc(50vw - min(20vw,240px) - var(--rd-left) - 10px))}
 #ride .rd-title [data-do=back] {width:var(--rd-tool);height:var(--rd-tool);flex-shrink:0}
 #ride .rd-title [data-do=back] svg {width:21px;height:21px}
 #ride .rd-route {gap:10px;min-width:0;text-align:left;padding:0 10px 0 13px;height:100%;position:relative}
 #ride .rd-route::before {content:"";width:1px;height:62%;background:var(--rd-border);position:absolute;left:0}
-#ride .rd-route span:nth-child(2) {min-width:0}
+#ride .rd-route>span:nth-child(2) {min-width:0}
 #ride .rd-route b,#ride .rd-route small {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ride .rd-route b {font-size:16px;line-height:1.3;letter-spacing:.015em}
-#ride .rd-route small {margin-top:2px;font-weight:600;line-height:1.25}
+#ride .rd-route small {display:flex;gap:3px;margin-top:2px;font-weight:600;line-height:1.25}
+#ride #rd-grade {overflow:hidden;text-overflow:ellipsis}
+#ride #rd-detail {flex-shrink:0}
 #ride .rd-mark {width:11px;height:11px;flex-shrink:0;background:#409aff;box-shadow:0 0 0 1.5px #d5edfe;border-radius:2px}
 #ride[data-level=easy] .rd-mark {border-radius:50%;background:#20cc8f}
 #ride[data-level=advanced] .rd-mark {transform:rotate(45deg);border-radius:1px;background:#0c1d31}
@@ -115,7 +123,7 @@ body:is([data-view=play],[data-view=race]) #stage:focus {outline:0}
 #ride .rd-aim,#ride .rd-flash {left:50%;transform:translateX(-50%)}
 #ride .rd-aim {top:calc(var(--rd-top) + var(--rd-bar) + 10px)}
 #ride .rd-aim-icon {color:#ff9b68;display:block;transition:transform .14s}
-#ride .rd-flash {z-index:1;top:32%;max-width:min(88%,460px);font-size:15px;white-space:normal;text-align:center}
+#ride .rd-flash {z-index:1;top:32%;width:max-content;max-width:min(88%,460px);overflow-wrap:anywhere;font-size:15px;white-space:normal;text-align:center}
 #ride .rd-flash strong {color:#ffad75;font-size:18px}
 #ride .rd-flash svg {color:var(--rd-ice);flex-shrink:0}
 #ride .rd-flash:is([data-cue=fall],[data-cue=miss],[data-cue=edge]) {background:#842f1bd9}
@@ -285,6 +293,8 @@ body:is([data-view=play],[data-view=race]) #stage:focus {outline:0}
   #ride {--rd-left:8px;--rd-right:8px;--rd-tool:37px;--rd-joy:30vw;--rd-bar:48px}
   #ride .rd-title {max-width:calc(100% - 182px);padding-inline:3px}
   #ride .rd-route .rd-mark {display:none}
+  #ride .rd-route {padding-inline:5px 3px}
+  #ride .rd-route b {font-size:12px;letter-spacing:0}
   #ride .rd-actions [data-do=replay] span {display:none}
   #ride .rd-start .rd-primary {padding-inline:9px;font-size:13px}
   #ride .rd-start small {display:none}
@@ -368,6 +378,29 @@ body:is([data-view=play],[data-view=race]) #stage:focus {outline:0}
   #ride .rd-start small {display:none}
 }
 
+/* Reserve the actual space between the thumb controls for translated hints,
+   demo names and the start button. Keep the full-width lift controls separate. */
+@media (orientation:portrait) and (max-width:900px) {
+  #ride[data-lift=false] :is(.rd-stance,.rd-start) {
+    left:calc(var(--rd-left) + var(--rd-joy) + 5px);
+    right:calc(var(--rd-right) + var(--rd-joy) * 1.13 + 5px);
+    transform:none;width:auto;max-width:none;white-space:normal;text-align:center
+  }
+  #ride[data-lift=false] .rd-start small {max-width:100%;bottom:calc(100% + 6px);line-height:1.21;padding-inline:5px}
+  #ride[data-lift=false] .rd-stance {line-height:1.3;justify-content:center;overflow-wrap:anywhere}
+  #ride[data-lift=false] .rd-start .rd-primary {min-width:0;max-width:100%;padding-inline:8px;white-space:normal}
+}
+@media (min-width:901px) and (max-width:1199px) and (pointer:fine) {
+  #ride :is(.rd-start,.rd-stance) {bottom:calc(var(--rd-base) + 66px)}
+}
+@media (min-width:1200px) and (pointer:fine) {
+  #ride .rd-start small {width:max-content;max-width:calc(100vw - 940px);white-space:normal;text-align:center}
+}
+@media (orientation:landscape) and (max-height:370px),(orientation:portrait) and (max-width:375px) {
+  #ride:not(:lang(zh),:lang(ja)) .rd-thumbs button {font-size:11px}
+  #ride:not(:lang(zh),:lang(ja)) .rd-thumbs [data-hold=jump] {font-size:12px}
+}
+
 /* Native modal with an equivalent fixed inset surface for older WKWebViews. */
 #rd-dialog {
   position:fixed;inset:0;width:min(400px,calc(100vw - var(--rd-left) - var(--rd-right)));
@@ -400,26 +433,31 @@ body:is([data-view=play],[data-view=race]) #stage:focus {outline:0}
 #rd-dialog .rd-route-select {display:flex;gap:8px}
 #rd-dialog :is(.rd-grid,.rd-cta,.rd-row,.rd-foot,.rd-picks,.rd-route-select):not(:first-child) {margin-top:14px}
 #rd-dialog h3 + :is(.rd-row,.rd-picks,.rd-route-select):not(:first-child) {margin-top:0}
-#rd-dialog .rd-grid {display:grid;grid-template-columns:1fr 1fr}
+#rd-dialog .rd-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#rd-dialog .rd-language {display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin-top:14px;color:#d4eafd;font-size:13px}
+#rd-dialog .rd-language .locale-switch {padding-inline:14px;background:#cee6ff14;color:white}
 #rd-dialog .rd-cta {flex-wrap:wrap}
 #rd-dialog .rd-cta:first-child {margin-top:0}
 #rd-dialog :is(.rd-grid,.rd-cta,.rd-row,.rd-foot,.rd-route-select)>:is(button,a) {
   display:inline-flex;align-items:center;justify-content:center;flex:1;font-size:14px;gap:8px;
-  min-height:45px;border-radius:12px;padding:9px 12px;white-space:nowrap;font-weight:650;
+  min-width:0;min-height:45px;border-radius:12px;padding:9px 12px;white-space:normal;overflow-wrap:anywhere;font-weight:650;
 }
 #rd-dialog :is(.rd-grid,.rd-cta,.rd-row,.rd-route-select)>:is(button,a):not(.rd-primary,[aria-pressed=true]) {background:#cee6ff14}
 #rd-dialog .rd-cta .rd-primary {min-height:49px;font-size:15px;font-weight:800}
-#rd-dialog .rd-grid button {justify-content:flex-start;gap:9px}
+#rd-dialog .rd-grid button {justify-content:flex-start;gap:9px;text-align:start}
+#rd-dialog :is(.rd-grid,.rd-cta,.rd-foot,.rd-choice) svg {flex-shrink:0}
+#rd-dialog .rd-cta>:is(a,button) {flex-basis:108px}
 #rd-dialog .rd-grid button svg {color:var(--rd-ice)}
 #rd-dialog .rd-row {gap:6px}
 #rd-dialog .rd-row button {flex-direction:column;gap:5px;font-size:12px;padding-inline:6px}
 #rd-dialog .rd-foot {justify-content:space-between;margin-bottom:-10px;gap:5px;border-top:1px solid #accce221;padding-top:7px}
 #rd-dialog .rd-foot :is(a,button) {color:#cce3f4;font-size:12px;gap:5px;flex:auto;padding:4px}
-#rd-dialog .rd-choice {justify-content:flex-start;gap:13px;padding:12px 14px;border-radius:14px;text-align:left;
+#rd-dialog .rd-choice {justify-content:flex-start;gap:13px;padding:12px 14px;border-radius:14px;text-align:start;
   background-color:#def3ff0e;white-space:normal;border:1px solid #c7ebff14}
 #rd-dialog .rd-choice[aria-pressed=true] {border-color:#97e7f67a}
 #rd-dialog .rd-choice>svg:first-child {color:#85e4fa}
-#rd-dialog .rd-choice span {flex:1}
+#rd-dialog .rd-choice span {flex:1;min-width:0;overflow-wrap:anywhere}
 #rd-dialog .rd-choice small {display:block;margin-top:4px;line-height:1.5;font-weight:500}
 #rd-dialog .rd-choice b {font-size:14px;font-weight:700}
 #rd-dialog .rd-picks {flex-direction:column}
@@ -433,10 +471,10 @@ body:is([data-view=play],[data-view=race]) #stage:focus {outline:0}
 @media (max-width:540px) {
   #rd-dialog .rd-lessons {grid-template-columns:1fr}
 }
-#rd-dialog .rd-colours {display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-#rd-dialog .rd-colours button {aspect-ratio:1;border-radius:50%;padding:4px}
+#rd-dialog .rd-colours {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:start}
+#rd-dialog .rd-colours button {width:100%;min-width:0;aspect-ratio:1;border-radius:50%;padding:4px}
 #rd-dialog .rd-colours button[aria-pressed=true] {background:none;box-shadow:inset 0 0 0 2px var(--rd-ice)}
-#rd-dialog .rd-colours i {display:block;height:100%;width:100%;border:1px solid #d2e8ff44;border-radius:50%}
+#rd-dialog .rd-colours i {display:block;width:100%;height:auto;aspect-ratio:1;border:1px solid #d2e8ff44;border-radius:50%}
 #rd-dialog .rd-colour {display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:13px;color:var(--rd-muted)}
 #rd-dialog .rd-colour input {width:56px;height:32px;padding:0;background:none;border:0}
 #rd-dialog .rd-route-select select,#rd-dialog #rd-share input {width:100%;min-width:0;height:44px;
@@ -446,16 +484,18 @@ body:is([data-view=play],[data-view=race]) #stage:focus {outline:0}
 #rd-dialog #rd-share {margin-top:15px;color:#d7edff;font-size:13px}
 #rd-dialog #rd-share input {margin-top:9px;user-select:text;-webkit-user-select:text}
 #rd-dialog .rd-note {display:block;margin-top:16px;color:#bed1e2;font-size:12px}
-#rd-dialog .rd-plan {font-size:13px;padding-left:18px;margin:0;color:#c7d8e6;line-height:1.85}
+#rd-dialog .rd-plan {font-size:13px;padding-inline-start:18px;margin:0;color:#c7d8e6;line-height:1.85}
 #rd-dialog .rd-plan [aria-current=step] {color:var(--rd-ice)}
-#rd-dialog .rd-result {display:flex;align-items:center;gap:12px}
+#rd-dialog .rd-result {display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap}
+#rd-dialog .rd-result>div {min-width:0;flex:1 1 130px}
+#rd-dialog .rd-result>div>strong {display:block;overflow:hidden;text-overflow:ellipsis}
 #rd-dialog .rd-result>span {color:var(--rd-ice)}
 #rd-dialog .rd-result small {display:block;font-size:12px;margin-bottom:2px}
 #rd-dialog .rd-result strong {font-size:25px;line-height:1.14;white-space:nowrap}
 #rd-dialog .rd-result[data-medal=gold]>span {color:#ffd338}
 #rd-dialog .rd-result[data-medal=silver]>span {color:#e4eff8}
 #rd-dialog .rd-result[data-medal=bronze]>span {color:#ff9c68}
-#rd-dialog .rd-result .rd-record {display:flex;align-items:center;gap:5px;margin-left:auto;
+#rd-dialog .rd-result .rd-record {display:flex;align-items:center;gap:5px;margin-inline-start:auto;
   padding:6px 9px;background:#29637466;border-radius:10px;color:var(--rd-ice);font-size:12px}
 #rd-dialog .rd-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 5px;
   margin-top:15px;padding-block:16px;border-block:1px solid #b7d8ec35}
@@ -509,6 +549,7 @@ body[data-time=night] #ride::before {background:#102743}
 
 #rd-dialog .rd-profile {position:relative;background:#0c223987;border:1px solid #ceefff26;
   border-radius:15px;margin-top:12px;padding:11px 13px 8px;font-variant-numeric:tabular-nums}
+#rd-dialog .rd-profile div:last-child {direction:ltr}
 #rd-dialog .rd-profile canvas {display:block;width:100%;height:clamp(62px,15vh,104px);margin:7px 0 2px}
 #rd-dialog .rd-profile div {display:flex;align-items:center;justify-content:space-between;
   font-size:12px;line-height:18px;color:#cee4f5;gap:2px;flex-wrap:wrap}
@@ -532,15 +573,13 @@ body[data-time=night] #ride::before {background:#102743}
   #ride .rd-aim {gap:4px;padding-inline:8px}
 }
 
-#rd-dialog .rd-result>div {min-width:0}
-#rd-dialog .rd-result>div>strong {display:block;overflow:hidden;text-overflow:ellipsis}
 @media (orientation:landscape) and (max-height:600px) {
   #ride[data-menu=result] #rd-dialog {width:min(572px,calc(100vw - var(--rd-left) - var(--rd-right)))}
   #ride[data-menu=result] #rd-dialog .rd-panel-body {padding:10px 16px 14px}
   #rd-dialog .rd-stats {gap:8px 5px;margin-top:9px;padding-block:10px}
   #rd-dialog .rd-stats small {margin-top:3px}
   #ride[data-menu=result] #rd-dialog :is(.rd-cta,.rd-copy) {margin-top:9px}
-  #ride[data-menu=result] #rd-dialog .rd-cta>:is(a,button) {min-height:42px;height:42px}
+  #ride[data-menu=result] #rd-dialog .rd-cta>:is(a,button) {min-height:42px}
 }
 @media (orientation:landscape) and (max-height:600px) and (min-width:586px) {
   #rd-dialog .rd-stats {grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -549,7 +588,9 @@ body[data-time=night] #ride::before {background:#102743}
 /* Gate-by-gate review. A small aperture shows the actual crossing,
    with the numeric offset still available at the narrowest widths. */
 #rd-dialog .rd-review {width:100%;justify-content:space-between;gap:5px;min-height:38px;
-  padding:0 4px;color:var(--rd-muted);font-size:12px;font-weight:550}
+  padding:7px 4px;color:var(--rd-muted);font-size:12px;font-weight:550;white-space:normal;text-align:start}
+#rd-dialog .rd-review span {min-width:0;line-height:1.5}
+#rd-dialog:lang(ar) .rd-review b svg {transform:scaleX(-1)}
 #rd-dialog .rd-review b {display:flex;align-items:center;white-space:nowrap;color:var(--rd-ice);gap:2px}
 #rd-dialog .rd-review+.rd-cta {margin-top:0!important}
 #ride[data-menu=review] #rd-dialog {width:min(600px,calc(100vw - var(--rd-left) - var(--rd-right)))}
@@ -559,16 +600,16 @@ body[data-time=night] #ride::before {background:#102743}
 #rd-dialog .rd-splits {border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;
   white-space:nowrap;line-height:1.3;font-size:13px;text-align:center}
 #rd-dialog .rd-splits th {font-size:12px;color:var(--rd-muted);font-weight:600}
-#rd-dialog .rd-splits thead th {height:26px}
+#rd-dialog .rd-splits thead th {height:26px;white-space:normal}
 #rd-dialog .rd-splits tbody tr {border-top:1px solid #cbe6f91f;--pass:#d8eafa}
 #rd-dialog .rd-splits tbody td {height:42px}
 #rd-dialog .rd-splits [data-gate=centre] {--pass:var(--rd-ice)}
 #rd-dialog .rd-splits [data-gate=miss] {--pass:#ffac80}
-#rd-dialog .rd-splits tr>th:first-child {text-align:left;color:var(--pass,var(--rd-muted))}
-#rd-dialog .rd-splits th b {color:#f4fbff;margin-right:6px}
+#rd-dialog .rd-splits tr>th:first-child {text-align:start;color:var(--pass,var(--rd-muted))}
+#rd-dialog .rd-splits th b {color:#f4fbff;margin-inline-end:6px}
 #rd-dialog .rd-splits td button {width:34px;height:34px;background:#c2e7ff14;color:var(--rd-ice)}
 #rd-dialog .rd-splits td button svg {width:15px}
-#rd-dialog .rd-error {display:grid;grid-template-columns:57px 62px;align-items:center;justify-content:center;gap:8px;color:var(--pass)}
+#rd-dialog .rd-error {display:grid;direction:ltr;grid-template-columns:57px 62px;align-items:center;justify-content:center;gap:8px;color:var(--pass)}
 #rd-dialog .rd-error i {display:block;position:relative;width:57px;height:3px;background:#d5efff38}
 #rd-dialog .rd-error i::before,#rd-dialog .rd-error i::after {content:"";position:absolute}
 #rd-dialog .rd-error i::before {inset:-4px 28%;border-inline:2px solid currentColor;background:#c5edff24}
@@ -583,7 +624,7 @@ body[data-time=night] #ride::before {background:#102743}
 @media (max-width:360px) {
   #rd-dialog .rd-review {font-size:11px}
   #rd-dialog .rd-splits,#rd-dialog .rd-splits th {font-size:11px}
-  #rd-dialog .rd-splits th b {margin-right:3px}
+  #rd-dialog .rd-splits th b {margin-inline-end:3px}
 }
 @media (orientation:landscape) and (max-height:600px) {
   #rd-dialog .rd-review {min-height:34px}

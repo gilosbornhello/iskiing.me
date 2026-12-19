@@ -96,7 +96,7 @@ def package():
         payload=folder/"payload"
         site=payload/"site"
         shutil.copytree(OUT,site,ignore=shutil.ignore_patterns(".DS_Store"))
-        for f in ["release.py","preview.py","部署说明.md"]:
+        for f in ["release.py","preview.py","region_language.py","部署说明.md"]:
             shutil.copyfile(DEPLOY/f,folder/f)
         document=(site/"index.html").read_bytes()
         script=re.search(rb'<script data-loader data-rev="([a-f0-9]{16})"[^>]*>(.*?)</script>',document,re.DOTALL)

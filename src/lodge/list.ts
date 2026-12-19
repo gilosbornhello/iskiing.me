@@ -3,6 +3,8 @@ import { difficulties, km, meters, sideName, type Difficulty, type Directory, ty
 import { citations, data, esc, external, glyph, meter, option, placeGlyph, pressed, profile, sign, tool } from './widgets'
 import { categories, findPlaces, type Place, type PlaceFilter, type Stop } from './places'
 import { guide } from './guide'
+import { localize, t } from '../i18n/core'
+import { trailNote } from '../ui/labels'
 
 const sorts = {featured:'推荐顺序', long:'距离最长', short:'距离最短', drop:'高差最大', slope:'均坡最陡', name:'按名称', saved:'已收藏'}
 const filters: Difficulty[] = ['easy','intermediate','advanced','expert','park','unknown']
@@ -61,7 +63,7 @@ export class Listing {
       <button ${data('level','all')} ${pressed(this.level==='all')}>全部</button>
       ${this.types.map(level => `<button ${data('level',level)} ${pressed(this.level===level)}>
         ${sign(level)}${difficulties[level]}</button>`).join('')}</div>` :
-      poi ? `<div class="lod-filter" role="group" aria-label="地点类别">${this.placeFilters()}</div>` : ''
+      poi ? `<div class="lod-filter" data-place-filter role="group" aria-label="地点类别">${this.placeFilters()}</div>` : ''
     const options = poi ? [option('all','两个雪场',this.placeSide==='all'),
       ...this.dir.sides.map(s => option(s,sideName(s),s===this.placeSide))] :
       Object.entries(sorts).filter(([k]) => k !== 'slope' || this.tab === 'runs').map(([k,v]) => option(k,v,k===this.sort))
@@ -85,19 +87,19 @@ export class Listing {
   }
   private line(line: Line, active: boolean) {
     const lift = line.level === 'lift'
-    const command = lift ? '乘坐' : '滑行'
+    const command = t(lift ? '乘坐{line}' : '滑行{line}',{line:line.label})
     return `<div class="lod-row${active ? ' lod-active' : ''}" data-key="${esc(line.key)}" data-grade="${line.difficulty}">
       <button class="lod-main" ${data('pick',line.key)} ${pressed(active)} title="${esc(line.label)}">
         <span class="lod-row-body">
           <b>${sign(line.difficulty)}<span>${esc(line.label)}</span>${this.saved(line.key) ? glyph('heart',13) : ''}</b>
           <small>${km(line.distance)}<i></i>${glyph(lift ? 'rise' : 'fall',12)}${meters(line.drop)}
-            <i></i>${lift ? esc(line.type) : (line.indoor ? '模拟 ' : '均坡 ')+line.angle+'°'}${line.lit ? glyph('moon',12) : ''}</small>
+            <i></i>${lift ? esc(line.type) : t(line.indoor ? '模拟 {angle}°' : '均坡 {angle}°',{angle:line.angle})}${line.lit ? glyph('moon',12) : ''}</small>
         </span>${profile(line)}
-      </button>${tool('run',command+line.label,lift ? 'cable' : 'play',{value:line.key,size:lift ? 17 : 14,cls:'lod-play'})}
+      </button>${tool('run',command,lift ? 'cable' : 'play',{value:line.key,size:lift ? 17 : 14,cls:'lod-play'})}
     </div>`
   }
   private place(p: Place) {
-    const title = [sideName(p.side),p.location].filter(Boolean).join(' · ')
+    const title = [sideName(p.side),p.location].filter(Boolean).map(localize).join(' · ')
     return `<button class="lod-place" ${data('place',p.id)}>
       <span class="lod-place-glyph ${p.kind}">${glyph(placeGlyph[p.kind],18)}</span>
       <span class="lod-row-body"><b>${esc(p.title)}</b><small>${esc(title)}</small></span>
@@ -115,7 +117,7 @@ export function summary(line: Line, saved: boolean) {
     ${tool('share','分享起点','share',{size:17})}
     ${tool('dismiss','取消选择','close',{size:18})}
   </div><div class="lod-brief-action">
-    <small>${km(line.distance)} · ${line.indoor ? '模拟 ' : ''}${lift ? '↑' : '↓'}${meters(line.drop)}
+    <small>${km(line.distance)} · ${line.indoor ? t('模拟')+' ' : ''}${lift ? '↑' : '↓'}${meters(line.drop)}
       <span> · ${lift ? esc(line.type) : line.angle+'°'}</span></small>
     ${tool('start','选择起点','crosshair',{text:'选点',size:15})}
     <span data-gear></span>
@@ -134,20 +136,20 @@ export function startPanel(line: Line, dir: Directory, saved: boolean) {
     return external('https://www.openstreetmap.org/'+kind+'/'+ref.slice(1),'OSM '+ref)
   })
   const detail = isLift(line.item)
-    ? [line.type,rope?.seats && rope.seats+' 人座',rope?.duration && '约 '+Math.round(rope.duration/60)+' 分钟'].filter(Boolean).join(' · ')
-    : [(line.indoor ? '模拟均坡 ' : '均坡 ')+line.angle+'°',line.item.width && '标注宽度 '+meters(line.item.width),line.lit && '地图标有照明'].filter(Boolean).join(' · ')
+    ? [line.type,rope?.seats && t('{n} 人座',{n:rope.seats}),rope?.duration && t('约 {n} 分钟',{n:Math.round(rope.duration/60)})].filter(Boolean).join(' · ')
+    : [t(line.indoor ? '模拟均坡 {angle}°' : '均坡 {angle}°',{angle:line.angle}),line.item.width && t('标注宽度 {width}',{width:meters(line.item.width)}),line.lit && t('地图标有照明')].filter(Boolean).join(' · ')
   return `<div class="lod-panel-head">
     ${tool('back','返回线路列表','left')}<h2>选择起点</h2>
     ${tool('save-line',saved ? '取消收藏线路' : '收藏线路','heart',{on:saved})}${tool('share','分享起点','share',{text:'分享'})}</div>
     <div class="lod-scroll lod-inset lod-pick-start">
       <h2 class="lod-title">${sign(line.difficulty,true)}${esc(line.label)}</h2>
-      <p class="lod-address">${esc(detail)}</p>
+      <p class="lod-address">${esc(localize(detail))}</p>
       <div class="lod-elevation">
         <div class="lod-between"><b data-height></b><span data-remain></span></div>
         <div data-elevation></div>
-        <input type="range" data-field="at" min="0" max="985" step="1" value="0" aria-label="沿线路移动起点">
-        <div class="lod-between"><span>${lift ? '下站' : '起点'} · ${meters(line.point(0)[1]+dir.atlas.datum)}</span>
-          <span>${lift ? '上站' : '终点'} · ${meters(line.point(1)[1]+dir.atlas.datum)}</span></div>
+        <input type="range" dir="ltr" data-field="at" min="0" max="985" step="1" value="0" aria-label="沿线路移动起点">
+        <div class="lod-between" dir="ltr"><span dir="auto">${t(lift ? '下站' : '起点')} · ${meters(line.point(0)[1]+dir.atlas.datum)}</span>
+          <span dir="auto">${t(lift ? '上站' : '终点')} · ${meters(line.point(1)[1]+dir.atlas.datum)}</span></div>
       </div>
       <p class="lod-hint">点剖面、拖动滑杆，或直接点选山上的高亮线路。</p>
       <div class="lod-guide-prompt">
@@ -155,7 +157,7 @@ export function startPanel(line: Line, dir: Directory, saved: boolean) {
         ${tool('planner','从这里规划联滑','points',{text:'从这里联滑'})}
       </div>
       <div data-connections></div>
-      ${!isLift(line.item) && line.item.note ? '<p class="lod-hint">'+esc(line.item.note)+'</p>' : ''}
+      ${!isLift(line.item) && line.item.note ? '<p class="lod-hint">'+esc(trailNote(line.item.note))+'</p>' : ''}
       ${refs?.length ? '<div class="lod-links">'+refs.join('')+'</div>' : citations(['osm'])}
     </div>
     <div class="lod-launch"><div>

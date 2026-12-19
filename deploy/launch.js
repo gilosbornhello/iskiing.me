@@ -1,6 +1,6 @@
 // Runs with the first document, before deferred modules. No analytics or user IDs.
 ;(()=>{
-  const {starter,detail,starterSize,detailSize,files,layers,models}=document.currentScript.dataset
+  const {starter,detail,starterSize,detailSize,files,layers}=document.currentScript.dataset
   const chunks=JSON.parse(files),versions=JSON.parse(layers)
   const box=document.getElementById('loader')
   const bar=box.querySelector('progress')
@@ -19,17 +19,39 @@
   if(demo){
     // Normalize the printed link to the ordinary player URL without a reload.
     // All in-game relative links and the refresh button then work as usual.
-    const destination='/?'+demo
+    const chosen=new URLSearchParams(location.search).get('lang')
+    const destination='/?'+demo+(chosen?'&lang='+encodeURIComponent(chosen):'')
     try{ history.replaceState(history.state,'',destination) }
     catch{ location.replace(destination);return }
   }
   const query=new URLSearchParams(location.search)
+  // A short label keeps first paint in the chosen language until the screen
+  // dictionary is available, including on a slow first visit from WeChat.
+  let stored
+  try{stored=localStorage.getItem('iskiing.language')}catch{}
+  const initial={zh:null,en:['Loading…','Retry','Connection interrupted'],ja:['読み込み中…','再試行','接続が切れました'],es:['Cargando…','Reintentar','Sin conexión'],ar:['جارٍ التحميل…','إعادة المحاولة','انقطع الاتصال']}
+  let early
+  for(const candidate of [query.get('lang'),stored,document.documentElement.dataset.regionLang,...(navigator.languages?.length?navigator.languages:[navigator.language]),'en']){
+    const code=candidate?.toLowerCase().split(/[-_]/)[0]
+    if(!Object.hasOwnProperty.call(initial,code))continue
+    early=initial[code]
+    if(early){
+      box.dataset.initial=early[0]
+      again.textContent=early[1]
+      bar.setAttribute('aria-label',early[0])
+      document.title='iskiing.me'
+      document.documentElement.lang=code
+      document.documentElement.dir=code==='ar'?'rtl':'ltr'
+    }
+    break
+  }
   const raw=query.get('resort')
   const level=raw==='langshan'?'w1101207107':raw==='jikepulin'?'hemu':raw
-  const known=models.split(',').includes(level)
+  // Only a preload hint. The entry module checks the verified model index.
+  const known=level&&level!=='yunding'&&/^[a-z0-9][a-z0-9-]{0,47}$/.test(level)
   const view=query.get('view')||(known||level==='yunding'||['route','spin','map','cinema','paused','framing'].some(k=>query.has(k))?'resort':'earth')
   const plan=view==='plan',play=view==='play'||view==='race',lodge=view==='mountain'
-  const collection=view==='china'||view==='running'||view==='featured'
+  const collection=['world','china','running','featured','buddy'].includes(view)
   const area=lodge||play?level||(lodge?'chongli':'yunding'):known?level:'yunding'
   const resource='/resorts/'+area+'/'
   const atlas=view==='map'||view==='search'
@@ -42,7 +64,7 @@
     ['双指放大雪场，看看林间的滑手','点一条雪道，跟着滑手穿过弯道','换到第一视角，看雪道在脚下展开','试试从山脚坐缆车回到山顶']
   if(!collection&&!globe&&area==='yunding')box.querySelector('.load-area').textContent='中国 · 崇礼'
   if(collection){
-    box.querySelector('.load-area').textContent=view==='china'?'中国微缩雪场':view==='featured'?'雪场精选':'全球雪场名单'
+    box.querySelector('.load-area').textContent=view==='buddy'?'滑雪搭子体验':view==='china'?'中国微缩雪场':view==='featured'?'雪场精选':'全球雪场名单'
     quickLink.hidden=true
   }else if(globe){
     box.classList.add('world-loading')
@@ -74,6 +96,12 @@
     if(e.target?.matches?.('script[type=module][src]')&&!finished){
       finished=true
       clearInterval(hints)
+      if(early){
+        box.dataset.initial=early[2]
+        again.hidden=false
+        return
+      }
+      delete box.dataset.initial
       speed('连接中断')
       phase.textContent='未能打开页面'
       note.textContent='请检查网络连接后重试'
@@ -340,9 +368,13 @@
     more:()=>get(detail,+detailSize,false),
     clear:()=>storage('starter','delete').catch(()=>{}),
   }
-  if(collection){
+  if(view==='buddy'){
+    show(.08,'正在准备搭子体验','仅含虚构资料，演示不会扣款')
+    preload(['buddy'])
+  }else if(collection){
     show(.08,'正在打开雪场图鉴','按需加载封面，选中后再读取三维地形')
-    if(view==='running'){
+    if(view==='world')preload(['collection','world'])
+    else if(view==='running'){
       prime(catalog)
       preload(['collection','running'])
     }else{

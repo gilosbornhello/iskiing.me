@@ -2,7 +2,11 @@
 export const nameZh='爱滑雪么'
 export const nameEn='iskiing.me'
 export const productTitle=nameZh+' · '+nameEn
-export const pageTitle=(page?:string)=>page?page+' | '+productTitle:productTitle
+export function pageTitle(page?:string){
+  const locale=typeof document==='undefined'?'':document.documentElement?.lang
+  const name=locale&&!locale.startsWith('zh')?nameEn:productTitle
+  return page?page+' | '+name:name
+}
 
 // The compact initial is reserved for places too small for the full name.
 export function emblem(ink='currentColor'){

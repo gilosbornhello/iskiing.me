@@ -11,7 +11,9 @@ try{
   const p=await engine.newPage({viewport:{width:1360,height:822},locale:'zh-CN',reducedMotion:'reduce'})
   const script=await readFile('node_modules/axe-core/axe.min.js','utf8')
   const issues=[]
+  let checked=0
   const audit=async section=>{
+    checked++
     await p.waitForTimeout(230)
     const result=await p.evaluate(async()=>(await axe.run(document,{runOnly:{
       type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']
@@ -68,7 +70,7 @@ try{
     await p.keyboard.press('Escape')
     await p.locator('body[data-view=earth]').waitFor()
   }
-  for(const view of ['china','featured','running']){
+  for(const view of ['china','featured','running','world']){
     await p.goto(site.url+'?view='+view)
     await p.locator('body[data-ready=true][data-view='+view+']').waitFor()
     await p.evaluate(script)
@@ -78,12 +80,15 @@ try{
     }else if(view==='featured'){
       await p.locator('.c-select input').fill('Niseko')
       await p.locator('[data-area=niseko]').waitFor()
+    }else if(view==='world'){
+      await p.locator('.w-filter input').fill('Niseko')
+      await p.locator('.w-stop[data-area=niseko]').waitFor()
     }else{
       await p.locator('.c-filters input').fill('吉克普林')
       await p.locator('[data-area=hemu]').waitFor()
     }
     await audit(view)
   }
-  console.log('Keyboard and 15 WCAG checks',issues.length,'issues',out)
+  console.log('Keyboard and',checked,'WCAG checks',issues.length,'issues',out)
   assert.equal(issues.length,0)
 }finally{await engine.close();await site.close()}

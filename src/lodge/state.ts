@@ -2,6 +2,7 @@ import type { TimeOfDay } from '../scene/world'
 import type { Directory, Gear } from './domain'
 import type { Place } from './places'
 import { esc, external } from './widgets'
+import { explicitLanguage, lang, localize, t } from '../i18n/core'
 
 export type Screen = 'mountain' | 'earth' | 'map' | 'resort' | 'play' | 'race'
 export type Parameters = Record<string,number|string|boolean|undefined>
@@ -28,6 +29,7 @@ export class TripLinks {
     const target = new URL(location.href)
     target.search = ''
     target.hash = ''
+    if (explicitLanguage) target.searchParams.set('lang',explicitLanguage)
     const props: Parameters = {view,resort:this.dir.id,time:this.day,snow:this.snow,gear:this.gear,...more}
     for (const [key,value] of Object.entries(props)) {
       if (value === undefined || value === false || value === '') continue
@@ -51,11 +53,13 @@ export class TripLinks {
       place?.query || !point ? name : lat+','+lon)
     const amap = 'https://uri.amap.com/search?view=map&callnative=0&keyword='+encodeURIComponent(name)
     const osm = 'https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'#map=16/'+lat+'/'+lon
-    return `<h3>${esc(name)}</h3><p>地点用于出行参考。请核对目的地与可用入口，场内路线以现场安排为准。</p>
+    const heading = lang==='zh' ? name : [local ? localize('崇礼') : localize(dir.region),
+      localize(mountain),place && localize(place.title)].filter(Boolean).join(' · ')
+    return `<h3>${esc(heading)}</h3><p>地点用于出行参考。请核对目的地与可用入口，场内路线以现场安排为准。</p>
       <div class="lod-links">${china ? external(amap,'在高德地图搜索') : external(google,'在 Google 地图查看')}
       ${point ? external(osm,place?.reference ? '查看参照位置' : '查看 OpenStreetMap') : ''}</div>
       ${!point ? '<p class="lod-hint">只按名称搜索，没有提供坐标。</p>' :
-        `<p class="lod-coord-text">${place?.reference || !place && local ? '片区参照 · ' : ''}WGS84 · ${lat.toFixed(5)}, ${lon.toFixed(5)}</p>`}`
+        `<p class="lod-coord-text">${place?.reference || !place && local ? t('片区参照')+' · ' : ''}<bdi dir="ltr">WGS84 · ${lat.toFixed(5)}, ${lon.toFixed(5)}</bdi></p>`}`
   }
 }
 
@@ -147,6 +151,6 @@ export class Drawer {
   sync() {
     this.root.dataset.size = this.collapsed ? 'hidden' : this.expanded ? 'expanded' : 'normal'
     this.grip.setAttribute('aria-expanded',String(this.expanded))
-    this.grip.setAttribute('aria-label',this.expanded ? '收起雪场资料' : '展开雪场资料')
+    this.grip.setAttribute('aria-label',t(this.expanded ? '收起雪场资料' : '展开雪场资料'))
   }
 }

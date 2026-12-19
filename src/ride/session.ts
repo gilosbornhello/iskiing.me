@@ -1,3 +1,4 @@
+import { localize, t } from '../i18n/core'
 import { isLift, keyOf, type Atlas, type Item, type Lift } from '../data/resorts'
 import type { Exit, Leg, Network } from '../lodge/network'
 import { clamp, type HeightField } from '../scene/field'
@@ -10,6 +11,9 @@ import { RideTraffic } from './fleet'
 import { Overtake } from './overtake'
 import { techniques, type TechniqueName } from './technique'
 import { uniqueId, type Equipment, type Mode, type RunResult, type Steering } from './types'
+
+// Keep the network's raw IDs and names intact. Only localize the name in the cue.
+const announcedName=(item:Item)=>keyOf({...item,name:localize(item.name)})
 
 export interface RouteOptions {
   resort:string
@@ -132,7 +136,7 @@ export class Session {
     // currently be travelling downhill. Rephase the whole loop in that case.
     const c=traffic.carriers.find(c=>c.lift===line && c.cabin!==chair)
       ?? traffic.carriers.find(c=>c.lift===line)
-    if (!c) throw Error('无法搭乘这条上山线')
+    if (!c) throw Error(t('无法搭乘这条上山线'))
     traffic.hero=c
     traffic.seek(at)
     if (line.type==='mixed') this.options.chair=!c.cabin
@@ -175,7 +179,7 @@ export class Session {
     }
     if (!this.options.cruise) {
       const e=this.guide.steer(dt,input.turn)
-      if (e) this.events.cue('即将转入 '+keyOf(this.guide.net.items.get(e.to)!),'fork')
+      if (e) this.events.cue(t('即将转入 {route}',{route:announcedName(this.guide.net.items.get(e.to)!)}),'fork')
     }
     this.advance(skier.fraction)
   }
@@ -203,8 +207,8 @@ export class Session {
     const continuous=!!(before && this.skier && e.gap<5 && this.skier.connect(before))
     this.skier?.startGliding(continuous?before!.speed:5.6)
     this.events.open(continuous)
-    const name=keyOf(this.item)
-    this.events.cue((this.lift?'搭乘 ':'滑入 ')+name,this.lift?'lift':'fork')
+    const route=announcedName(this.item)
+    this.events.cue(t(this.lift?'搭乘 {route}':'滑入 {route}',{route}),this.lift?'lift':'fork')
   }
 
   finish() {

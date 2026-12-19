@@ -1,3 +1,5 @@
+import { enrolled } from './world.generated'
+
 /** Verified exhibits with an independent relief sheet, local shots and an area model.
  * Keep aliasing here so the skiing URLs continue to use the snapshot's stable IDs. */
 export const originals=['genting','wanlong','xueruyi','thaiwoo','fulong','songhua','beidahu','changbaishan','hemu','koktokay','w1101207107','jiangjunshan','yabuli']
@@ -27,10 +29,25 @@ export const collections:Record<string,string[]>={
   'w339468206','nz-aoraki','nz-ben-ohau','nz-tasman','nz-harris','nz-richardson','nz-arrowsmith'],
 }
 export const modelIds=[...Object.values(collections).flat(),'chongli']
-export const regionOf=(id:string)=>Object.keys(collections).find(key=>collections[key].includes(id))??'CN'
-export const galleryLink=(id:string)=>regionOf(id)==='CN'?'?view=china':'?view=featured&zone='+regionOf(id)
+// The original five collections also contain simulated New Zealand scenes.
+// The world tour visits one independent, surveyed area per country at a time.
+export const byCountry=new Map(Object.entries(enrolled).map(([code,ids])=>[code,ids.split(' ')]))
+const groups=Array.from(byCountry.values())
+export const worldIds=Array.from({length:Math.max(...groups.map(g=>g.length))},(_,i)=>groups.flatMap(group=>group[i]?[group[i]]:[])).flat()
+export const allModelIds=Array.from(new Set([...modelIds,...worldIds]))
+const known=new Set(allModelIds)
+export const regionOf=(id:string)=>Object.keys(collections).find(key=>collections[key].includes(id))??(known.has(id)&&id!=='chongli'?'world':'CN')
+export function galleryLink(id:string){
+  const zone=regionOf(id)
+  return zone==='world'?'?view=world':zone==='CN'?'?view=china':'?view=featured&zone='+zone
+}
+export function relayStations(zone:string){
+  if(zone==='world')return worldIds
+  if(/^world-[A-Z]{2}$/.test(zone))return byCountry.get(zone.slice(6))
+  if(Object.prototype.hasOwnProperty.call(collections,zone))return collections[zone]
+}
 export const modelId=(id:string|null)=>id==='langshan'?'w1101207107':id==='jikepulin'?'hemu':id??''
-export const hasModel=(id:string|null)=>modelIds.includes(modelId(id))
+export const hasModel=(id:string|null)=>known.has(modelId(id))
 // A stop can have named landmarks without enough geometry to draw houses.
 // Do not fetch point-only data while watching the miniature or a relay.
 export const mappedStops=[...collections.JP,...collections.EU,...collections.NA,...collections.NZ.slice(0,24)]

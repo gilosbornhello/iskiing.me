@@ -1,8 +1,11 @@
 import { wordmark } from '../brand'
+import { localize, t } from '../i18n/core'
+import { display } from './labels'
 import { levels, resort, isPublic, type Level, type Atlas } from '../data/resorts'
 import { icon, type Glyph } from './icons'
 
 export function action(id:string,desc:string,glyph:Glyph,css='',size=20) {
+  desc=display(desc)
   return `<button class="icon-button ${css}" type="button" aria-label="${desc}" title="${desc}" data-action="${id}">${icon(glyph,size)}</button>`
 }
 
@@ -13,7 +16,7 @@ export const $=<T extends HTMLElement=HTMLElement>(selector:string) => document.
 export const button=(name:string)=>$<HTMLButtonElement>('button[data-action="'+name+'"]')
 
 const control=(id:string,glyph:Glyph,text:string)=>
-  `<button class="mode" data-action="${id}" aria-pressed="${id==='home'}">${icon(glyph,21)}<span>${text}</span></button>`
+  `<button class="mode" data-action="${id}" aria-pressed="${id==='home'}">${icon(glyph,21)}<span>${t(text)}</span></button>`
 
 export function mountChrome(atlas:Atlas) {
   const counts=[atlas.routes.filter(isPublic).length,atlas.lifts.filter(l=>l.id!=='T').length]
@@ -34,13 +37,13 @@ export function mountChrome(atlas:Atlas) {
       </div>
     </header>
     <section class="intro" aria-labelledby="title">
-      <p class="location">${icon('pin',15)}<span>${resort.region}${resort.simulation==='air'?' · 模拟飞行与雪线':resort.simulation?' · 模拟雪线':''}</span></p>
-      <h1 id="title">${resort.name}</h1>
-      <p class="english" lang="en">${resort.english}</p>
-      <div class="facts"><span><strong>${counts[0]}</strong> ${resort.id==='yunding'?'条编号雪道':'段雪道'}</span><i></i><span><strong>${counts[1]}</strong> ${resort.id==='yunding'?'条索道':resort.simulation==='air'?'条模拟航线':'条上山线'}</span><i></i><span><strong>1 ∶ ${resort.scale}</strong></span></div>
+      <p class="location">${icon('pin',15)}<span>${display(resort.region)}${resort.simulation?' · '+t(resort.simulation==='air'?'模拟飞行与雪线':'模拟雪线'):''}</span></p>
+      <h1 id="title">${display(resort.name)}</h1>
+      <p class="english" lang="en" dir="ltr" ${localize(resort.name).toLowerCase()===resort.english.toLowerCase()?'hidden':''}>${resort.english}</p>
+      <div class="facts"><span><strong>${counts[0]}</strong> ${t(resort.id==='yunding'?'条编号雪道':'段雪道')}</span><i></i><span><strong>${counts[1]}</strong> ${t(resort.id==='yunding'?'条索道':resort.simulation==='air'?'条模拟航线':'条上山线')}</span><i></i><span><strong dir="ltr">1 ∶ ${resort.scale}</strong></span></div>
       <div class="open-index glass">
         <button data-action="index" aria-label="打开雪道索引">${icon('map',18)}雪道索引</button>
-        <button data-action="screening" title="自动循环展播 ${resort.show.length} 个镜头">${icon('play',15)}自动展播</button>
+        <button data-action="screening" title="${t('自动循环展播 {n} 个镜头',{n:resort.show.length})}">${icon('play',15)}自动展播</button>
       </div>
     </section>
     <div class="side-tools" role="group" aria-label="视角和图层">

@@ -1,13 +1,15 @@
 import { hasModel,modelId } from '../data/series'
 import { asset } from '../data/assets'
 import { fetchLayer, versioned } from '../loading'
-import { isLift, keyOf, resort, useResort, type Resort, type Atlas } from '../data/resorts'
+import { isLift, resort, useResort, type Resort, type Atlas } from '../data/resorts'
+import { localize, t } from '../i18n/core'
+import { display, lineTitle, escapeText } from './labels'
 import { sheet, width, height, type XY, type Trace } from '../scene/sheet'
 import { clamp } from '../scene/path'
 
 type Drawn=ReturnType<typeof sheet>
 const pair=(p:XY)=>p.map(n=>n.toFixed(1)).join(' ')
-const label=(trace:Trace)=>keyOf(trace.item)
+const label=(trace:Trace)=>escapeText(lineTitle(trace.item))
 
 function lines({item,color,key,path}:Trace){
   const d='M'+path.map(pair).join(' ')
@@ -38,13 +40,13 @@ export function mountain({traces,summit,unit}:Drawn){
   const dense=traces.length>96
   const scale=[10,20,50,100,200,500,1000,2000,5000,10000,20000].find(s=>s*unit>=76)??20000
   const units=(n:number)=>n>=1000?n/1000+' km':n+' m'
-  return `<svg class="${dense?'dense':''}" xmlns="http://www.w3.org/2000/svg" id="flat-map" viewBox="0 0 ${width} ${height}" role="img" aria-label="${resort.name}线路图，正北朝上。编号和名称见线路表。">
+  return `<svg class="${dense?'dense':''}" xmlns="http://www.w3.org/2000/svg" id="flat-map" viewBox="0 0 ${width} ${height}" role="img" direction="ltr" aria-label="${escapeText(t('{name}线路图，正北朝上。编号和名称见线路表。',{name:localize(resort.name)}))}">
     <g id="flat-viewport">
       <image id="flat-paper" href="${versioned(asset(resort.base+'/locator.webp'))}" width="${width}" height="${height}"/>
       <g stroke-linecap="round" stroke-linejoin="round" fill="none">${traces.map(lines).join('')}</g>
       <g transform="translate(${pair(summit)})" class="on-snow" fill="#0e3357"><g class="summit-label">
         <path d="M-10 5 0 -12 10 5Z" fill="#113454" stroke="white" stroke-width="2.6"/>
-        <text font-weight="750" text-anchor="end" x="-14" y="4">${resort.summit.name}</text>
+        <text font-weight="750" text-anchor="end" x="-14" y="4">${display(resort.summit.name)}</text>
         <text font-weight="800" text-anchor="end" x="-14" y="23" font-size="16">${resort.elevation.toLocaleString('en-US')} m</text>
       </g></g>
       ${traces.map(pin).join('')}
@@ -71,10 +73,10 @@ export async function loadMap(){
   const id=modelId(new URLSearchParams(location.search).get('resort'))
   const base=import.meta.env.MODE!=='miniature'&&hasModel(id)?'/resorts/'+id:resort.base
   const res=await fetchLayer(asset(base+'/atlas.json'))
-  if(!res.ok)throw Error('线路资料暂时无法加载')
+  if(!res.ok)throw Error(t('线路资料暂时无法加载'))
   const dataset=await res.json() as Atlas & {exhibit?:Pick<Resort,'id'|'name'|'english'|'region'|'base'|'summit'|'elevation'|'simulation'>}
   if(dataset.exhibit&&dataset.exhibit.id===id&&hasModel(id))useResort({...resort,...dataset.exhibit})
-  if(!dataset.locator||dataset.version!==1)throw Error('暂未提供平面底图')
+  if(!dataset.locator||dataset.version!==1)throw Error(t('暂未提供平面底图'))
   return sheet(dataset)
 }
 

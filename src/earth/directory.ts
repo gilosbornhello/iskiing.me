@@ -1,6 +1,7 @@
 import './directory.css'
 import { loading } from '../loading'
 import { stories } from '../data/stories'
+import { hasModel } from '../data/series'
 import { loadCatalog, loadScenarios, previewLines, type GlobalCatalog } from '../global/catalog'
 import { favorites, history as records } from '../account'
 import { city, featured, fmt, plain, preset, url, type Area } from './geo'
@@ -39,7 +40,7 @@ export function drawRows(target:HTMLElement,list:Area[],count:number,direct=fals
       <span><b>${plain(stories[a.id]?.name||a.name)}</b><small>${plain(stories[a.id]?.region||city(a))}</small>
         <small>${a.simulation?(a.simulation==='air'?'模拟飞行':'拖牵上山')+' · '+a.runs+' 条模拟雪线':fmt(a.runs)+' 段雪道　'+a.km.toFixed(1)+' km　'+(a.lifts?fmt(a.lifts)+' 条上山线':'上山线待补')}</small></span>
     </button>
-    ${direct&&stories[a.id]?`<a class="p-icon a-show" aria-label="展播${plain(stories[a.id].name)}" title="循环展播" href="${url('show',a.id,{paused:0})}">${icon('play',17)}</a>`:''}
+    ${direct&&hasModel(a.id)?`<a class="p-icon a-show" aria-label="展播${plain(stories[a.id]?.name||a.name)}" title="循环展播" href="${url('show',a.id,{paused:0})}">${icon('play',17)}</a>`:''}
     <a aria-label="进入${plain(a.name)}三维地图" title="进入三维雪场" class="p-icon" href="${url('mountain',a.id)}">${icon(direct?'map':'external',18)}</a></div>`).join('')}</div>`
   if(!visible.length)target.innerHTML='<p class="p-muted">没有匹配的雪场，可以换个名称或取消筛选。</p>'
   if(count<list.length)target.insertAdjacentHTML('beforeend',`<button class="p-more" data-list-more>再看 ${Math.min(24,list.length-count)} 座 ${icon('down',16)}</button>`)

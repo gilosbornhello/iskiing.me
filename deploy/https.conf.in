@@ -1,5 +1,9 @@
 # Use after a certificate with www.iskiing.me in the SAN is available.
 # Adapt certificate paths to this server's certificate manager.
+geo $iskiing_language {
+    default "";
+    # include /srv/www.iskiing.me/language-ranges.conf;
+}
 server {
     listen 80;
     server_name www.iskiing.me;

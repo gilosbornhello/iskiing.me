@@ -15,7 +15,7 @@
 .mast {position:absolute;left:var(--space);right:var(--space);top:var(--top);display:flex;justify-content:space-between;align-items:center}
 .identity,.utilities,.location,.facts,.legend,.dock,.transport,.credits {display:flex;align-items:center}
 .identity{gap:23px}
-.identity b,.dock>b{width:1px;background:#385a7740;height:20px}
+.identity>b,.dock>b{width:1px;background:#385a7740;height:20px}
 .wordmark{font:800 27px/1 Manrope,sans-serif}
 .library {font-size:14px;letter-spacing:.03em;gap:8px;font-weight:620}
 .utilities {gap:var(--ctrl-gap)}
@@ -84,7 +84,7 @@ body[data-view=show] #hint{bottom:auto;top:max(var(--top),6svh);white-space:nowr
 #hint{left:50%;bottom:calc(var(--bottom) + 78px);transform:translateX(-50%);max-width:80%;z-index:10;text-align:center}
 #tip{top:0;left:0;border-radius:9px;font-size:12px;white-space:nowrap;z-index:1}
 [data-time=night] :is(.identity,.location,.intro h1,.english,.legend button,.caption,.facts,.facts strong){color:#f5faff}
-[data-time=night] .identity b{background:#fff5}
+[data-time=night] .identity>b{background:#fff5}
 [data-time=night] .location svg,[data-time=night] .me {color:#a3d9ff}
 [data-time=night] .legend .mark{box-shadow:0 0 0 1px #fff8}
 body:not([data-view=home]) .intro,body[data-panel=true] .intro {opacity:0;visibility:hidden;pointer-events:none}
@@ -138,7 +138,7 @@ body[data-exploring=true] .open-index{margin-top:0}
   .identity{gap:0}
   .library{width:24px;min-height:36px}
   .wordmark{font-size:21px;gap:6px;letter-spacing:-1.4px}
-  .identity b,.library span,.weather span,.weather svg:last-child{display:none}
+  .identity>b,.library span,.weather span,.weather svg:last-child{display:none}
   .weather {width:var(--tool);padding:0}
   .intro{top:clamp(79px,11.7svh,136px)}
   .intro h1{font-size:clamp(27px,7.8vw,36px);margin:7px 0 4px}

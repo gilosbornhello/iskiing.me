@@ -1,5 +1,7 @@
 import { Vector3 } from 'three'
-import { resort, isLift, keyOf, type Item } from '../data/resorts'
+import { resort, isLift, type Item } from '../data/resorts'
+import { localize } from '../i18n/core'
+import { lineTitle } from './labels'
 import { icon } from './icons'
 import { $ } from './chrome'
 import type { CameraRig } from '../scene/camera'
@@ -40,19 +42,19 @@ export class Markers {
     if(item){
       const pts=isLift(item)?item.loop:item.points
       const index=isLift(item)?item.upSamples-1:pts.length-1
-      this.pin(pts[0],isLift(item)?'下站':'起点','',0,31)
-      this.pin(pts[index],isLift(item)?'上站':'终点','',1,31)
+      this.pin(pts[0],localize(isLift(item)?'下站':'起点'),'',0,31)
+      this.pin(pts[index],localize(isLift(item)?'上站':'终点'),'',1,31)
     }else{
       const landmarks=resort.sectors?.[this.sector-1]?.landmarks??resort.landmarks
       landmarks.forEach((m,i)=>{
         const el=this.pin(m.position,`<i>${icon(m.icon,15)}</i>`,m.id,i,[51,38,43,37][i]??37)
         const label=document.createElement('em')
-        label.textContent=m.title
-        el.title=m.title
+        label.textContent=localize(m.title)
+        el.title=label.textContent
         el.firstChild!.appendChild(label)
         if(m.subtitle){
           const sub=document.createElement('small')
-          sub.textContent=m.subtitle
+          sub.textContent=localize(m.subtitle)
           el.firstChild!.appendChild(sub)
         }
       })
@@ -65,7 +67,7 @@ export class Markers {
     el.innerHTML=`<span>${text}</span><b></b>`
     if(id) el.dataset.landmark=id
     else {
-      el.setAttribute('aria-label',keyOf(this.detail!)+text)
+      el.setAttribute('aria-label',lineTitle(this.detail!)+' · '+text)
       el.dataset.end=String(priority)
     }
     this.wrap.append(el)

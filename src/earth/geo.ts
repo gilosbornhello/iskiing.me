@@ -1,3 +1,4 @@
+import { countryName, explicitLanguage, lang, localize } from '../i18n/core'
 import destinations from './destinations.json'
 import { findArea, loadCatalog, loadScenarios, validAreaId, type GlobalArea } from '../global/catalog'
 
@@ -10,13 +11,20 @@ export const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n))
 export const wrap=(lon:number)=>((lon+180)%360+360)%360-180
 export const fmt=(v:number)=>v.toLocaleString('en-US')
 export const plain=(v:unknown)=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]!))
-export const display=(a:Area)=>a.named?a.name:a.city||a.region||a.name
-export const city=(a:Area)=>[a.country,a.region,a.city].filter((v,i,row)=>v&&row.indexOf(v)===i).join(' · ')
+export function display(a:Area){
+  const name=a.named?a.name:a.city||a.region||a.name
+  if(lang==='zh')return name
+  const translated=localize(name)
+  if(translated!==name||!a.named)return translated
+  return /[\u3400-\u9fff]/.test(name)&&a.local&&(!/[\u3400-\u9fff]/.test(a.local)||lang==='ja'&&a.code==='JP')?a.local:name
+}
+export const city=(a:Area)=>[countryName(a.code,a.country),localize(a.region||''),localize(a.city||'')].filter((v,i,row)=>v&&row.indexOf(v)===i).join(' · ')
 export const measure=(v:number)=>v<1?Math.round(v*1000)+' m':v.toLocaleString('en-US',{maximumFractionDigits:v<50?1:0})+' km'
 export function url(view:string,id?:string,extra:Record<string,string|number|boolean|undefined>={}){
   const params=new URLSearchParams({view})
   if(id)params.set('resort',id)
   for(const [key,v]of Object.entries(extra))if(v!==undefined&&v!==false&&v!=='')params.set(key,v===true?'1':String(v))
+  if(explicitLanguage)params.set('lang',lang)
   return '?'+params
 }
 export const archivePoint=(id:string)=>id==='yunding'?'genting':id

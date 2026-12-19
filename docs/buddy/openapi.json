@@ -1,0 +1,1423 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "iskiing.me 滑雪搭子候选接口",
+    "version": "0.1.0",
+    "description": "设计草案。示例全为虚构数据，服务器地址保留作说明。所有状态由服务端检查。开发预览不访问这些接口。"
+  },
+  "servers": [{"url":"https://buddy.iskiing.example/v1","description":"仅作说明，不提供服务"}],
+  "paths": {
+    "/me/plans": {
+      "get": {
+        "operationId": "myPlans",
+        "summary": "本人查看活跃行程、委托、当前条款和已核验渠道引用，不返回原始联系方式",
+        "security": [{"personSession":[]}],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/noStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Plans"}}}
+          },
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      }
+    },
+    "/trips": {
+      "post": {
+        "operationId": "publishTrip",
+        "summary": "本人核对并发布成年人的行程，雪场确定时区与时段",
+        "security": [{"personSession":[],"csrf":[]}],
+        "parameters": [{"$ref":"#/components/parameters/idempotencyKey"}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/TripInput"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/noStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Trip"}}}
+          },
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      }
+    },
+    "/trips/{tripId}": {
+      "put": {
+        "operationId": "reviseTrip",
+        "summary": "以原版本替换行程并撤销授权、邀请和草稿。已配对时返回 409。",
+        "security": [{"personSession":[],"csrf":[]}],
+        "parameters": [{"$ref":"#/components/parameters/tripId"},{"$ref":"#/components/parameters/idempotencyKey"}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/EditTrip"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/noStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Trip"}}}
+          },
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      },
+      "delete": {
+        "operationId": "removeTrip",
+        "summary": "撤销整趟行程，连带关闭所有关联关系和访问权",
+        "security": [{"personSession":[],"csrf":[]}],
+        "parameters": [{"$ref":"#/components/parameters/tripId"},{"$ref":"#/components/parameters/idempotencyKey"}],
+        "responses": {
+          "204": {"description":"操作已完成","headers":{"Cache-Control":{"$ref":"#/components/headers/noStore"}}},
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      }
+    },
+    "/trips/{tripId}/candidates": {
+      "get": {
+        "operationId": "findBuddies",
+        "summary": "仅显示同雪场、时段、语言和相同或相邻等级且兴趣有交集的候选",
+        "security": [{"personSession":[]}],
+        "parameters": [{"$ref":"#/components/parameters/tripId"}],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/noStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Candidates"}}}
+          },
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      }
+    },
+    "/trips/{tripId}/delegations": {
+      "post": {
+        "operationId": "authorizeAgent",
+        "summary": "授权指定客户端，限本次行程及版本，最长 30 分钟",
+        "security": [{"personSession":[],"csrf":[]}],
+        "parameters": [{"$ref":"#/components/parameters/tripId"},{"$ref":"#/components/parameters/idempotencyKey"}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/GrantInput"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/noStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Grant"}}}
+          },
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      }
+    },
+    "/delegations/{delegationId}": {
+      "delete": {
+        "operationId": "revokeAgent",
+        "summary": "本人撤回委托，旧令牌与草稿立即失效",
+        "security": [{"personSession":[],"csrf":[]}],
+        "parameters": [
+          {"$ref":"#/components/parameters/delegationId"},
+          {"$ref":"#/components/parameters/idempotencyKey"}
+        ],
+        "responses": {
+          "204": {"description":"操作已完成","headers":{"Cache-Control":{"$ref":"#/components/headers/noStore"}}},
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      }
+    },
+    "/delegations/{delegationId}/candidates": {
+      "get": {
+        "operationId": "agentShortlist",
+        "summary": "仅受托助手可获取，最多三位。无昵称、通讯或档案字段。",
+        "security": [{"agent":["shortlist"]}],
+        "parameters": [{"$ref":"#/components/parameters/delegationId"}],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/noStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/AgentList"}}}
+          },
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      }
+    },
+    "/delegations/{delegationId}/drafts": {
+      "post": {
+        "operationId": "agentDraft",
+        "summary": "仅受托助手可按共同兴趣生成模板邀请，不送达对方",
+        "security": [{"agent":["draft"]}],
+        "parameters": [
+          {"$ref":"#/components/parameters/delegationId"},
+          {"$ref":"#/components/parameters/idempotencyKey"}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/DraftInput"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/noStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Draft"}}}
+          },
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      }
+    },
+    "/trips/{tripId}/drafts": {
+      "get": {
+        "operationId": "reviewDrafts",
+        "summary": "本人在行程内复核未过期的候选草稿",
+        "security": [{"personSession":[]}],
+        "parameters": [{"$ref":"#/components/parameters/tripId"}],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/noStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Drafts"}}}
+          },
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      }
+    },
+    "/trips/{tripId}/invitations": {
+      "post": {
+        "operationId": "inviteBuddy",
+        "summary": "本人逐条确认。核验草稿、行程版本和候选归属，成功后撤销委托。",
+        "security": [{"personSession":[],"csrf":[]}],
+        "parameters": [{"$ref":"#/components/parameters/tripId"},{"$ref":"#/components/parameters/idempotencyKey"}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/InviteInput"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/noStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Invitation"}}}
+          },
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      }
+    },
+    "/me/inbox": {
+      "get": {
+        "operationId": "getInbox",
+        "summary": "本人获取待处理邀请和活跃配对索引",
+        "security": [{"personSession":[]}],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/noStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Inbox"}}}
+          },
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      }
+    },
+    "/invitations/{invitationId}/reply": {
+      "post": {
+        "operationId": "replyToInvitation",
+        "summary": "只允许收件本人回应。拒绝或过期不创建配对。",
+        "security": [{"personSession":[],"csrf":[]}],
+        "parameters": [
+          {"$ref":"#/components/parameters/invitationId"},
+          {"$ref":"#/components/parameters/idempotencyKey"}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Reply"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/noStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ReplyResult"}}}
+          },
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      }
+    },
+    "/invitations/{invitationId}": {
+      "delete": {
+        "operationId": "cancelInvitation",
+        "summary": "邀请人撤销仍待答复的邀请",
+        "security": [{"personSession":[],"csrf":[]}],
+        "parameters": [
+          {"$ref":"#/components/parameters/invitationId"},
+          {"$ref":"#/components/parameters/idempotencyKey"}
+        ],
+        "responses": {
+          "204": {"description":"操作已完成","headers":{"Cache-Control":{"$ref":"#/components/headers/noStore"}}},
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      }
+    },
+    "/matches/{matchId}": {
+      "get": {
+        "operationId": "getMatch",
+        "summary": "两位当事人各自查看可见范围，仅返回当前授权状态",
+        "security": [{"personSession":[]}],
+        "parameters": [{"$ref":"#/components/parameters/matchId"}],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/noStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Match"}}}
+          },
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      },
+      "delete": {
+        "operationId": "endMatch",
+        "summary": "任一方解除配对，立即收回详情与联系方式访问权",
+        "security": [{"personSession":[],"csrf":[]}],
+        "parameters": [{"$ref":"#/components/parameters/matchId"},{"$ref":"#/components/parameters/idempotencyKey"}],
+        "responses": {
+          "204": {"description":"操作已完成","headers":{"Cache-Control":{"$ref":"#/components/headers/noStore"}}},
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      }
+    },
+    "/matches/{matchId}/profile-share": {
+      "put": {
+        "operationId": "permitDetails",
+        "summary": "本人选择三项同行资料并确认仅向这位配对者提供可付费查看的档案",
+        "security": [{"personSession":[],"csrf":[]}],
+        "parameters": [{"$ref":"#/components/parameters/matchId"},{"$ref":"#/components/parameters/idempotencyKey"}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ProfileInput"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/noStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ProfilePermit"}}}
+          },
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      },
+      "delete": {
+        "operationId": "revokeDetails",
+        "summary": "本人撤回本次分享，关联报价和查看权立即失效",
+        "security": [{"personSession":[],"csrf":[]}],
+        "parameters": [{"$ref":"#/components/parameters/matchId"},{"$ref":"#/components/parameters/idempotencyKey"}],
+        "responses": {
+          "204": {"description":"操作已完成","headers":{"Cache-Control":{"$ref":"#/components/headers/noStore"}}},
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      }
+    },
+    "/matches/{matchId}/orders": {
+      "post": {
+        "operationId": "createOrder",
+        "summary": "仅限本人确认报价，服务端决定金额。返回结账引用，前端无权标记已支付。",
+        "security": [{"personSession":[],"csrf":[]}],
+        "parameters": [{"$ref":"#/components/parameters/matchId"},{"$ref":"#/components/parameters/idempotencyKey"}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/OrderInput"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/noStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Checkout"}}}
+          },
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      }
+    },
+    "/orders/{orderId}": {
+      "get": {
+        "operationId": "readOrder",
+        "summary": "付款本人查询服务端确认的交易结果及档案访问状态",
+        "security": [{"personSession":[]}],
+        "parameters": [{"$ref":"#/components/parameters/orderId"}],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/noStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Order"}}}
+          },
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      }
+    },
+    "/orders/{orderId}/refunds": {
+      "post": {
+        "operationId": "requestRefund",
+        "summary": "本人提交售后申请，实际退款取决于审核和渠道回执",
+        "security": [{"personSession":[],"csrf":[]}],
+        "parameters": [{"$ref":"#/components/parameters/orderId"},{"$ref":"#/components/parameters/idempotencyKey"}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Refund"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/noStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Order"}}}
+          },
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      }
+    },
+    "/matches/{matchId}/profile": {
+      "get": {
+        "operationId": "readDetails",
+        "summary": "仅在所有者许可和本人订单均有效时返回所选资料",
+        "security": [{"personSession":[]}],
+        "parameters": [{"$ref":"#/components/parameters/matchId"}],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/noStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Profile"}}}
+          },
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      }
+    },
+    "/matches/{matchId}/exchanges": {
+      "post": {
+        "operationId": "requestContact",
+        "summary": "本人提出免费交换一个渠道，仅传自己的已核验引用",
+        "security": [{"personSession":[],"csrf":[]}],
+        "parameters": [{"$ref":"#/components/parameters/matchId"},{"$ref":"#/components/parameters/idempotencyKey"}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ExchangeInput"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/noStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Exchange"}}}
+          },
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      }
+    },
+    "/matches/{matchId}/exchanges/{exchangeId}/reply": {
+      "post": {
+        "operationId": "replyToContact",
+        "summary": "接收本人同意相同渠道或拒绝，响应中不带联系方式",
+        "security": [{"personSession":[],"csrf":[]}],
+        "parameters": [
+          {"$ref":"#/components/parameters/matchId"},
+          {"$ref":"#/components/parameters/exchangeId"},
+          {"$ref":"#/components/parameters/idempotencyKey"}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ExchangeReply"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/noStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Exchange"}}}
+          },
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      }
+    },
+    "/matches/{matchId}/exchanges/{exchangeId}/contact": {
+      "get": {
+        "operationId": "readContact",
+        "summary": "双方同意后，由其中一人主动打开，无需订单",
+        "security": [{"personSession":[]}],
+        "parameters": [{"$ref":"#/components/parameters/matchId"},{"$ref":"#/components/parameters/exchangeId"}],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/noStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Contact"}}}
+          },
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      }
+    },
+    "/matches/{matchId}/exchanges/{exchangeId}": {
+      "delete": {
+        "operationId": "revokeContact",
+        "summary": "等待中可取消，交换后双方均可撤回",
+        "security": [{"personSession":[],"csrf":[]}],
+        "parameters": [
+          {"$ref":"#/components/parameters/matchId"},
+          {"$ref":"#/components/parameters/exchangeId"},
+          {"$ref":"#/components/parameters/idempotencyKey"}
+        ],
+        "responses": {
+          "204": {"description":"操作已完成","headers":{"Cache-Control":{"$ref":"#/components/headers/noStore"}}},
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      }
+    },
+    "/safety": {
+      "post": {
+        "operationId": "blockOrReport",
+        "summary": "本人可直接屏蔽或举报并屏蔽。允许在结束配对后凭安全引用反馈。",
+        "security": [{"personSession":[],"csrf":[]}],
+        "parameters": [{"$ref":"#/components/parameters/idempotencyKey"}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/SafetyInput"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/noStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/SafetyReceipt"}}}
+          },
+          "default": {"$ref":"#/components/responses/problem"}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "personSession": {"type":"apiKey","in":"cookie","name":"__Host-buddy","description":"第一方本人会话，已通过适龄和身份检查。仅个人可持有。"},
+      "csrf": {"type":"apiKey","in":"header","name":"X-CSRF-Token","description":"服务端会话绑定的防伪造令牌，同时检查来源。"},
+      "agent": {
+        "type": "oauth2",
+        "description": "仅授权码和 PKCE S256，绑定客户端、主体、授权、行程版本、有效期和 API 受众。",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://auth.iskiing.example/authorize",
+            "tokenUrl": "https://auth.iskiing.example/token",
+            "scopes": {"shortlist":"读取最多三位候选的共同点","draft":"创建预设活动草稿"}
+          }
+        }
+      }
+    },
+    "parameters": {
+      "idempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {"type":"string","minLength":16,"maxLength":96,"pattern":"^[A-Za-z0-9_-]+$"},
+        "description": "每项意图使用一个随机值。重试沿用原值。"
+      },
+      "tripId": {"name":"tripId","in":"path","required":true,"schema":{"$ref":"#/components/schemas/Id"}},
+      "delegationId": {"name":"delegationId","in":"path","required":true,"schema":{"$ref":"#/components/schemas/Id"}},
+      "invitationId": {"name":"invitationId","in":"path","required":true,"schema":{"$ref":"#/components/schemas/Id"}},
+      "matchId": {"name":"matchId","in":"path","required":true,"schema":{"$ref":"#/components/schemas/Id"}},
+      "orderId": {"name":"orderId","in":"path","required":true,"schema":{"$ref":"#/components/schemas/Id"}},
+      "exchangeId": {"name":"exchangeId","in":"path","required":true,"schema":{"$ref":"#/components/schemas/Id"}}
+    },
+    "headers": {"noStore":{"description":"私密内容禁止缓存","schema":{"type":"string","const":"no-store"}}},
+    "responses": {
+      "problem": {
+        "description": "错误码和恢复方式见工程说明。429 同时给出 Retry-After 秒数。",
+        "headers": {
+          "Cache-Control": {"$ref":"#/components/headers/noStore"},
+          "Retry-After": {"schema":{"type":"integer","minimum":1}}
+        },
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+      }
+    },
+    "schemas": {
+      "Id": {"type":"string","pattern":"^[A-Za-z0-9_-]{8,96}$"},
+      "Language": {"type":"string","enum":["zh","en","ja","es","ar"]},
+      "Level": {"type":"string","enum":["beginner","steady","advanced"]},
+      "Gear": {"type":"string","enum":["skis","board"]},
+      "Interest": {"type":"string","enum":["carving","photos","coffee","views","practice"]},
+      "TripInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "resortId",
+          "localDate",
+          "slot",
+          "language",
+          "level",
+          "gear",
+          "interests",
+          "badge",
+          "intent",
+          "ranking",
+          "consentVersion",
+          "accept"
+        ],
+        "properties": {
+          "resortId": {"type":"string","pattern":"^[a-z0-9_-]{1,80}$"},
+          "localDate": {"type":"string","format":"date"},
+          "slot": {"type":"string","enum":["AM","PM"]},
+          "language": {"$ref":"#/components/schemas/Language"},
+          "level": {"$ref":"#/components/schemas/Level"},
+          "gear": {"$ref":"#/components/schemas/Gear"},
+          "interests": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/Interest"},
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true
+          },
+          "badge": {"type":"string","enum":["orange","blue","mint","rose"]},
+          "intent": {"type":"string","enum":["turns","slow","fast","cafe"]},
+          "ranking": {"type":"string","enum":["shared","time"]},
+          "consentVersion": {"$ref":"#/components/schemas/Id"},
+          "accept": {"type":"boolean","const":true}
+        },
+        "example": {
+          "resortId": "genting",
+          "localDate": "2027-01-16",
+          "slot": "AM",
+          "language": "zh",
+          "level": "steady",
+          "gear": "board",
+          "interests": ["carving","photos"],
+          "badge": "orange",
+          "intent": "turns",
+          "ranking": "shared",
+          "consentVersion": "basis_v1",
+          "accept": true
+        }
+      },
+      "Trip": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tripId","version","zone","expiresAt"],
+        "properties": {
+          "tripId": {"$ref":"#/components/schemas/Id"},
+          "version": {"type":"integer","minimum":1},
+          "zone": {"type":"string","minLength":1,"maxLength":64},
+          "expiresAt": {"type":"string","format":"date-time"}
+        },
+        "example": {"tripId":"trip_A5X7","version":1,"zone":"Asia/Shanghai","expiresAt":"2027-01-16T04:00:00Z"}
+      },
+      "EditTrip": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "resortId",
+          "localDate",
+          "slot",
+          "language",
+          "level",
+          "gear",
+          "interests",
+          "badge",
+          "intent",
+          "ranking",
+          "version",
+          "consentVersion",
+          "accept"
+        ],
+        "properties": {
+          "resortId": {"type":"string","pattern":"^[a-z0-9_-]{1,80}$"},
+          "localDate": {"type":"string","format":"date"},
+          "slot": {"type":"string","enum":["AM","PM"]},
+          "language": {"$ref":"#/components/schemas/Language"},
+          "level": {"$ref":"#/components/schemas/Level"},
+          "gear": {"$ref":"#/components/schemas/Gear"},
+          "interests": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/Interest"},
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true
+          },
+          "badge": {"type":"string","enum":["orange","blue","mint","rose"]},
+          "intent": {"type":"string","enum":["turns","slow","fast","cafe"]},
+          "ranking": {"type":"string","enum":["shared","time"]},
+          "version": {"type":"integer","minimum":1},
+          "consentVersion": {"$ref":"#/components/schemas/Id"},
+          "accept": {"type":"boolean","const":true}
+        },
+        "example": {
+          "resortId": "genting",
+          "localDate": "2027-01-16",
+          "slot": "AM",
+          "language": "zh",
+          "level": "steady",
+          "gear": "board",
+          "interests": ["carving","photos"],
+          "badge": "orange",
+          "intent": "turns",
+          "ranking": "shared",
+          "version": 1,
+          "consentVersion": "basis_v1",
+          "accept": true
+        }
+      },
+      "Candidate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "candidateRef",
+          "shared",
+          "levelGap",
+          "safetyRef",
+          "alias",
+          "gear",
+          "level",
+          "languages",
+          "badge",
+          "intent"
+        ],
+        "properties": {
+          "candidateRef": {"$ref":"#/components/schemas/Id"},
+          "shared": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/Interest"},
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true
+          },
+          "levelGap": {"type":"integer","minimum":0,"maximum":1},
+          "safetyRef": {"$ref":"#/components/schemas/Id"},
+          "alias": {"type":"string","minLength":1,"maxLength":64},
+          "gear": {"$ref":"#/components/schemas/Gear"},
+          "level": {"$ref":"#/components/schemas/Level"},
+          "languages": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/Language"},
+            "minItems": 1,
+            "maxItems": 5,
+            "uniqueItems": true
+          },
+          "badge": {"type":"string","enum":["orange","blue","mint","rose"]},
+          "intent": {"type":"string","enum":["turns","slow","fast","cafe"]}
+        },
+        "example": {
+          "candidateRef": "cand_D0J6",
+          "shared": ["carving","photos"],
+          "levelGap": 0,
+          "safetyRef": "safe_W7XA",
+          "alias": "Yuki",
+          "level": "steady",
+          "gear": "board",
+          "languages": ["zh","en","ja"],
+          "badge": "orange",
+          "intent": "turns"
+        }
+      },
+      "MyTrip": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "resortId",
+          "localDate",
+          "slot",
+          "language",
+          "level",
+          "gear",
+          "interests",
+          "badge",
+          "intent",
+          "ranking",
+          "tripId",
+          "version",
+          "zone",
+          "expiresAt",
+          "delegationId"
+        ],
+        "properties": {
+          "resortId": {"type":"string","pattern":"^[a-z0-9_-]{1,80}$"},
+          "localDate": {"type":"string","format":"date"},
+          "slot": {"type":"string","enum":["AM","PM"]},
+          "language": {"$ref":"#/components/schemas/Language"},
+          "level": {"$ref":"#/components/schemas/Level"},
+          "gear": {"$ref":"#/components/schemas/Gear"},
+          "interests": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/Interest"},
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true
+          },
+          "badge": {"type":"string","enum":["orange","blue","mint","rose"]},
+          "intent": {"type":"string","enum":["turns","slow","fast","cafe"]},
+          "ranking": {"type":"string","enum":["shared","time"]},
+          "tripId": {"$ref":"#/components/schemas/Id"},
+          "version": {"type":"integer","minimum":1},
+          "zone": {"type":"string","minLength":1,"maxLength":64},
+          "expiresAt": {"type":"string","format":"date-time"},
+          "delegationId": {"oneOf":[{"$ref":"#/components/schemas/Id"},{"type":"null"}]}
+        },
+        "example": {
+          "resortId": "genting",
+          "localDate": "2027-01-16",
+          "slot": "AM",
+          "language": "zh",
+          "level": "steady",
+          "gear": "board",
+          "interests": ["carving","photos"],
+          "badge": "orange",
+          "intent": "turns",
+          "ranking": "shared",
+          "tripId": "trip_A5X7",
+          "version": 1,
+          "zone": "Asia/Shanghai",
+          "expiresAt": "2027-01-16T04:00:00Z",
+          "delegationId": null
+        }
+      },
+      "ContactRef": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["channel","contactRef"],
+        "properties": {
+          "channel": {"type":"string","enum":["wechat","whatsapp"]},
+          "contactRef": {"$ref":"#/components/schemas/Id"}
+        },
+        "example": {"channel":"wechat","contactRef":"vault_SAMPLE_A"}
+      },
+      "Plans": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["consentVersion","trips","channels"],
+        "properties": {
+          "consentVersion": {"$ref":"#/components/schemas/Id"},
+          "trips": {"type":"array","items":{"$ref":"#/components/schemas/MyTrip"},"minItems":0,"maxItems":8},
+          "channels": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/ContactRef"},
+            "minItems": 0,
+            "maxItems": 2
+          }
+        },
+        "example": {
+          "consentVersion": "basis_v1",
+          "trips": [
+            {
+              "resortId": "genting",
+              "localDate": "2027-01-16",
+              "slot": "AM",
+              "language": "zh",
+              "level": "steady",
+              "gear": "board",
+              "interests": ["carving","photos"],
+              "badge": "orange",
+              "intent": "turns",
+              "ranking": "shared",
+              "tripId": "trip_A5X7",
+              "version": 1,
+              "zone": "Asia/Shanghai",
+              "expiresAt": "2027-01-16T04:00:00Z",
+              "delegationId": null
+            }
+          ],
+          "channels": [{"channel":"wechat","contactRef":"vault_SAMPLE_A"}]
+        }
+      },
+      "Candidates": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/Candidate"},
+            "minItems": 0,
+            "maxItems": 20
+          }
+        },
+        "example": {
+          "items": [
+            {
+              "candidateRef": "cand_D0J6",
+              "shared": ["carving","photos"],
+              "levelGap": 0,
+              "safetyRef": "safe_W7XA",
+              "alias": "Yuki",
+              "level": "steady",
+              "gear": "board",
+              "languages": ["zh","en","ja"],
+              "badge": "orange",
+              "intent": "turns"
+            }
+          ]
+        }
+      },
+      "GrantInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["clientId","tripVersion","allow","consentVersion","accept"],
+        "properties": {
+          "clientId": {"$ref":"#/components/schemas/Id"},
+          "tripVersion": {"type":"integer","minimum":1},
+          "allow": {
+            "type": "array",
+            "items": {"type":"string","enum":["shortlist","draft"]},
+            "minItems": 1,
+            "maxItems": 2,
+            "uniqueItems": true,
+            "contains": {"const":"shortlist"}
+          },
+          "consentVersion": {"$ref":"#/components/schemas/Id"},
+          "accept": {"type":"boolean","const":true}
+        },
+        "example": {
+          "clientId": "client_S5FX",
+          "tripVersion": 1,
+          "allow": ["shortlist","draft"],
+          "consentVersion": "basis_v1",
+          "accept": true
+        }
+      },
+      "Grant": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["delegationId","tripId","tripVersion","allow","expiresAt"],
+        "properties": {
+          "delegationId": {"$ref":"#/components/schemas/Id"},
+          "tripId": {"$ref":"#/components/schemas/Id"},
+          "tripVersion": {"type":"integer","minimum":1},
+          "allow": {
+            "type": "array",
+            "items": {"type":"string","enum":["shortlist","draft"]},
+            "minItems": 1,
+            "maxItems": 2,
+            "uniqueItems": true,
+            "contains": {"const":"shortlist"}
+          },
+          "expiresAt": {"type":"string","format":"date-time"}
+        },
+        "example": {
+          "delegationId": "agent_71F9",
+          "tripId": "trip_A5X7",
+          "tripVersion": 1,
+          "allow": ["shortlist","draft"],
+          "expiresAt": "2027-01-15T17:30:00Z"
+        }
+      },
+      "AgentCandidate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["candidateRef","shared","levelGap"],
+        "properties": {
+          "candidateRef": {"$ref":"#/components/schemas/Id"},
+          "shared": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/Interest"},
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true
+          },
+          "levelGap": {"type":"integer","minimum":0,"maximum":1}
+        },
+        "example": {"candidateRef":"cand_D0J6","shared":["carving","photos"],"levelGap":0}
+      },
+      "AgentList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/AgentCandidate"},
+            "minItems": 0,
+            "maxItems": 3
+          }
+        },
+        "example": {"items":[{"candidateRef":"cand_D0J6","shared":["carving","photos"],"levelGap":0}]}
+      },
+      "DraftInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["candidateRef","activity"],
+        "properties": {
+          "candidateRef": {"$ref":"#/components/schemas/Id"},
+          "activity": {"$ref":"#/components/schemas/Interest"}
+        },
+        "example": {"candidateRef":"cand_D0J6","activity":"carving"}
+      },
+      "Draft": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["draftId","candidateRef","activity","language"],
+        "properties": {
+          "draftId": {"$ref":"#/components/schemas/Id"},
+          "candidateRef": {"$ref":"#/components/schemas/Id"},
+          "activity": {"$ref":"#/components/schemas/Interest"},
+          "language": {"$ref":"#/components/schemas/Language"}
+        },
+        "example": {"draftId":"draft_Q5X7","candidateRef":"cand_D0J6","activity":"carving","language":"zh"}
+      },
+      "Drafts": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items"],
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Draft"},"minItems":0,"maxItems":3}
+        },
+        "example": {
+          "items": [{"draftId":"draft_Q5X7","candidateRef":"cand_D0J6","activity":"carving","language":"zh"}]
+        }
+      },
+      "InviteInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tripVersion","candidateRef","activity","consentVersion","accept"],
+        "properties": {
+          "tripVersion": {"type":"integer","minimum":1},
+          "candidateRef": {"$ref":"#/components/schemas/Id"},
+          "draftId": {"$ref":"#/components/schemas/Id"},
+          "activity": {"$ref":"#/components/schemas/Interest"},
+          "consentVersion": {"$ref":"#/components/schemas/Id"},
+          "accept": {"type":"boolean","const":true}
+        },
+        "example": {
+          "tripVersion": 1,
+          "candidateRef": "cand_D0J6",
+          "draftId": "draft_Q5X7",
+          "activity": "carving",
+          "consentVersion": "basis_v1",
+          "accept": true
+        }
+      },
+      "Invitation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["invitationId","tripId","direction","activity","peer"],
+        "properties": {
+          "invitationId": {"$ref":"#/components/schemas/Id"},
+          "tripId": {"$ref":"#/components/schemas/Id"},
+          "direction": {"type":"string","enum":["sent","received"]},
+          "activity": {"$ref":"#/components/schemas/Interest"},
+          "peer": {"$ref":"#/components/schemas/Candidate"}
+        },
+        "example": {
+          "invitationId": "invite_Z091",
+          "tripId": "trip_A5X7",
+          "direction": "sent",
+          "activity": "carving",
+          "peer": {
+            "candidateRef": "cand_D0J6",
+            "shared": ["carving","photos"],
+            "levelGap": 0,
+            "safetyRef": "safe_W7XA",
+            "alias": "Yuki",
+            "level": "steady",
+            "gear": "board",
+            "languages": ["zh","en","ja"],
+            "badge": "orange",
+            "intent": "turns"
+          }
+        }
+      },
+      "Inbox": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["pending","matchIds"],
+        "properties": {
+          "pending": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/Invitation"},
+            "minItems": 0,
+            "maxItems": 20
+          },
+          "matchIds": {
+            "type": "array",
+            "items": {"$ref":"#/components/schemas/Id"},
+            "minItems": 0,
+            "maxItems": 20,
+            "uniqueItems": true
+          }
+        },
+        "example": {
+          "pending": [
+            {
+              "invitationId": "invite_Z091",
+              "tripId": "trip_A5X7",
+              "direction": "sent",
+              "activity": "carving",
+              "peer": {
+                "candidateRef": "cand_D0J6",
+                "shared": ["carving","photos"],
+                "levelGap": 0,
+                "safetyRef": "safe_W7XA",
+                "alias": "Yuki",
+                "level": "steady",
+                "gear": "board",
+                "languages": ["zh","en","ja"],
+                "badge": "orange",
+                "intent": "turns"
+              }
+            }
+          ],
+          "matchIds": []
+        }
+      },
+      "Reply": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["answer","consentVersion","accept"],
+            "properties": {
+              "answer": {"type":"string","enum":["accept"]},
+              "consentVersion": {"$ref":"#/components/schemas/Id"},
+              "accept": {"type":"boolean","const":true}
+            },
+            "example": {"answer":"accept","consentVersion":"basis_v1","accept":true}
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["answer"],
+            "properties": {"answer":{"type":"string","enum":["decline"]}},
+            "example": {"answer":"decline"}
+          }
+        ],
+        "example": {"answer":"accept","consentVersion":"basis_v1","accept":true}
+      },
+      "ReplyResult": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status","matchId"],
+            "properties": {
+              "status": {"type":"string","enum":["matched"]},
+              "matchId": {"$ref":"#/components/schemas/Id"}
+            },
+            "example": {"status":"matched","matchId":"match_B30F"}
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status"],
+            "properties": {"status":{"type":"string","enum":["closed"]}},
+            "example": {"status":"closed"}
+          }
+        ],
+        "example": {"status":"matched","matchId":"match_B30F"}
+      },
+      "ProfilePermit": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["shareId","fields","expiresAt"],
+        "properties": {
+          "shareId": {"$ref":"#/components/schemas/Id"},
+          "fields": {
+            "type": "array",
+            "items": {"type":"string","enum":["experience","pace","habits"]},
+            "minItems": 3,
+            "maxItems": 3,
+            "uniqueItems": true
+          },
+          "expiresAt": {"type":"string","format":"date-time"}
+        },
+        "example": {
+          "shareId": "share_H32A",
+          "fields": ["experience","pace","habits"],
+          "expiresAt": "2027-01-16T04:00:00Z"
+        }
+      },
+      "Quote": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["shareId","fields","expiresAt","amountMinor","currency","quoteId"],
+        "properties": {
+          "shareId": {"$ref":"#/components/schemas/Id"},
+          "fields": {
+            "type": "array",
+            "items": {"type":"string","enum":["experience","pace","habits"]},
+            "minItems": 3,
+            "maxItems": 3,
+            "uniqueItems": true
+          },
+          "expiresAt": {"type":"string","format":"date-time"},
+          "amountMinor": {"type":"integer","minimum":1},
+          "currency": {"type":"string","enum":["CNY"]},
+          "quoteId": {"$ref":"#/components/schemas/Id"}
+        },
+        "example": {
+          "shareId": "share_H32A",
+          "fields": ["experience","pace","habits"],
+          "expiresAt": "2027-01-16T04:00:00Z",
+          "amountMinor": 600,
+          "currency": "CNY",
+          "quoteId": "quote_X715"
+        }
+      },
+      "ProfileInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["experience","pace","habits","consentVersion","accept"],
+        "properties": {
+          "experience": {"type":"string","enum":["first","twoToThree","fourToFive","more"]},
+          "pace": {"type":"string","enum":["relaxed","breaks","sport"]},
+          "habits": {"type":"string","enum":["askBeforePhoto","coffee","views","compareTurns"]},
+          "consentVersion": {"$ref":"#/components/schemas/Id"},
+          "accept": {"type":"boolean","const":true}
+        },
+        "example": {
+          "experience": "fourToFive",
+          "pace": "breaks",
+          "habits": "askBeforePhoto",
+          "consentVersion": "basis_v1",
+          "accept": true
+        }
+      },
+      "Profile": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["experience","pace","habits","expiresAt"],
+        "properties": {
+          "experience": {"type":"string","enum":["first","twoToThree","fourToFive","more"]},
+          "pace": {"type":"string","enum":["relaxed","breaks","sport"]},
+          "habits": {"type":"string","enum":["askBeforePhoto","coffee","views","compareTurns"]},
+          "expiresAt": {"type":"string","format":"date-time"}
+        },
+        "example": {
+          "experience": "fourToFive",
+          "pace": "breaks",
+          "habits": "askBeforePhoto",
+          "expiresAt": "2027-01-16T04:00:00Z"
+        }
+      },
+      "Exchange": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["exchangeId","channel","status","direction","expiresAt"],
+        "properties": {
+          "exchangeId": {"$ref":"#/components/schemas/Id"},
+          "channel": {"type":"string","enum":["wechat","whatsapp"]},
+          "status": {"type":"string","enum":["waiting","declined","open","withdrawn","cancelled"]},
+          "direction": {"type":"string","enum":["sent","received"]},
+          "expiresAt": {"type":"string","format":"date-time"}
+        },
+        "example": {
+          "exchangeId": "offer_P5F7",
+          "channel": "wechat",
+          "status": "waiting",
+          "direction": "sent",
+          "expiresAt": "2027-01-16T04:00:00Z"
+        }
+      },
+      "Match": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["matchId","expiresAt","peer","myPermit","theirQuote","canReadProfile","exchange","channels"],
+        "properties": {
+          "matchId": {"$ref":"#/components/schemas/Id"},
+          "expiresAt": {"type":"string","format":"date-time"},
+          "peer": {"$ref":"#/components/schemas/Candidate"},
+          "myPermit": {"oneOf":[{"$ref":"#/components/schemas/ProfilePermit"},{"type":"null"}]},
+          "theirQuote": {"oneOf":[{"$ref":"#/components/schemas/Quote"},{"type":"null"}]},
+          "canReadProfile": {"type":"boolean"},
+          "exchange": {"oneOf":[{"$ref":"#/components/schemas/Exchange"},{"type":"null"}]},
+          "channels": {
+            "type": "array",
+            "items": {"type":"string","enum":["wechat","whatsapp"]},
+            "minItems": 0,
+            "maxItems": 2,
+            "uniqueItems": true
+          }
+        },
+        "example": {
+          "matchId": "match_B30F",
+          "expiresAt": "2027-01-16T04:00:00Z",
+          "peer": {
+            "candidateRef": "cand_D0J6",
+            "shared": ["carving","photos"],
+            "levelGap": 0,
+            "safetyRef": "safe_W7XA",
+            "alias": "Yuki",
+            "level": "steady",
+            "gear": "board",
+            "languages": ["zh","en","ja"],
+            "badge": "orange",
+            "intent": "turns"
+          },
+          "myPermit": null,
+          "theirQuote": {
+            "shareId": "share_H32A",
+            "fields": ["experience","pace","habits"],
+            "expiresAt": "2027-01-16T04:00:00Z",
+            "amountMinor": 600,
+            "currency": "CNY",
+            "quoteId": "quote_X715"
+          },
+          "canReadProfile": false,
+          "exchange": null,
+          "channels": ["wechat","whatsapp"]
+        }
+      },
+      "OrderInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["quoteId","shareId","provider","consentVersion","accept"],
+        "properties": {
+          "quoteId": {"$ref":"#/components/schemas/Id"},
+          "shareId": {"$ref":"#/components/schemas/Id"},
+          "provider": {"type":"string","enum":["wechat_jsapi"]},
+          "consentVersion": {"$ref":"#/components/schemas/Id"},
+          "accept": {"type":"boolean","const":true}
+        },
+        "example": {
+          "quoteId": "quote_X715",
+          "shareId": "share_H32A",
+          "provider": "wechat_jsapi",
+          "consentVersion": "basis_v1",
+          "accept": true
+        }
+      },
+      "Order": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["orderId","status","amountMinor","currency","access"],
+        "properties": {
+          "orderId": {"$ref":"#/components/schemas/Id"},
+          "status": {"type":"string","enum":["pending","paid","closed","refunding","refunded","review"]},
+          "amountMinor": {"type":"integer","minimum":1},
+          "currency": {"type":"string","enum":["CNY"]},
+          "access": {"type":"string","enum":["locked","available","expired","withdrawn"]}
+        },
+        "example": {
+          "orderId": "order_G45J",
+          "status": "paid",
+          "amountMinor": 600,
+          "currency": "CNY",
+          "access": "available"
+        }
+      },
+      "Checkout": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["order","checkoutRef"],
+        "properties": {
+          "order": {"$ref":"#/components/schemas/Order"},
+          "checkoutRef": {"$ref":"#/components/schemas/Id"}
+        },
+        "example": {
+          "order": {
+            "orderId": "order_G45J",
+            "status": "pending",
+            "amountMinor": 600,
+            "currency": "CNY",
+            "access": "locked"
+          },
+          "checkoutRef": "sandbox_DO_NOT_PAY"
+        }
+      },
+      "Refund": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reason"],
+        "properties": {"reason":{"type":"string","enum":["notDelivered","withdrawn","duplicate","other"]}},
+        "example": {"reason":"notDelivered"}
+      },
+      "ExchangeInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["channel","contactRef","consentVersion","accept"],
+        "properties": {
+          "channel": {"type":"string","enum":["wechat","whatsapp"]},
+          "contactRef": {"$ref":"#/components/schemas/Id"},
+          "consentVersion": {"$ref":"#/components/schemas/Id"},
+          "accept": {"type":"boolean","const":true}
+        },
+        "example": {"channel":"wechat","contactRef":"vault_SAMPLE_A","consentVersion":"basis_v1","accept":true}
+      },
+      "ExchangeReply": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["answer","channel","contactRef","consentVersion","accept"],
+            "properties": {
+              "answer": {"type":"string","enum":["accept"]},
+              "channel": {"type":"string","enum":["wechat","whatsapp"]},
+              "contactRef": {"$ref":"#/components/schemas/Id"},
+              "consentVersion": {"$ref":"#/components/schemas/Id"},
+              "accept": {"type":"boolean","const":true}
+            },
+            "example": {
+              "answer": "accept",
+              "channel": "wechat",
+              "contactRef": "vault_SAMPLE_B",
+              "consentVersion": "basis_v1",
+              "accept": true
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["answer"],
+            "properties": {"answer":{"type":"string","enum":["decline"]}},
+            "example": {"answer":"decline"}
+          }
+        ],
+        "example": {"answer":"decline"}
+      },
+      "Contact": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["channel","peerContact","expiresAt"],
+        "properties": {
+          "channel": {"type":"string","enum":["wechat","whatsapp"]},
+          "peerContact": {"type":"string","minLength":1,"maxLength":64,"description":"仅本人主动查看时返回。示例不可用于联系。"},
+          "expiresAt": {"type":"string","format":"date-time"}
+        },
+        "example": {"channel":"wechat","peerContact":"〈演示 · 无效〉","expiresAt":"2027-01-16T04:00:00Z"}
+      },
+      "SafetyInput": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["safetyRef","action"],
+            "properties": {
+              "safetyRef": {"$ref":"#/components/schemas/Id"},
+              "action": {"type":"string","enum":["block"]}
+            },
+            "example": {"safetyRef":"safe_W7XA","action":"block"}
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["safetyRef","action","reason"],
+            "properties": {
+              "safetyRef": {"$ref":"#/components/schemas/Id"},
+              "action": {"type":"string","enum":["reportAndBlock"]},
+              "reason": {"type":"string","enum":["spam","harassment","underage","other"]}
+            },
+            "example": {"safetyRef":"safe_W7XA","action":"reportAndBlock","reason":"spam"}
+          }
+        ],
+        "example": {"safetyRef":"safe_W7XA","action":"reportAndBlock","reason":"harassment"}
+      },
+      "SafetyReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["caseId","blocked"],
+        "properties": {"caseId":{"$ref":"#/components/schemas/Id"},"blocked":{"type":"boolean","const":true}},
+        "example": {"caseId":"case_EF12","blocked":true}
+      },
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status","title","code","requestId"],
+        "properties": {
+          "status": {"type":"integer","enum":[400,401,403,404,409,410,422,429,500,503]},
+          "title": {"type":"string","minLength":1,"maxLength":64},
+          "code": {
+            "type": "string",
+            "enum": [
+              "bad_input",
+              "session_expired",
+              "permission_denied",
+              "not_found",
+              "stale",
+              "conflict",
+              "expired",
+              "not_eligible",
+              "limited",
+              "internal_error",
+              "unavailable"
+            ]
+          },
+          "requestId": {"$ref":"#/components/schemas/Id"}
+        },
+        "example": {"status":409,"title":"授权已变化，请刷新后重试。","code":"stale","requestId":"trace_5V71"}
+      }
+    }
+  }
+}

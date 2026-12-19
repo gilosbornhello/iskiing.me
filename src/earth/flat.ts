@@ -1,5 +1,6 @@
+import { localize } from '../i18n/core'
 import { Chart, LabelSpace, gridStep, initialChart, type Point, type Bounds } from './chart'
-import { clamp, deg, fmt, measure, plain, wrap, type Area, type Geo } from './geo'
+import { display, clamp, deg, fmt, measure, plain, wrap, type Area, type Geo } from './geo'
 import { type Ground, type SkiLine } from './ground'
 import { Reference } from './layers'
 import { zone } from './regions'
@@ -187,9 +188,9 @@ export class FlatMap{
       }
       const head=areas[0]
       const closest=n===1?head:areas.find(a=>a.named)??head
-      const title=n===1&&!world?head.name:world?key:
+      const title=n===1&&!world?display(head):world?key:
         areas.every(a=>a.region===head.region)&&head.region?head.region:
-        areas.every(a=>a.code===head.code)?head.country:closest.name
+        areas.every(a=>a.code===head.code)?head.country:display(closest)
       this.marks.push({key:'g'+key,location:{x:x/n,y:y/n},caption:title,
         count:n>1?n:0,hit:()=>n>1?this.hooks.group(areas):this.hooks.area(head)})
     }
@@ -202,7 +203,7 @@ export class FlatMap{
     this.bunches()
     if(this.selected&&(!this.ground||this.node.closest('[data-mode]')?.getAttribute('data-mode')!=='trace'||stops)){
       const a=this.selected
-      marks.unshift({key:'focus'+a.id,location:c.xy(a),caption:a.name,active:true,hit:()=>this.hooks.area(a)})
+      marks.unshift({key:'focus'+a.id,location:c.xy(a),caption:display(a),active:true,hit:()=>this.hooks.area(a)})
     }
     if(stops){
       const focus=stops.focus
@@ -237,7 +238,8 @@ export class FlatMap{
     if(small&&c.height>=350)space.hold([0,0,c.width-60,47])
     const used=new Set<string>()
     for(const marker of marks){
-      const {location:p,count,caption,key,hit}=marker
+      const {location:p,count,key,hit}=marker
+      const caption=localize(marker.caption)
       if(!c.contains(p,0))continue
       const max=small?118:205
       const w=Math.min(max+(count?23:0),Math.max(52,Math.ceil(g.measureText(caption).width)+(count?(small?53:62)+fmt(count).length*8:46)))

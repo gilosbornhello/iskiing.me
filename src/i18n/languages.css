@@ -1,0 +1,13 @@
+[data-lang-slot]{display:inline-flex;align-items:center;flex:none;line-height:1.1}
+[data-lang-slot] .locale-switch{position:relative;display:inline-flex;gap:5px;align-items:center;justify-content:center;height:40px;min-width:44px;max-width:130px;padding-inline:10px;font:650 13px/1.15 system-ui,sans-serif;border:1px solid color-mix(in srgb,currentColor 24%,transparent);border-radius:28px;white-space:nowrap;cursor:pointer;letter-spacing:0;color:inherit;box-sizing:border-box}
+[data-lang-slot] .locale-switch span{color:inherit;font:inherit;margin:0}
+[data-lang-slot] .locale-switch svg{display:block;flex:none;width:18px;height:18px}
+[data-lang-slot] .locale-switch select{position:absolute;inset:0;display:block;opacity:0;width:100%;height:100%;min-width:0;min-height:0;padding:0;margin:0;cursor:pointer;appearance:auto;font:16px system-ui,sans-serif}
+[data-lang-slot] .locale-switch:focus-within{outline:3px solid #48b7ff;outline-offset:3px}
+@media(hover:hover){[data-lang-slot] .locale-switch:hover{background:#84bde324}}
+.is-mark{direction:ltr;unicode-bidi:isolate}
+html[lang=ar] :is(h1,h2,h3,h4,button,.c-kicker,.e-sup){letter-spacing:normal}
+html[lang=ar] .is-mark b{letter-spacing:-.06em}
+html[lang=ar] :is(input[type=search],textarea){text-align:start}
+html[lang=ar] :is(.load-number,.load-track,.load-logo){direction:ltr}
+@media(max-width:460px){.e-tools [data-lang-slot] .locale-switch{border:0;flex-direction:column;gap:2px;padding:0;min-width:38px;font-size:10px}}

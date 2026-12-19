@@ -1,4 +1,5 @@
 import type { Vector } from '../data/resorts'
+import { lang, localize, t } from '../i18n/core'
 import type { HeightField } from '../scene/field'
 import { compact, sideName, type Directory, type ResortSide } from './domain'
 import type { Roof } from './settlement'
@@ -135,12 +136,12 @@ export function mapPlaces(dir:Directory,field:HeightField,rows:MapPlace[]):Place
     position[1]=field.at(x,z,position[1])
     const line=dir.lines.get(key)
     if(line?.level!=='lift'||!Number.isFinite(distance))continue
-    const station=line.label+' '+(at?'上站':'下站')
-    const near=distance<10?'不足 10 米':'约 '+distance+' 米'
+    const station=t(at ? '{line} 上站' : '{line} 下站',{line:line.label})
+    const near=distance<10?t('不足 10 米'):t('约 {distance} 米',{distance})
     const id='map-'+osm[0]+osm.split('/')[1]
     results.push({
-      id,title,side:dir.id,kind:placeTypes[type]??'spot',location:type+' · '+station,
-      note:(alias?alias+'。':'')+'距'+station+'的直线距离'+near+'。这是图上最近的上山线站点。',
+      id,title,side:dir.id,kind:placeTypes[type]??'spot',location:localize(type)+' · '+station,
+      note:(alias?alias+(lang==='zh'||lang==='ja'?'。':'. '):'')+t('距{station}的直线距离{near}。这是图上最近的上山线站点。',{station,near}),
       reference:'图钉来自公开地图。站点和地标之间可能隔着山坡，入口及营业情况请向雪场核实。',
       refs:['osm',['Protomaps · 地图数据','https://docs.protomaps.com/basemaps/downloads']],
       route:key,osm,anchor:osm,geo:[lon,lat],position,
@@ -175,7 +176,7 @@ export function featuredPlaces(dir: Directory, field: HeightField, stop: Stop) {
         place.progress = at
         place.route = key
         place.anchor = 'station-'+key+'-'+at
-        place.reference = '图钉仅标注'+line.label+(at ? '上站' : '下站')+'片区，具体入口请看现场指引。'
+        place.reference = t('图钉仅标注{line}{station}片区，具体入口请看现场指引。',{line:line.label,station:t(at ? '上站' : '下站')})
         place.refs = [...place.refs,'ski']
       }
     }
@@ -200,7 +201,7 @@ export function places(dir: Directory, field: HeightField) {
       list.push(place)
     }
   }
-  const selected = dir.sides.includes('genting') ? dir.runs.filter(l => /U\s*型|坡面障碍|平行大回转|雪上技巧/.test(l.label)) : []
+  const selected = dir.sides.includes('genting') ? dir.runs.filter(l => /U\s*型|坡面障碍|平行大回转|雪上技巧/.test(l.original)) : []
   for (const line of selected) {
     const position = line.point(.5)
     const title = line.item.name.split(',')[0]
@@ -228,6 +229,10 @@ export function places(dir: Directory, field: HeightField) {
 
 export function findPlaces(list: Place[], kind: PlaceFilter, text: string, side: ResortSide|'all' = 'all') {
   const q = compact(text)
-  return list.filter(p => (kind === 'all' || p.kind === kind) && (side === 'all' || p.side === side) &&
-    compact([p.title,p.note,p.query,p.location,sideName(p.side),categories[p.kind]].join(' ')).includes(q))
+  return list.filter(p => {
+    if ((kind !== 'all' && p.kind !== kind) || (side !== 'all' && p.side !== side)) return false
+    if (!q) return true
+    const keys = [p.title,p.note,p.query ?? '',p.location,sideName(p.side),categories[p.kind]]
+    return compact(keys.join(' ')).includes(q) || (lang!=='zh' && compact(keys.map(localize).join(' ')).includes(q))
+  })
 }

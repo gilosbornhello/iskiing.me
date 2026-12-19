@@ -1,4 +1,5 @@
 import { pageTitle } from '../brand'
+import { lang, localize, t } from '../i18n/core'
 import type { TimeOfDay } from '../scene/world'
 import { gateSheet, information, weather } from './chrome'
 import type { Difficulty, Line, Tab } from './domain'
@@ -30,7 +31,7 @@ export class Actions {
     const {links,dir,selection,plan,popups} = this.panel
     if (action === 'share') {
       const name = plan.active ? '联滑路线' : selection.line?.label ?? selection.place?.title ?? '雪场地图'
-      void popups.share(pageTitle(dir.name+' · '+name),links.href('mountain',this.panel.location()))
+      void popups.share(localize(pageTitle(localize(dir.name)+' · '+localize(name))),links.href('mountain',this.panel.location()))
       return true
     }
     if (action === 'navigate') {
@@ -64,7 +65,7 @@ export class Actions {
     const {account,dir,selection,links,popups} = this.panel
     if (action === 'favorite' || action === 'save-line') {
       const route = action === 'save-line' ? selection.line : undefined
-      const saved = account.toggleFavorite({resort:dir.id,name:dir.name,route:route?.key,routeName:route?.label})
+      const saved = account.toggleFavorite({resort:dir.id,name:dir.name,route:route?.key,routeName:route?.original})
       popups.say((saved ? '已收藏 · ' : '已移除 · ')+(route?.label ?? dir.name))
       this.refresh(true,false)
     } else if (action === 'music') {
@@ -188,9 +189,12 @@ export class Actions {
       if (action === 'limit') {
         const removed = [start && start !== plan.request.start && '起点',
           end && !plan.request.end && '终点',through && !plan.request.through && '联滑口'].filter(Boolean)
-        if (removed.length) popups.say(removed.join('、')+'超出难度，已重设')
+        if (removed.length) {
+          const separator = lang==='ar' ? '، ' : lang==='zh'||lang==='ja' ? '、' : ', '
+          popups.say(t('{items}超出难度，已重设',{items:removed.map(value => t(String(value))).join(separator)}))
+        }
         else if (plan.mode === 'custom' && previous > (plan.trip?.legs.length ?? 0))
-          popups.say('后续路线超出难度，保留前 '+plan.trip!.legs.length+' 段')
+          popups.say(t('后续路线超出难度，保留前 {n} 段',{n:plan.trip!.legs.length}))
       }
       this.refresh(['add','remove','trip','until'].includes(action))
       if (action === 'add' || action === 'remove')

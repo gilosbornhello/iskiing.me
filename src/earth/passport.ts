@@ -68,7 +68,7 @@ function displayLog(r:RunResult,name:string){
   const line=r.lifts?'搭乘缆车':r.mode==='race'?r.complete?medalNames[r.medal]+' · '+r.gates+'/8 门':'旗门训练':r.complete?'完整下滑':'区间滑行'
   return `<div><a href="${url('mountain',r.resort,{route:r.route})}">
     ${icon(r.lifts?'cable':r.mode==='race'?'flag':r.gear)}
-    <span>${plain(name)} · ${plain(r.routeName||r.route)}<small>${date.getMonth()+1}/${date.getDate()} · ${line}${r.distance?' · '+gearNames[r.gear]+' · '+Math.round(r.distance)+' m · '+fmt(r.score)+' 分':''}</small></span>${icon('next',16)}</a></div>`
+    <span>${plain(name)} · ${plain(r.routeName||r.route)}<small>${date.getMonth()+1}/${date.getDate()} · ${line}${r.distance?' · '+gearNames[r.gear]+' · '+Math.round(r.distance)+' m · '+fmt(r.score)+' 积分':''}</small></span>${icon('next',16)}</a></div>`
 }
 export function passport(panel:Surface){
   const {el,portal:p}=panel
@@ -200,7 +200,7 @@ export function challenge(panel:Surface){
     <div class="p-podium">${[['bronze','铜牌',4],['silver','银牌',6],['gold','金牌',8]].map(([k,title,n])=>
       `<div class="${k}">${icon('medal',27)}<b>${title}</b><small>穿过 ${n} 门</small></div>`).join('')}</div>
     <p class="p-explain">在每组同色旗杆之间滑过，连续过门和速度都有加分。短雪道会自动分圈，起点会显示实际赛程。</p>
-    ${best?`<div class="p-best">${icon('flag',18)}本站最佳　${best.gates} / 8 门 · ${fmt(best.score)} 分 · ${best.duration.toFixed(2)} s</div>`:''}
+    ${best?`<div class="p-best">${icon('flag',18)}本站最佳　${best.gates} / 8 门 · ${fmt(best.score)} 积分 · ${best.duration.toFixed(2)} s</div>`:''}
     ${preferences(p)}
     <div class="p-row"><button class="p-line" data-section="search">${icon('search',17)}换雪场</button>
       <a class="p-main" data-race href="${p.launch('race')}">${icon('play',16)}前往起点</a></div>

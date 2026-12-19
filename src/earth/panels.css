@@ -247,3 +247,10 @@ body[data-app=earth][data-panel]{overflow:hidden}
  .p-switch{padding:8px 0}
  .p-reading nav{padding:8px 0}
 }
+
+.p-head h2{margin:0;margin-inline-end:auto}
+@media(max-width:520px){
+ .p-head{gap:6px}
+ .p-head h2{font-size:clamp(16px,4.6vw,19px);line-height:1.25}
+ .p-head [data-lang-slot] .locale-switch{padding-inline:6px;font-size:11px}
+}

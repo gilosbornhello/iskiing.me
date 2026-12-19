@@ -1,30 +1,31 @@
 import { Vector3 } from 'three'
+import { t } from '../i18n/core'
 import { isLift } from '../data/resorts'
 import { clamp } from '../scene/field'
 import { raceDistance } from './course'
-import { art, button, safe, shareUrl, short, titleOf, type Display } from './ui'
+import { art, button, distance, safe, shareUrl, titleOf, type Display } from './ui'
 
 export function segmentPanel(d:Display) {
   const s=d.session, g=s.guide
   const valid=[...g.net.items].filter(([key,item])=>s.mode==='play'||
     !isLift(item) && (g.net.length(key)>=raceDistance || key===g.key))
   const choices=valid.map(([key,item])=>
-    '<option value="'+safe(key)+'"'+(key===g.key?' selected':'')+'>'+safe(titleOf(item))+' · '+short(g.net.length(key))+'</option>').join('')
+    '<option value="'+safe(key)+'"'+(key===g.key?' selected':'')+'>'+safe(titleOf(item))+' · '+distance(g.net.length(key))+'</option>').join('')
   return `
-    <div class="rd-route-select"><select aria-label="选择线路">${choices}</select></div>
+    <div class="rd-route-select"><select aria-label="${t('选择线路')}">${choices}</select></div>
     <div class="rd-profile">
       <div><span>${art('mountain',16)}<output data-high></output></span><span data-now></span></div>
       <canvas width="936" height="194" aria-hidden="true"></canvas>
-      <input type="range" min="0" max="10000" aria-label="选择沿途起点">
-      <div><span>起点</span><button data-do="from-here">当前位置</button><span data-end></span></div>
+      <input type="range" dir="ltr" min="0" max="10000" aria-label="${t('选择沿途起点')}">
+      <div><span>${t('起点')}</span><button data-do="from-here">${t('当前位置')}</button><span data-end></span></div>
     </div>
     <div class="rd-cta">
       ${button('share','复制所选起点链接','link','分享起点')}
       ${button('new-route','从选定位置出发','play','出发','','rd-primary')}
     </div>
-    <div id="rd-share" hidden><label>复制此链接即可分享沿途起点
-        <input readonly aria-label="所选起点链接"></label></div>
-    <span class="rd-note">${s.mode==='race'?'旗门挑战只显示满足赛程的起点。':'滑块对应线路进度，曲线为模拟海拔。'}</span>`
+    <div id="rd-share" hidden><label>${t('复制此链接即可分享沿途起点')}
+        <input readonly dir="ltr" aria-label="${t('所选起点链接')}"></label></div>
+    <span class="rd-note">${t(s.mode==='race'?'旗门挑战只显示满足赛程的起点。':'滑块对应线路进度，曲线为模拟海拔。')}</span>`
 }
 
 export function selection(dialog:HTMLDialogElement) {
@@ -54,14 +55,14 @@ export function mountProfile(d:Display,dialog:HTMLDialogElement) {
     const x=(t:number)=>17+t*(w-34)
     const y=(z:number)=>h-15-(z-low)/Math.max(1,high-low)*(h-32)
     const now=path.get(length*choice.at,v)
-    const before=short(length*choice.at), remaining=short(length*(1-choice.at))
-    panel.querySelector('[data-high]')!.textContent='海拔 '+Math.round(now.y+altitude).toLocaleString()+' m'
-    panel.querySelector('[data-now]')!.textContent='距起点 '+before+' · 余 '+remaining
-    panel.querySelector('[data-end]')!.textContent=short(length)
-    slider.setAttribute('aria-valuetext',before+'，剩余 '+remaining)
+    const before=distance(length*choice.at), remaining=distance(length*(1-choice.at))
+    panel.querySelector('[data-high]')!.textContent=t('海拔 {altitude} m',{altitude:Math.round(now.y+altitude).toLocaleString()})
+    panel.querySelector('[data-now]')!.textContent=t('距起点 {before} · 余 {left}',{before,left:remaining})
+    panel.querySelector('[data-end]')!.textContent=distance(length)
+    slider.setAttribute('aria-valuetext',t('{before}，剩余 {left}',{before,left:remaining}))
     dialog.querySelector<HTMLInputElement>('#rd-share input')!.value=shareUrl(d,choice)
     const label=dialog.querySelector('[data-do=share] span')!
-    label.textContent='分享起点'
+    label.textContent=t('分享起点')
     c.clearRect(0,0,w,h)
     c.beginPath()
     for (let i=1;i<4;i++) { c.moveTo(x(i/4),7); c.lineTo(x(i/4),h-7) }

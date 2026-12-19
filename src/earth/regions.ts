@@ -1,5 +1,6 @@
+import { localize } from '../i18n/core'
 import { stories } from '../data/stories'
-import { city, continent, searchKey, type Area, type Geo, wrap } from './geo'
+import { display, city, continent, searchKey, type Area, type Geo, wrap } from './geo'
 import type { GlobalCatalog } from '../global/catalog'
 
 export const filters=['全部','初级','中级','高级及以上','夜滑','室内','有索道'] as const
@@ -60,8 +61,8 @@ const keys=new WeakMap<Area,{head:string[],more:string[],where:string}>()
 function index(a:Area){
   if(!keys.has(a)){
     const card=stories[a.id]
-    const head=[a.name,a.id,a.local,...(card?[card.name,card.english]:[])].map(searchKey)
-    const more=[...a.aliases,card?.region,a.simulation==='air'?'直升机 heli-ski':undefined,pinyin[a.id],continent(a.code),zone(a)].filter((v):v is string=>!!v).map(searchKey)
+    const head=[a.name,a.id,a.local,display(a),...(card?[card.name,card.english]:[])].map(searchKey)
+    const more=[...a.aliases,card?.region,a.simulation==='air'?'直升机 heli-ski':undefined,pinyin[a.id],continent(a.code),zone(a),localize(continent(a.code)),localize(zone(a)),a.country,a.region,a.city].filter((v):v is string=>!!v).map(searchKey)
     keys.set(a,{head,more,where:searchKey(city(a))})
   }
   return keys.get(a)!

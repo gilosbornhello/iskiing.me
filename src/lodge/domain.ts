@@ -3,6 +3,7 @@ import type { GlobalSite as Site, RunInfo, LiftInfo } from '../global/site'
 import { Way, clamp } from '../scene/field'
 import { createNetwork, type Network } from './network'
 import { regions } from './regions.generated'
+import { lang, localize, tags } from '../i18n/core'
 
 export type ResortSide = 'wanlong' | 'genting'
 export type Tab = 'runs' | 'lifts' | 'places' | 'guide'
@@ -21,12 +22,12 @@ const lifts: Record<string,string> = {
   magic_carpet:'魔毯', 't-bar':'T 形拖牵', 'j-bar':'J 形拖牵', railway:'轨道列车', platter:'盘式拖牵',
   airlift:'模拟直升机', rope_tow:'绳索拖牵', drag_lift:'拖牵', funicular:'地面缆车',
 }
-const compare = new Intl.Collator('zh-Hans', {numeric:true,sensitivity:'base'})
+const compare = new Intl.Collator(tags[lang], {numeric:true,sensitivity:'base'})
 export const compact = (v: string) => v.toLowerCase().normalize('NFKD')
-  .replace(/[\u0300-\u036f]/g,'').replace(/[\s·/,，._'’-]/g,'')
-export const meters = (value: number) => Math.round(value).toLocaleString('en-US') + ' m'
+  .replace(/[\u0300-\u036f\u0640\u064b-\u065f\u0670]/g,'').replace(/[\s·/,，._'’-]/g,'')
+export const meters = (value: number) => Math.round(value).toLocaleString('en-US') + (lang==='ar' ? ' م' : ' m')
 export function km(value: number, decimals = 2) {
-  return value < 1000 ? meters(value) : (value/1000).toFixed(decimals)+' km'
+  return value < 1000 ? meters(value) : (value/1000).toFixed(decimals)+(lang==='ar'?' كم':' km')
 }
 
 function difficulty(item: Item, kind?: string) {
@@ -39,6 +40,7 @@ function difficulty(item: Item, kind?: string) {
 export class Line {
   readonly item: Item
   readonly key: string
+  readonly original: string
   readonly label: string
   readonly short: string
   readonly search: string
@@ -66,9 +68,12 @@ export class Line {
     const name = item.name.trim() || (isLift(item) ? '未命名上山线' : '未命名雪道')
     const number = !isLift(item) && !item.id.includes(' ') && !/^R\d+$/.test(item.id)
       && !/^(YW|WY)$/.test(item.id) && !name.toLowerCase().startsWith(item.id.toLowerCase()) ? item.id+' ' : ''
-    this.label = number + name
-    this.short = isLift(item) ? name : number + name.split(/[（/(,]/)[0]
-    this.type = isLift(item) ? (info ? lifts[info.kind] ?? '上山线' : liftType(item)) : difficulties[this.difficulty]
+    this.original = number + name
+    const translated = localize(name)
+    this.label = number + translated
+    this.short = isLift(item) ? translated : number + translated.split(/[（/(,]/)[0]
+    const type = isLift(item) ? (info ? lifts[info.kind] ?? '上山线' : liftType(item)) : difficulties[this.difficulty]
+    this.type = localize(type)
     this.lit = info?.lit === true
     this.indoor = indoor
     this.distance = item.length && item.length > 0 ? item.length : this.spatial.length
@@ -76,13 +81,15 @@ export class Line {
     this.drop = indoor ? Math.round(relief) : isLift(item) ? Math.round(item.drop ?? relief)
       : Math.max(0,Math.round(item.top-item.bottom))
     this.angle = Math.round(Math.atan2(this.drop,path.length)*180/Math.PI)
-    this.search = compact([item.id, this.label, sideName(this.side), this.type,
-      this.lit ? '夜场照明' : '', !isLift(item) ? item.note : ''].join(' '))
+    // Keep local trail names and codes searchable after the language changes.
+    const terms = [item.id,this.original,sideName(this.side),type,this.lit ? '夜场照明' : '',!isLift(item) ? item.note : '']
+    this.search = compact(terms.join(' ') + (lang==='zh' ? '' :
+      [this.label,localize(sideName(this.side)),this.type,this.lit ? localize('夜场照明') : ''].join(' ')))
     const level = this.level
     const weight = level === 'intermediate' ? 5 : level === 'easy' ? 4 : level === 'advanced' ? 3 : 2
     this.priority = (isLift(item) ? 0 : weight*400) + Math.min(3000,this.distance)
       + (item.id === resort.hero || isLift(item) && item.id === resort.lift ? 1500 : 0)
-      - (this.label.includes('未命名') ? 2500 : 0)
+      - (this.original.includes('未命名') ? 2500 : 0)
   }
 
   point(t: number): Vector { return this.path.get(clamp(t)*this.path.length).toArray() }

@@ -1,4 +1,5 @@
 import { Vector3 } from 'three'
+import { t as translate } from '../i18n/core'
 import type { Atlas, Jump } from '../data/resorts'
 import { Way, clamp, ease, mix, tau } from '../scene/field'
 import { Rider } from '../scene/motion'
@@ -142,7 +143,7 @@ export class Skater {
     const trick=request!=='auto'?request:Math.abs(input.turn)>.31?'spin':input.push>.3?'flip':'grab'
     if (this.pipe?.active) {
       this.pipe.trick=trick
-      this.notify('离沿时'+trickNames[trick],'jump')
+      this.notify(translate('离沿时{trick}',{trick:translate(trickNames[trick])}),'jump')
       return true
     }
     this.launch(trick)
@@ -233,7 +234,7 @@ export class Skater {
       const points=this.s-this.sinceTrick>=12 && this.speed>2 ? trickScores[trick]:0
       this.style+=points
       if (points) this.sinceTrick=this.s
-      this.notify(trickNames[trick]+' 落地','land',points)
+      this.notify(translate('{trick} 落地',{trick:translate(trickNames[trick])}),'land',points)
     } else this.notify('平稳落地','land')
   }
 
@@ -317,7 +318,7 @@ export class Skater {
       this.lastKicker=undefined
       this.airLength=this.airTime=r.air=r.spin=r.flip=0
       this.active=undefined
-      this.notify('第 '+(this.lap+1)+' / '+this.race!.laps+' 圈','fork')
+      this.notify(translate('第 {lap} / {total} 圈',{lap:this.lap+1,total:this.race!.laps}),'fork')
     }
     if (Math.abs(this.x)>width) {
       const side=Math.sign(this.x)

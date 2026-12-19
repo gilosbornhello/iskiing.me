@@ -6,6 +6,12 @@
 
 在地球上挑一座雪场，沿山脊往下滑。到了路口可以拐进林道，也能换乘缆车，再从另一座山顶出发。手机和电脑都能玩，点开微信里的网页链接就能进入，无需注册或安装。
 
+**[1,000 座可玩雪场](https://www.iskiing.me/?view=world)** 覆盖 61 个国家和地区，共有 66,432 段雪道、13,718 条上山线。点首页数字即可看名单，每座都能看展播、跟滑、自动上下山和单板刻滑。[下载含体验链接的 CSV](https://www.iskiing.me/lodge/resorts.csv) · [收录与验收标准](docs/world.md)
+
+**[中文](https://www.iskiing.me/?lang=zh) · [English](https://www.iskiing.me/?lang=en) · [日本語](https://www.iskiing.me/?lang=ja) · [Español](https://www.iskiing.me/?lang=es) · [العربية](https://www.iskiing.me/?lang=ar)**。直接打开 [www.iskiing.me](https://www.iskiing.me/) 会根据网络出口所在国家或地区选择界面语言。没有匹配结果时依次采用浏览器偏好和英语。链接指定的语言只对当前访问生效，手选语言保存在当前浏览器，可随时切回「自动匹配」。部分雪场和缆车保留当地原名。
+
+[滑雪搭子五语演示](https://www.iskiing.me/?view=buddy)可用虚构行程体验本人或 Agent 筛选、互相同意、付费档案和自愿交换联系方式的流程。演示无真实配对、消息、扣款或第三方 Agent 接入。[产品设计](docs/buddy/README.md) · [工程方案](docs/buddy/implementation.md)
+
 | 从这里出发 | 试一试 |
 | --- | --- |
 | [跟她滑一趟](https://www.iskiing.me/carve/) | 从崇礼云顶「8C 向日葵」开始单板刻滑示范，滑动雪面就能接手。可把这个短链接发给微信好友。 |
@@ -14,7 +20,7 @@
 | [二世古雪场指南](https://www.iskiing.me/?view=mountain&resort=niseko&tab=guide) | 先看环游经过的上山线和雪道，再点进 [HANA1 咖啡馆](https://www.iskiing.me/?view=mountain&resort=niseko&tab=places&poi=map-n5442187779)找附近的缆车站 |
 | [中国首批 13 座雪场](docs/中国首批雪场.md) | 选择独立沙盘或平面图，点封面看 18 个镜头自动循环 |
 | [北大湖环游](https://www.iskiing.me/?view=loop&resort=beidahu&paused=0) | 到站自动换乘，下滑时可切换单板、双板和第一视角 |
-| [中国自运行名单](https://www.iskiing.me/?view=running&country=CN) | 查看 174 个场区，筛选空中索道、推荐连滑或专属展播 |
+| [中国可玩雪场](https://www.iskiing.me/?view=world&country=CN) | 71 座通过验收的独立雪场。另有[中国地图场区名录](https://www.iskiing.me/?view=running&country=CN)，可按设施筛选 |
 | [日落下的向日葵](https://www.iskiing.me/?view=play&resort=chongli&route=8C&gear=board&time=sunset&paused=0) | 单板出发，点雪板按钮或按 B 切换双板，保留当前位置 |
 | [双板旗门冲刺](https://www.iskiing.me/?view=race&resort=yunding&route=1A&gear=skis) | 在 500 米的赛道里尽量穿过 8 对旗门 |
 | [万龙到云顶](https://www.iskiing.me/?view=mountain&resort=chongli&planner=1&route=01&via=WY&to=8C&limit=2) | 预览联滑路线、上山次数和途经的雪道 |
@@ -36,7 +42,7 @@
 
 地球、地图、雪场和滑行都有独立入口。首次打开只加载当前画面需要的资源，进度条显示读取和准备阶段。首屏之后按需补充高清纹理、建筑和缆车。再次打开可以复用带版本的缓存。无法启用 WebGL 2 时可浏览平面地图，三维滑行需要设备支持 WebGL 2。
 
-**数据范围**　2026 年 12 月 16 日的快照覆盖 71 个国家和地区，4,833 个有下坡线的场区，按来源编号去重后有 93,251 段下坡线。场区包括联滑区、子场区和 738 个未具名片区。崇礼双场整合了万龙和密苑云顶。地形、人员、交通、连通性和运营状态用于模拟体验，请勿据此现场导航或判断是否开放。
+**地图资料**　2026 年 12 月 16 日的原始地图快照覆盖 71 个国家和地区，4,833 个有下坡线的场区，按来源编号去重后有 93,251 段下坡线。场区包括联滑区、子场区和 738 个未具名片区。首页只计通过验收的独立雪场，万龙和密苑云顶各计一次。地形、人员、交通、连通性和运营状态用于模拟体验，请勿据此现场导航或判断是否开放。
 
 [全球数据与来源](docs/全球雪场数据.md)　·　[雪场规划](docs/雪场规划.md)　·　[滑行模拟](docs/滑行模拟.md)　·　[启动与缓存](docs/启动与缓存.md)　·　[全球版验收](docs/全球版验收.md)　·　[部署说明](deploy/部署说明.md)
 

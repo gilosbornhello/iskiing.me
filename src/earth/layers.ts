@@ -1,3 +1,4 @@
+import { localize } from '../i18n/core'
 import { fetchBytes, unpack } from '../global/catalog'
 import { clamp, wrap } from './geo'
 import { gridStep, type Chart, type LabelSpace, type Bounds } from './chart'
@@ -137,10 +138,11 @@ export class Reference{
     const dark=this.satellite||chart.center.zoom<12
     g.fillStyle=dark?'#f7fbff':'#345773'
     g.lineWidth=3;g.lineJoin='round';g.strokeStyle=dark?'#0b274587':'#e8f8ffba'
-    for(const [lon,lat,name,rank] of this.towns){
+    for(const [lon,lat,label,rank] of this.towns){
       if(rank>limit)break
       const a=chart.point(lon,lat)
       if(!chart.contains(a,-10))continue
+      const name=localize(label)
       const w=g.measureText(name).width
       const b:Bounds=[a.x-4,a.y-8,w+12,16]
       if(!space.free(b)||a.x+w+10>chart.width)continue

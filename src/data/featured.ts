@@ -18,8 +18,8 @@ export const scene=(view:string,id:string)=>'?view='+view+'&resort='+id+'&paused
 export function cruise(id:string,code?:string){
   return scene('play',id)+'&auto=1'+(code?'&route='+encodeURIComponent(code.split('~')[0])+'&plan='+encodeURIComponent(code):'')
 }
-export function carveLink(id:string){
-  const [route,at]=launches[id]??[stories[id].paths[0],0]
+export function carveLink(id:string,launch?:[string,number]){
+  const [route,at]=launch??launches[id]??[stories[id].paths[0],0]
   return scene('play',id)+'&gear=board&look=ponytail&skill=extreme&auto=1&camera=chase&intro=carve&time=day&suit=%23f46332&route='+
     encodeURIComponent(route)+(at?'&at='+at:'')
 }

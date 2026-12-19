@@ -68,6 +68,8 @@
       .world-loading .load-peak:before{background:radial-gradient(circle at 69% 77%,#04122c 12%,#061730cc 31%,#05225220 70%),linear-gradient(150deg,#ff9f6dbb 9%,#267fff38 36%,#09214799 80%),var(--globe-preview,linear-gradient(150deg,#fbad83 2%,#297eee 33%,#06182d 76%)) 92% 23%/210% auto;box-shadow:inset 1px 2px 4px #abedff,0 -5px 28px #1d6dff6e,inset 3px 4px 14px #82a9f6}
       .world-loading .load-peak:after{width:auto;height:84%;transform:translate(-50%,-50%) rotate(-19deg) scale(1.24,.29);border:1px solid #64bfee99;border-top-color:transparent}
       @media(max-height:510px){#loader{display:grid;grid-template-columns:min(40vw,370px) min(47vw,370px);column-gap:3vw;align-content:center;row-gap:16px}.load-peak{grid-column:1;grid-row:1/3;width:115%;height:60vh;justify-self:center}.load-head,.load-body{grid-column:2;width:100%}.load-tip{margin-top:14px}#loader .light-map{margin-top:0}}
+      #loader[data-initial] :is(.load-line strong,.load-meta,.load-area,.load-tip,.light-map,.load-peak b){display:none}
+      #loader[data-initial]::before{content:attr(data-initial);position:absolute;bottom:10%;font-weight:600}
       @media(prefers-reduced-motion:reduce){.load-track i:before{animation:none}}
     </style>
     <link rel="canonical" href="https://www.iskiing.me/">

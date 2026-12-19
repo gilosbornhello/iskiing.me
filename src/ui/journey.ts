@@ -1,6 +1,8 @@
 import type { Guest } from '../scene/traffic'
 import { Carrier, Rider } from '../scene/motion'
-import { itemLevel, isLift, keyOf, resort, type CircuitLeg, type Item, type Atlas } from '../data/resorts'
+import { itemLevel, isLift, resort, type CircuitLeg, type Item, type Atlas } from '../data/resorts'
+import { t as tr, localize } from '../i18n/core'
+import { lineTitle, escapeText } from './labels'
 import { $, action, button, mark } from './chrome'
 import { icon } from './icons'
 import type { Lineup } from '../data/lineup'
@@ -37,8 +39,8 @@ export class Journey {
     root.hidden=!open
     b.setAttribute('aria-pressed',String(open))
     b.setAttribute('aria-controls',root.id)
-    b.setAttribute('aria-label','路线位置图')
-    b.title=(open?'收起':'展开')+'路线位置图 (M)'
+    b.setAttribute('aria-label',tr('路线位置图'))
+    b.title=tr(open?'收起路线位置图 (M)':'展开路线位置图 (M)')
     if(open&&this.mapSetup&&!this.locator)this.locator=this.mapSetup()
     this.last=-Infinity
   }
@@ -59,9 +61,10 @@ export class Journey {
     const lift=item&&isLift(item)
     const mixed=!automatic&&lift&&item.type==='mixed'
     const step=circuit&&circuit.count>2?' '+(circuit.index+1)+'/'+circuit.count:''
-    const heading=lineup?'连播 '+(lineup.index+1)+' / '+lineup.order.length:automatic?'自动巡游':circuit?(lift?'环游上山':'环游下滑')+step:lift?(item.flight?'直升机飞行':item.surface?'乘坐拖牵':'搭乘索道'):'跟随滑手'
-    const label=automatic?resort.tour[shot].title:item?keyOf(item):resort.summit.name
+    const heading=lineup?tr('连播 {n} / {count}',{n:lineup.index+1,count:lineup.order.length}):automatic?tr('自动巡游'):circuit?tr(lift?'环游上山':'环游下滑')+step:lift?tr(item.flight?'直升机飞行':item.surface?'乘坐拖牵':'搭乘索道'):tr('跟随滑手')
+    const label=automatic?localize(resort.tour[shot].title):item?lineTitle(item):localize(resort.summit.name)
     this.el.innerHTML=`
+      <div class="journey-controls">
       <div class="journey-head">
         <span>${icon(automatic?'video':lift?'cable':'skier',17)}${heading}</span>
         <div class="inline-tools">
@@ -74,24 +77,25 @@ export class Journey {
       </div>
       <div class="journey-path">
       <button class="journey-title" data-action="${automatic?'next':'index'}">
-        ${item?mark(itemLevel(item)):''}${label} ${icon(automatic?'right':'down',15)}
+        ${item?mark(itemLevel(item)):''}${escapeText(label)} ${icon(automatic?'right':'down',15)}
       </button>
       ${mixed?`<button class="vehicle" data-action="vehicle">${icon('swap',14)}<span>换吊椅</span></button>`:''}
       </div>
       ${item&&!lift?'<div id="gear-slot"></div>':''}
-      ${automatic?`<div class="tour-line">${resort.tour.map((t,i)=>`<button data-shot="${i}" aria-label="${t.title}" class="${i===shot?'now':i<shot?'past':''}"><b></b></button>`).join('')}</div>`:
+      ${automatic?`<div class="tour-line">${resort.tour.map((t,i)=>`<button data-shot="${i}" aria-label="${escapeText(localize(t.title))}" class="${i===shot?'now':i<shot?'past':''}"><b></b></button>`).join('')}</div>`:
         `<div class="readout">
           <span>海拔 <strong id="altitude"></strong> m</span><i></i>
           <span>速度 <strong id="velocity"></strong> km/h</span>
         </div>
-        <input id="journey-progress" type="range" min="0" max="1000" step="1" value="0" aria-label="调整行进位置">
+        <input id="journey-progress" dir="ltr" type="range" min="0" max="1000" step="1" value="0" aria-label="调整行进位置">
         <div class="camera-modes" role="group" aria-label="镜头">
           <button data-action="chase" aria-pressed="true">${icon('cam',15)} 跟拍</button>
           <button data-action="eye" aria-pressed="false">${icon('eye',15)} 第一视角</button>
           ${action('restart',lift?'回到下站':'回到起点','reset','',16)}
           ${action('locator','路线位置图','map','',16)}
-        </div>
-        <div id="local-map" hidden></div>`}
+        </div>`}
+      </div>
+      ${automatic?'':'<div id="local-map" hidden></div>'}
     `
     if(!automatic&&item){
       const companion=circuit?.next
@@ -126,9 +130,10 @@ export class Journey {
       if(swap&&swap.dataset.current!==current){
         const target=guest.cabin?'吊椅':'吊箱'
         swap.dataset.current=current
-        swap.title='当前'+current+'，切换至'+target
-        swap.setAttribute('aria-label','换'+target+'，当前乘坐'+current)
-        swap.querySelector('span')!.textContent='换'+target
+        const values={current:tr(current),target:tr(target)}
+        swap.title=tr('当前{current}，切换至{target}',values)
+        swap.setAttribute('aria-label',tr('换{target}，当前乘坐{current}',values))
+        swap.querySelector('span')!.textContent=tr(guest.cabin?'换吊椅':'换吊箱')
       }
     }
     const percent=Math.round(t*1000)

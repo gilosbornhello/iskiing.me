@@ -54,6 +54,7 @@ export function showPanel(node:HTMLElement,page:string,portal:Portal){
   root.innerHTML=`<section class="p-frame" role="dialog" aria-modal="true" aria-label="${title}" tabindex="-1">
     <header class="p-head" ${page==='map'?'hidden':''}>
       <h2>${title}</h2>
+      <div data-lang-slot></div>
       <button class="p-icon" data-action="audio" aria-label="背景音乐">${icon('music')}</button>
       <button class="p-icon" data-action="dismiss" aria-label="关闭">${icon('close')}</button>
     </header>

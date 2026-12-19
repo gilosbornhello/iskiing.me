@@ -1,7 +1,10 @@
 import { pageTitle, wordmark } from '../brand'
 import '../styles/sheet.css'
+import '../styles/viewer-locales.css'
 import { asset } from '../data/assets'
-import { keyOf, levels, itemLevel, liftType, isLift, resort, quality, type Level } from '../data/resorts'
+import { levels, itemLevel, liftType, isLift, resort, quality, type Level } from '../data/resorts'
+import { lang, localize, t as tr } from '../i18n/core'
+import { display, lineTitle, escapeText, searchKey, fold } from './labels'
 import { ink, type Trace } from '../scene/sheet'
 import { loadMap, mountain, panZoom } from './cartography'
 import { mark } from './chrome'
@@ -14,7 +17,7 @@ function row(t:Trace){
   const {item,key}=t
   const note=isLift(item)?'':item.source==='estimated'?(resort.simulation?'模拟':'推定'):item.source==='partial'?'局部':''
   return `<button class="sheet-row" data-trace="${key}" aria-pressed="false">
-    <b>${item.id}</b><span>${item.name}</span>${note?' <em>'+note+'</em>':''}<i>${dist(t)}</i>
+    <b dir="ltr">${item.id}</b><span>${display(item.name)}</span>${note?' <em>'+tr(note)+'</em>':''}<i>${dist(t)}</i>
   </button>`
 }
 function columns(traces:Trace[]){
@@ -34,7 +37,7 @@ function columns(traces:Trace[]){
     <div>${block('advanced')+block('park')+practice}
       <aside class="sheet-note"><h3>读图说明</h3>
         ${resort.id==='yunding'?`<p>虚线为推定走向，方框为索道站点。6K、6L 仅绘已知连接段。ZP 是练习坡代号。</p>
-        <p>6 处赛场按赛时布局复原，追逐分双板和单板。部分线路共用坡面。现场请以雪场标识和公告为准。</p>`:resort.simulation?`<p>虚线为模拟滑线。${resort.simulation==='air'?'飞行路线和起降点均为游戏设计。':'拖牵线路来自开放地图。'}请勿用于实地导航。</p>`:`<p>方框表示上山线两端。编号按本图编排，对应地形和雪道均为模拟。</p><p>未标难度的线路按中级着色。部分雪道由多段组成，开放情况请以现场为准。</p>`}
+        <p>6 处赛场按赛时布局复原，追逐分双板和单板。部分线路共用坡面。现场请以雪场标识和公告为准。</p>`:resort.simulation?`<p>${[tr('虚线为模拟滑线。'),tr(resort.simulation==='air'?'飞行路线和起降点均为游戏设计。':'拖牵线路来自开放地图。'),tr('请勿用于实地导航。')].join(lang==='zh'||lang==='ja'?'':' ')}</p>`:`<p>方框表示上山线两端。编号按本图编排，对应地形和雪道均为模拟。</p><p>未标难度的线路按中级着色。部分雪道由多段组成，开放情况请以现场为准。</p>`}
       </aside>
     </div>`
 }
@@ -51,9 +54,10 @@ function readout(trace?:Trace){
   const lift=isLift(item)
   const note=lift?liftType(item):levels[item.level].title+' · '+(resort.simulation?'模拟滑线':quality[item.source])
   const drop=lift?item.loop[path.length-1][1]-item.loop[0][1]:item.top-item.bottom
-  const name=lift?item.name:keyOf(item).startsWith(key)?keyOf(item):key+' '+item.name
-  return `<div><strong>${mark(itemLevel(item))} ${name}</strong>
-    <p>${note}</p><p>模型 ${dist(trace)} m　·　落差 ${fmt(drop)} m</p></div>
+  const title=lineTitle(item)
+  const name=lift||title.startsWith(key)?title:key+' '+title
+  return `<div><strong>${mark(itemLevel(item))} ${escapeText(name)}</strong>
+    <p>${display(note)}</p><p>${tr('模型 {length} m　·　落差 {drop} m',{length:dist(trace),drop:fmt(drop)})}</p></div>
     <div class="flat-jumps">
       <button id="unselect">全部线路</button>
       <a href="${link()}&amp;route=${key}">3D 定位 ${icon('right',14)}</a>
@@ -65,17 +69,18 @@ export async function openTrailMap(reduced=false){
   const {traces}=data
   const query=new URLSearchParams(location.search)
   const root=document.getElementById('exhibit')!
-  document.title=pageTitle(resort.name+' · 雪道全图')
+  document.title=localize(pageTitle(localize(resort.name)+' · '+tr('雪道全图')))
   document.body.dataset.view='plan'
-  root.setAttribute('aria-label',resort.name+'雪道全图')
+  root.setAttribute('aria-label',tr('{name}雪道全图',{name:localize(resort.name)}))
   root.innerHTML=`<article class="sheet">
     <header class="sheet-head">
       <a class="sheet-brand" href="${link()}" aria-label="iskiing.me 三维雪场">
         <img src="${asset('/mountain.svg')}" width="35" height="33" alt="">${wordmark()}
       </a>
-      <h1>${resort.name}<span>雪道全图</span></h1>
+      <h1>${display(resort.name)}<span>雪道全图</span></h1>
       <div class="sheet-tools">
-        <a href="${link()}">${icon('box',18)}<span>三维</span>沙盘</a>
+        ${import.meta.env.MODE==='miniature'?'':'<div data-lang-slot></div>'}
+        <a href="${link()}" aria-label="三维沙盘">${icon('box',18)}<span>${tr('三维沙盘')}</span><span class="sheet-model-short">${tr('沙盘')}</span></a>
         <button id="print-map">${icon('print',17)}打印</button>
       </div>
       <span class="print-stamp">${resort.region}　 /　${resort.english.toUpperCase()}</span>
@@ -96,14 +101,14 @@ export async function openTrailMap(reduced=false){
         </div>
         ${traces.length>32?'<input class="sheet-search" type="search" aria-label="搜索编号或路线名" placeholder="搜索编号或路线名"><p class="sheet-no-result" hidden>没有匹配的线路，试试更短的名称。</p>':''}
         <div class="sheet-columns">${columns(traces)}</div>
-        ${resort.id==='yunding'?credit:'<footer class="sheet-license">© OpenStreetMap 贡献者 · ODbL 1.0　<a href="/global/credits.html">地形及线路来源</a></footer>'}
+        ${resort.id==='yunding'?credit:'<footer class="sheet-license">'+tr('© OpenStreetMap 贡献者')+' · ODbL 1.0　<a href="/global/credits.html">地形及线路来源</a></footer>'}
       </section>
     </div>
   </article>`
   if(reduced){
     const note=document.createElement('p')
     note.className='map-fallback'
-    note.textContent='设备暂时不支持三维显示，已开启可缩放的雪道图。点线路查看落差和长度。'
+    note.textContent=tr('设备暂时不支持三维显示，已开启可缩放的雪道图。点线路查看落差和长度。')
     const head=root.querySelector('.sheet-head')!
     head.after(note)
     root.classList.add('flat-device')
@@ -119,9 +124,10 @@ export async function openTrailMap(reduced=false){
   const rows=[...dir.querySelectorAll<HTMLButtonElement>('.sheet-row')]
   const groups=[...dir.querySelectorAll<HTMLElement>('.sheet-list')]
   const find=dir.querySelector<HTMLInputElement>('.sheet-search')
-  if(find)find.oninput=()=>{
-    const q=find.value.trim().toLowerCase()
-    for(const row of rows)row.hidden=!!q&&!((row.dataset.trace+' '+row.textContent).toLowerCase().includes(q))
+  const names=find?new Map(traces.map(trace=>[trace.key,searchKey(trace.item)])):null
+  if(find&&names)find.oninput=()=>{
+    const q=fold(find.value)
+    for(const row of rows)row.hidden=!!q&&!((names.get(row.dataset.trace!)??'').includes(q)||fold(row.dataset.trace+' '+row.textContent).includes(q))
     for(const group of groups)group.hidden=!group.querySelector('.sheet-row:not([hidden])')
     dir.querySelector<HTMLElement>('.sheet-no-result')!.hidden=groups.some(group=>!group.hidden)
   }
@@ -178,7 +184,7 @@ export async function openTrailMap(reduced=false){
   group.addEventListener('pointerover',track)
   group.addEventListener('pointerleave',()=>paint(selected))
   document.addEventListener('keydown',e=>{
-    if(e.target===find)return
+    if(e.target===find||e.target instanceof HTMLSelectElement)return
     if(e.ctrlKey||e.metaKey||e.altKey)return
     if(e.key==='Escape')select('')
     if(e.key==='+'||e.key==='=')zoom.adjust('in')
