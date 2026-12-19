@@ -1,9 +1,10 @@
+import completed from '../data/completed.json'
 import { productTitle } from '../brand'
 import './style.css'
 import { enableMusic, getMusic, stamps, readLocal, toggleMusic, writeLocal } from '../account'
 import { loading } from '../loading'
 import { Orbit } from './orbit'
-import { facts, featured, fmt, home, plain, preset, resolve, url, journeyStops, type Geo, type Area } from './geo'
+import { featured, fmt, home, plain, preset, resolve, url, journeyStops, type Geo, type Area } from './geo'
 import { brand, icon, type SymbolName } from './symbols'
 
 export interface Portal {
@@ -50,10 +51,10 @@ function welcomePage(){
       <div class="e-copy e-wrap">
         <div class="e-heading"><div class="e-sup"><i></i>SKI THE WORLD</div>
           <h1><em>爱</em>滑雪么</h1>
-          <div class="e-facts">
-            <span><b>${facts.countries}</b> 国家和地区</span>
-            <span><b>${fmt(facts.total)}</b> 座雪场</span>
-            <span><b>${fmt(facts.runs)}</b> 段雪道</span>
+          <div class="e-facts" aria-label="已完成的独立雪场">
+            <span><b>${completed.countries}</b> 国家和地区</span>
+            <span><b>${fmt(completed.total)}</b> 座可玩雪场</span>
+            <span><b>${fmt(completed.runs)}</b> 段雪道</span>
           </div>
         </div>
         <div class="e-start">
@@ -82,7 +83,7 @@ function welcomePage(){
         <button data-section="guide">${icon('help',17)}玩法指南</button>
       </div>
       <nav class="e-regions" aria-label="按地区看雪场精选">
-        ${[['中国','51','china'],['日本','30','JP'],['欧洲','10','EU'],['北美','20','NA'],['新西兰','30','NZ']].map(([label,count,code])=>`<a href="${code==='china'?'?view=china':'?view=featured&amp;zone='+code}">${label}<small>${count}</small></a>`).join('')}
+        ${[['中国','51','china'],['日本','30','JP'],['欧洲','10','EU'],['北美','20','NA'],['新西兰','21','NZ']].map(([label,count,code])=>`<a href="${code==='china'?'?view=china':'?view=featured&amp;zone='+code}">${label}<small>${count}</small></a>`).join('')}
       </nav>
       <div class="e-tiles">
         ${tileData.map(([id,label,desc,symbol,src])=>`

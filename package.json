@@ -1,13 +1,13 @@
 {
   "name": "iskiing-me",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "private": true,
   "type": "module",
   "description": "Explore global ski areas and ride their trails in an interactive browser-based simulator.",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "check": "tsc --noEmit",
-    "build": "npm run check && vite build && node deploy/accelerate.mjs",
+    "build": "node --import tsx atelier/completed.mjs --check && npm run check && vite build && node deploy/accelerate.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "test": "node --import tsx --test qa/*.test.mjs",
     "test:blender": "bash qa/blender.sh",

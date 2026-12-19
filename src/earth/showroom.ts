@@ -1,7 +1,8 @@
+import completed from '../data/completed.json'
 import { versioned } from '../loading'
 import { cinemaSound } from '../account'
 import { gearNames, trickScores } from '../ride/types'
-import { facts, fmt } from './geo'
+import { fmt } from './geo'
 import { icon } from './symbols'
 import { scenes, skills, start } from './trials'
 import type { Surface } from './panel'
@@ -107,7 +108,8 @@ export function guide({el,portal:p}:Surface){
     <h3 id="guide-keys">键盘操作</h3>
     <dl>${commands.map(([k,desc])=>`<div><dt>${k}</dt><dd>${desc}</dd></div>`).join('')}</dl>
     <h3 id="guide-data">资料与说明</h3>
-    <p>雪场目录根据 ${facts.date} 的 OpenSkiMap 资料整理，覆盖 ${facts.countries} 个国家和地区、${fmt(facts.total)} 座有下坡线路的雪场。雪道与索道按原始线段去重，联滑区与分区有重叠，分区数字不能直接相加。</p>
+    <p>首页统计 ${completed.date} 快照中已完成的 ${fmt(completed.total)} 座独立雪场。每座都能看展播、自动上下山、连滑和单板刻滑，也有独立雪道图。合图、缺少公开雪道轨迹的模拟场景和仅供浏览的地图记录另列。</p>
+    <p>全球地图保留 OpenSkiMap 的场区资料，包含联滑区、子场区和不完整记录。分区可能共享线路，不能直接相加。</p>
     <p>地球采用 NASA 历史影像，昼夜、云层和天气为模拟。部分雪场使用高程网格，其余雪面由线路和高度插值。远山、林木、建筑、滑手和雪道宽度均为模拟，缺失名称、位置及难度会单独标示。</p>
     <p>仅供游戏和浏览。请勿用于现场导航或判断雪道、缆车、店铺是否开放。</p>
     <div class="p-sources">

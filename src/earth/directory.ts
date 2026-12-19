@@ -3,7 +3,7 @@ import { loading } from '../loading'
 import { stories } from '../data/stories'
 import { loadCatalog, loadScenarios, previewLines, type GlobalCatalog } from '../global/catalog'
 import { favorites, history as records } from '../account'
-import { city, facts, featured, fmt, plain, preset, url, type Area } from './geo'
+import { city, featured, fmt, plain, preset, url, type Area } from './geo'
 import type { Surface } from './panel'
 import { accepts, filters, indexCatalog, searchAreas } from './regions'
 import { icon } from './symbols'
@@ -77,7 +77,7 @@ function search(panel:Surface){
     const simulations=matches.filter(a=>a.simulation).length
     const count=matches.length-Number(combined)-simulations
     const note=(combined?' + 崇礼联滑区':'')+(simulations?' + '+simulations+' 个模拟场景':'')
-    label.textContent=!q&&!filter?'热门雪场':simulations&&!combined&&!count?simulations+' 个模拟场景':(catalog?'':'精选 · ')+fmt(count)+' 座雪场'+note
+    label.textContent=!q&&!filter?'热门雪场':simulations&&!combined&&!count?simulations+' 个模拟场景':(catalog?'':'精选 · ')+fmt(count)+' 条场区记录'+note
     const byId=recent.map(id=>all.get(id)||preset(id)).filter((a):a is Area=>!!a)
     recentBox.innerHTML=!q&&!filter&&byId.length?`<h3>最近与收藏</h3><div class="p-tabs">${byId.map(a=>`<button data-id="${a.id}">${plain(a.name)}</button>`).join('')}</div>`:''
     drawRows(results,matches,limit,true,abort.signal)
@@ -113,10 +113,10 @@ function search(panel:Surface){
 }
 export async function directory(panel:Surface){
   if(panel.page==='search')return search(panel)
-  panel.busy('正在展开 '+fmt(facts.total)+' 座雪场的分布图')
+  panel.busy('正在展开全球雪场分布图')
   const [{AtlasMap},catalog]=await Promise.all([import('./map'),loadCatalog()])
   if(!panel.closed){
-    loading(.79,'正在标记雪场和地区','可搜索 '+fmt(catalog.areas.length)+' 座雪场')
+    loading(.79,'正在标记雪场和地区','可搜索 '+fmt(catalog.areas.length)+' 条场区记录')
     const atlas=new AtlasMap(panel,catalog)
     await atlas.initial()
     await new Promise<void>(done=>requestAnimationFrame(()=>done()))

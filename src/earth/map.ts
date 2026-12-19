@@ -157,8 +157,8 @@ export class AtlasMap {
       if(n&&this.list.length)this.map.fit(this.list,18)
       else this.map.world()
     }
-    this.labelled(this.path.at(-1)||'全球雪场',
-      fmt(this.list.length)+' 座雪场'+(!n?' · '+groups.length+' 个国家和地区':' · '+(filters[this.filter]||'全部难度')),
+    this.labelled(this.path.at(-1)||'全球雪场地图',
+      fmt(this.list.length)+' 条场区记录'+(!n?' · '+groups.length+' 个国家和地区':' · '+(filters[this.filter]||'全部难度')),
       n?['up','上一级','prev']:['expand','地区目录','list'])
     this.head.insertAdjacentHTML('beforeend',(n?this.pathBar():'')+pills(this.filter))
     this.sheet.innerHTML=`<div class="a-amount"><strong>${direct?'按雪场':'按'+levelNames[n]}</strong><span>${direct?fmt(this.list.length):'共 '+groups.length+' 个'}</span></div>
@@ -200,7 +200,7 @@ export class AtlasMap {
     this.map.areaList(items)
     this.map.fit(items,3.5)
     const where=items.every(a=>a.code===items[0].code)?items[0].country:'这片雪区'
-    this.labelled(where,fmt(items.length)+' 座雪场 · 按地理位置聚合',['browse','地区目录','list'])
+    this.labelled(where,fmt(items.length)+' 条场区记录 · 按地理位置聚合',['browse','地区目录','list'])
     this.sheet.innerHTML='<div class="a-list"></div>'
     this.renderList()
   }
