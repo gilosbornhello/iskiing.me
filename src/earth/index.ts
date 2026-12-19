@@ -181,8 +181,10 @@ export async function welcome(view:string){
     refresh(){
       const a=this.area
       const pick=root.querySelector<HTMLElement>('.e-pick span')!
-      pick.innerHTML='<span>'+plain(countryName(a.code,a.country))+' · </span><bdi>'+plain(display(a))+'</bdi>'
-      pick.title=display(a)
+      const country=countryName(a.code,a.country),name=display(a)
+      pick.innerHTML='<span>'+plain(country)+' · </span><bdi>'+plain(name)+'</bdi>'
+      pick.title=country+' · '+name
+      pick.parentElement!.setAttribute('aria-label',pick.title)
       root.querySelector<HTMLAnchorElement>('[data-go=ski]')!.href=this.launch(readLocal('mode')==='race'?'race':'play')
       root.querySelector<HTMLAnchorElement>('[data-go=planner]')!.href=url('mountain',a.id,{gear:this.gear(),planner:1})
       const completed=stamps()

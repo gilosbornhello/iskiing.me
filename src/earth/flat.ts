@@ -1,4 +1,4 @@
-import { localize } from '../i18n/core'
+import { lang, localize } from '../i18n/core'
 import { Chart, LabelSpace, gridStep, initialChart, type Point, type Bounds } from './chart'
 import { display, clamp, deg, fmt, measure, plain, wrap, type Area, type Geo } from './geo'
 import { type Ground, type SkiLine } from './ground'
@@ -233,7 +233,7 @@ export class FlatMap{
     const small=c.width<595
     g.font=small?'650 11px -apple-system,sans-serif':'650 12px -apple-system,sans-serif'
     space.hold([0,c.height-28,c.width,28])
-    const toolbar=small?53:64
+    const toolbar=lang==='es'||lang==='ar'?82:small?53:64
     space.hold([c.width-toolbar,Math.max(5,c.height*.5-166),toolbar,332])
     if(small&&c.height>=350)space.hold([0,0,c.width-60,47])
     const used=new Set<string>()

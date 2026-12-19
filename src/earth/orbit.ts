@@ -1,4 +1,4 @@
-import { countryName, localize, t } from '../i18n/core'
+import { countryName, lang, localize, t } from '../i18n/core'
 import { display, clamp, deg, featured, plain, project, unproject, wrap, type Area, type Geo } from './geo'
 import { Sky, type Frame } from './sky'
 import { icon } from './symbols'
@@ -141,7 +141,7 @@ export class Orbit {
       this.host.dataset.offplanet=String(this.pin.hidden)
     }
     if(!this.pin.hidden){
-      const w=small?(f.width<=348?131:138):f.width<=1020?160:181,h=small?52:68
+      const w=small?(f.width<=348?131:138):f.width<=1020?160:181,h=small?(lang==='zh'?52:66):68
       const east=p.x-w-24<safeX&&p.x+w+24<=right
       const offset=clamp(east?p.x+24:p.x-w-24,safeX,right-w)
       this.pin.style.setProperty('--label-x',(offset-(east?p.x+24:p.x-w-24)).toFixed(1)+'px')

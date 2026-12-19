@@ -28,6 +28,17 @@
 
 资料来自 OpenSkiData、OpenSkiMap.org、© OpenStreetMap 贡献者等。详见[数据来源与许可](https://www.iskiing.me/global/credits.html)和[快照说明](全球雪场数据.md)。
 
+## 从已发布的数据复测
+
+下列检查读取仓库内的文件，无需下载地图，也不依赖生成时的缓存。先验证名单和镜头引用，再按需复测某几站或全部行程。全量模拟耗时较长，可用 `SHARDS` 设置分组总数，以从零开始的 `SHARD` 选择分组。
+
+```sh
+node --import tsx atelier/completed.mjs --check
+node --import tsx --test qa/world-catalogue.test.mjs
+ONLY=genting,niseko,perisher,yongpyong node --import tsx qa/world-originals.mjs
+node --import tsx qa/world-originals.mjs --all
+```
+
 ## 更新下载文件
 
 在正式名单组装完成后，从项目根目录执行以下命令。导出顺序与网页的国家和地区列表一致，文件采用带 BOM 的 UTF-8 编码和 CRLF 换行。

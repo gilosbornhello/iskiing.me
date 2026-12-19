@@ -63,6 +63,15 @@ for(const [driver,name] of [[chromium,'Pixel 7'],[webkit,'iPhone 14']]){
           if(!['zh','ja'].includes(lang)&&info.missing.length)bad('Chinese '+info.missing.join(' | '))
           if(info.width>1)bad('Horizontal overflow '+info.width)
           if(!info.lang.startsWith(lang)||info.dir!==(lang==='ar'?'rtl':'ltr'))bad('Incorrect language or text direction')
+          const verifyLabels=async()=>{
+            const clipped=await page.evaluate(()=>{
+              const labels=document.querySelectorAll('.e-pick>span,.o-pin .o-label strong,.a-toolbar [data-map=travel]')
+              return Array.from(labels).filter(e=>e.clientWidth&&
+                (e.scrollWidth>e.clientWidth+2||e.scrollHeight>e.clientHeight+2)).map(e=>e.innerText)
+            })
+            if(clipped.length)bad('Clipped default label '+clipped.join(' | '))
+          }
+          if(view==='earth'||view==='map')await verifyLabels()
           if(view==='earth'){
             assert.deepEqual(info.metrics,[countries,total,runs])
             assert.equal(await page.locator('.e-facts').getAttribute('href').then(h=>new URL(h,site.url).searchParams.get('view')),'world')
@@ -75,6 +84,7 @@ for(const [driver,name] of [[chromium,'Pixel 7'],[webkit,'iPhone 14']]){
               await page.waitForTimeout(100)
               const over=await page.evaluate(()=>document.body.scrollWidth-innerWidth)
               if(over>1)bad('Overflow at '+width+'px by '+over)
+              if(view==='earth'||view==='map')await verifyLabels()
               if(view==='earth'){
                 for(const selector of ['.e-facts','.e-heading h1','.e-account','.e-logo','.e-tools [data-lang-slot]']){
                   const r=await page.locator(selector).boundingBox()

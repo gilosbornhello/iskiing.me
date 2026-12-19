@@ -107,6 +107,9 @@ const countryNames=new Map<string,string>()
 let regions:Intl.DisplayNames|undefined
 export function countryName(code:string,original=''){
   if(lang==='zh'&&original)return original
+  // Keep the launch destination consistent with the five collection tabs.
+  // Some WebViews supply longer region qualifiers even with style: 'short'.
+  if(code==='CN')return {zh:'中国',en:'China',ja:'中国',es:'China',ar:'الصين'}[lang]
   if(!/^[A-Z]{2}$/.test(code))return original||code
   let name=countryNames.get(code)
   if(!name)try{

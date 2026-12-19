@@ -122,7 +122,8 @@ async function play(page,lang,touch) {
   await panel(page,'pause')
   const selector=page.locator('[data-lang-slot] select')
   assert.equal(await selector.inputValue(),lang)
-  assert.equal(await selector.locator('option').count(),5)
+  assert.deepEqual(await selector.locator('option').evaluateAll(options=>options.map(o=>o.value)),
+    ['auto','zh','en','ja','es','ar'])
   await check(page,lang,'pause',phone)
   await dialog(page,'gear')
   await panel(page,'gear')

@@ -3,6 +3,7 @@ import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
 import { catalogue, csvCell } from '../atelier/world/catalogue.mjs'
 import { byCountry, worldIds } from '../src/data/series.ts'
+import { stories, circuits } from '../src/data/stories.ts'
 import { catalog } from './global-harness.mjs'
 
 const read=path=>readFileSync(new URL('../public/'+path,import.meta.url),'utf8')
@@ -54,6 +55,24 @@ test('The UTF-8 download covers each surveyed world stop once in country order',
     const lifts=new Set(atlas.lifts.map(l=>'L'+l.id))
     assert.equal(slopes.size,a.runs)
     assert.equal(lifts.size,a.lifts)
+    // Check all guides including those that load only on demand. These are
+    // the references from which the renderer builds its 18 chapters.
+    const guide=stories[id]?{story:stories[id],pair:circuits[id]}:JSON.parse(read('resorts/'+id+'/program.json'))
+    if(!stories[id]){
+      assert.equal(guide.v,1)
+      assert.equal(guide.date,catalog.date)
+      assert.equal(guide.id,id)
+      assert.equal(guide.plan,stop.plan)
+      assert.deepEqual(guide.launch,stop.launch)
+      assert(guide.story.cycle?.length,id)
+    }
+    assert.equal(guide.story.name,stop.name)
+    assert(guide.story.paths.length===8&&guide.story.paths.every(r=>slopes.has(r)),id)
+    assert(guide.story.lifts.length===3&&guide.story.lifts.every(r=>lifts.has('L'+r)),id)
+    assert(slopes.has(guide.pair[0])&&lifts.has('L'+guide.pair[1]),id)
+    for(const [key,start,end] of guide.story.cycle??[]){
+      assert((slopes.has(key)||lifts.has(key))&&start>=0&&end>start&&end<=1,id+' '+key)
+    }
     const link=(column,view)=>{
       const url=new URL(row[column])
       assert.equal(url.origin+url.pathname,'https://www.iskiing.me/')

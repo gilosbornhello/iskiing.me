@@ -162,6 +162,10 @@
  .a-card{gap:10px}
  .a-snapshot button{max-height:106px}
 }
+@media(min-height:720px),(min-height:566px) and (orientation:landscape){
+ html:is(:lang(es),:lang(ar)) .a-toolbar button{width:64px}
+ html:is(:lang(es),:lang(ar)) .a-layers{right:82px}
+}
 @media(max-width:370px){
  .a-home{display:none}
  .a-direct{font-size:12px;padding:6px}

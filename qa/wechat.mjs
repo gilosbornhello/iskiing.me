@@ -76,8 +76,11 @@ try{
         await gear('skis')
         await button('board').tap()
         await button('moment').tap()
-        const link=page.locator('input[aria-label="跟拍链接"]')
+        const link=page.locator('.manual-copy input[readonly]')
         await link.waitFor()
+        const language=await page.locator('html').getAttribute('lang')
+        const labels={'zh-CN':'跟拍链接',en:'Follow-camera link',ja:'追走リンク',es:'Enlace de seguimiento',ar:'رابط المتابعة'}
+        assert.equal(await link.getAttribute('aria-label'),labels[language])
         const q=new URL(await link.inputValue()).searchParams
         assert.equal(q.get('gear'),'board')
         assert.equal(q.get('camera'),'eye')
